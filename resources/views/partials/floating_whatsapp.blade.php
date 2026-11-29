@@ -25,8 +25,8 @@
             <span class="online-indicator-dot"></span>
         </span>
         <span class="whatsapp-btn-text">
-            <strong><span class="d-none d-sm-inline">Chat with </span>Admissions</strong>
-            <small class="whatsapp-subtext d-none d-sm-block">Online &bull; Instant Reply</small>
+            <strong><span class="whatsapp-chat-prefix">Chat with </span>Admissions</strong>
+            <small class="whatsapp-subtext">Online &bull; Instant Reply</small>
         </span>
     </a>
 </div>
@@ -158,23 +158,34 @@
 }
 
 @media (max-width: 480px) {
-    .floating-whatsapp-btn {
-        padding: 8px 14px 8px 10px;
-        gap: 6px;
-    }
-    .whatsapp-btn-text strong {
-        font-size: 12px;
+    .whatsapp-chat-prefix {
+        display: none !important;
     }
     .whatsapp-subtext {
         display: none !important;
     }
+    .floating-whatsapp-btn {
+        padding: 8px 12px 8px 10px;
+        gap: 6px;
+    }
+    .whatsapp-btn-text strong {
+        font-size: 11.5px;
+    }
     .whatsapp-svg {
+        width: 20px;
+        height: 20px;
+    }
+    .whatsapp-icon-wrap {
         width: 22px;
         height: 22px;
     }
-    .whatsapp-icon-wrap {
-        width: 24px;
-        height: 24px;
+}
+
+/* Ensure mobile login & auth screens have scroll clearance above the floating pill */
+@media (max-width: 768px) {
+    .login-cover,
+    .login-cover .content-wrapper {
+        padding-bottom: 95px !important;
     }
 }
 </style>
