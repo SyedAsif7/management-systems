@@ -13,6 +13,19 @@ Route::get('/test-series', 'StorefrontController@testSeries')->name('storefront.
 Route::get('/verify-certificate/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_certificate');
 Route::get('/verify-cert/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_cert');
 
+// Public Navigation Aliases & Anchors
+Route::get('/about', function () {
+    return redirect()->to(url('/#about'));
+})->name('public.about');
+
+Route::get('/contact', function () {
+    return redirect()->to(url('/#contact'));
+})->name('public.contact');
+
+Route::get('/faq', function () {
+    return redirect()->to(url('/#faq'));
+})->name('public.faq');
+
 // Public Frontend CRM & Coupon APIs
 Route::post('/api/enquiry/submit', 'SupportTeam\CustomerController@submitPublicEnquiry')->name('public.enquiry.submit');
 Route::post('/api/leads/log', 'SupportTeam\CustomerController@logPublicLead')->name('public.leads.log');
@@ -323,18 +336,47 @@ Route::group(['middleware' => 'auth'], function () {
         Route::group(['prefix' => 'admin/community', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'CommunityController@index')->name('admin.community.index');
             Route::post('channel', 'CommunityController@storeCommunity')->name('admin.community.store_channel');
-            Route::get('{id}/messages', 'CommunityController@getMessages')->name('admin.community.messages');
-            Route::post('{id}/send', 'CommunityController@sendMessage')->name('admin.community.send');
-            Route::post('{id}/toggle-announcement', 'CommunityController@toggleAnnouncementOnly')->name('admin.community.toggle_announcement');
+            Route::get('{community_id}/messages', 'CommunityController@getMessages')->name('admin.community.messages');
+            Route::post('{community_id}/send', 'CommunityController@sendMessage')->name('admin.community.send');
+            Route::post('{community_id}/toggle-announcement', 'CommunityController@toggleAnnouncementOnly')->name('admin.community.toggle_announcement');
         });
 
         /*************** Coupons Records *****************/
         Route::group(['prefix' => 'admin/coupons', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'CouponController@index')->name('admin.coupons.index');
             Route::post('/', 'CouponController@store')->name('admin.coupons.store');
-            Route::put('{id}', 'CouponController@update')->name('admin.coupons.update');
-            Route::post('{id}/toggle', 'CouponController@toggleStatus')->name('admin.coupons.toggle');
-            Route::delete('{id}', 'CouponController@destroy')->name('admin.coupons.destroy');
+            Route::put('{coupon_id}', 'CouponController@update')->name('admin.coupons.update');
+            Route::post('{coupon_id}/toggle', 'CouponController@toggleStatus')->name('admin.coupons.toggle');
+            Route::delete('{coupon_id}', 'CouponController@destroy')->name('admin.coupons.destroy');
+        });
+
+        /*************** Analytics Suite (Matching Images 6, 7, 8) *****************/
+        Route::group(['prefix' => 'admin/analytics', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'AnalyticsController@signupUsers')->name('admin.analytics.index');
+            Route::get('signup-users', 'AnalyticsController@signupUsers')->name('admin.analytics.signup_users');
+            Route::get('active-users', 'AnalyticsController@activeUsers')->name('admin.analytics.active_users');
+            Route::get('enrollments', 'AnalyticsController@enrollments')->name('admin.analytics.enrollments');
+            Route::get('revenue', 'AnalyticsController@revenue')->name('admin.analytics.revenue');
+            Route::get('digital-products', 'AnalyticsController@digitalProducts')->name('admin.analytics.digital_products');
+            Route::get('transactions', 'AnalyticsController@transactions')->name('admin.analytics.transactions');
+            Route::get('reports-download', 'AnalyticsController@reportsDownload')->name('admin.analytics.reports_download');
+            Route::get('affiliate', 'AnalyticsController@affiliate')->name('admin.analytics.affiliate');
+        });
+
+        /*************** Certificate Management & Templates (Matching Image 9) *****************/
+        Route::group(['prefix' => 'admin/certificates', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'CertificateController@index')->name('admin.certificates.index');
+            Route::post('set-default/{template_id}', 'CertificateController@setDefault')->name('admin.certificates.set_default');
+            Route::get('preview/{code}', 'CertificateController@preview')->name('admin.certificates.preview');
+        });
+
+        /*************** Products Management (Matching Image 10) *****************/
+        Route::group(['prefix' => 'admin/products', 'middleware' => 'teamSA'], function(){
+            Route::get('courses', 'ProductController@courses')->name('admin.products.courses');
+            Route::get('test-series', 'ProductController@testSeries')->name('admin.products.test_series');
+            Route::post('test-series', 'ProductController@storeTestSeries')->name('admin.products.test_series.store');
+            Route::get('digital-products', 'ProductController@digitalProducts')->name('admin.products.digital_products');
+            Route::post('digital-products', 'ProductController@storeDigitalProduct')->name('admin.products.digital_products.store');
         });
     });
 

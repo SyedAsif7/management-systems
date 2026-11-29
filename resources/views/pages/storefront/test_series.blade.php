@@ -115,29 +115,65 @@
 
 <!-- MAIN CONTAINER -->
 <main class="test-container">
-    <!-- Header with Search -->
-    <div class="test-header-bar">
+    <!-- Header with Search (Matching Image 3) -->
+    <form method="GET" action="{{ route('storefront.test_series') }}" class="test-header-bar">
         <h2 class="test-page-title">Explore Our Test Series</h2>
         <div class="test-search-box">
-            <input type="text" placeholder="Search by test name">
+            <input type="text" name="search" placeholder="Search by test name" value="{{ $search ?? '' }}" onkeydown="if(event.key === 'Enter'){ this.form.submit(); }">
             <i class="fas fa-search"></i>
         </div>
-    </div>
+    </form>
 
-    <!-- Empty State (Matching Image 3) -->
-    <div class="test-empty-box">
-        <div class="mb-3">
-            <svg class="test-empty-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="14" y="10" width="36" height="48" rx="4" fill="#EDE9FE" stroke="#A78BFA" stroke-width="2"/>
-                <path d="M22 6H42V14H22V6Z" rx="2" fill="#6366F1" stroke="#4F46E5" stroke-width="2"/>
-                <circle cx="32" cy="10" r="2" fill="#FFFFFF"/>
-                <line x1="20" y1="22" x2="44" y2="22" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
-                <line x1="20" y1="30" x2="44" y2="30" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
-                <line x1="20" y1="38" x2="36" y2="38" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
+    @if(isset($testSeries) && $testSeries->count() > 0)
+        <!-- Test Series Grid -->
+        <div class="row">
+            @foreach($testSeries as $item)
+            <div class="col-xl-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border" style="border-radius: 10px; overflow: hidden; background: #FFFFFF;">
+                    <div style="aspect-ratio: 16/9; background: #063D2E; display: flex; align-items: center; justify-content: center; color: #FFFFFF;">
+                        <i class="fas fa-file-alt fa-3x" style="opacity: 0.8;"></i>
+                    </div>
+                    <div class="p-3">
+                        <span class="badge badge-light border text-uppercase mb-2">{{ $item->category }}</span>
+                        <h5 class="font-weight-bold text-dark mb-1">{{ $item->title }}</h5>
+                        <div class="text-muted small mb-2">
+                            <span><i class="fas fa-clock mr-1"></i> {{ $item->duration_minutes }} Mins</span> &bull; 
+                            <span><i class="fas fa-list-ol mr-1"></i> {{ $item->total_tests }} Tests</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3" style="gap: 8px;">
+                            <span class="font-weight-bold text-success" style="font-size: 16px;">
+                                ₹ {{ $item->price == 0 ? 'Free' : number_format($item->price, 0) }}
+                            </span>
+                            @if($item->mrp > $item->price)
+                            <span class="text-muted small" style="text-decoration: line-through;">
+                                ₹ {{ number_format($item->mrp, 0) }}
+                            </span>
+                            @endif
+                        </div>
+                        <button type="button" class="btn btn-block btn-success font-weight-bold py-2" style="border-radius: 6px; font-size: 13px;">
+                            Start Test Series
+                        </button>
+                    </div>
+                </div>
+            </div>
+            @endforeach
         </div>
-        <h4 class="test-empty-title">No Test</h4>
-        <p class="test-empty-desc">There is no test to show you right now.</p>
-    </div>
+    @else
+        <!-- Empty State (Matching Image 3) -->
+        <div class="test-empty-box">
+            <div class="mb-3">
+                <svg class="test-empty-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="10" width="36" height="48" rx="4" fill="#EDE9FE" stroke="#A78BFA" stroke-width="2"/>
+                    <path d="M22 6H42V14H22V6Z" rx="2" fill="#6366F1" stroke="#4F46E5" stroke-width="2"/>
+                    <circle cx="32" cy="10" r="2" fill="#FFFFFF"/>
+                    <line x1="20" y1="22" x2="44" y2="22" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="20" y1="30" x2="44" y2="30" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="20" y1="38" x2="36" y2="38" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4 class="test-empty-title">No Test</h4>
+            <p class="test-empty-desc">There is no test to show you right now.</p>
+        </div>
+    @endif
 </main>
 @endsection

@@ -123,8 +123,11 @@ class CommunityController extends Controller
 
         $request->validate([
             'message' => 'nullable|string',
-            'attachment' => 'nullable|file|max:10240',
+            'attachment' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,mp3,wav,m4a,docx,zip|max:20480',
             'is_announcement' => 'nullable|boolean',
+        ], [
+            'attachment.mimes' => 'Only image (JPG, PNG, WEBP), document (PDF, DOCX, ZIP), or audio (MP3, WAV, M4A) files are permitted.',
+            'attachment.max' => 'Attachment file size must not exceed 20 MB.',
         ]);
 
         if (!$request->filled('message') && !$request->hasFile('attachment')) {
@@ -136,7 +139,12 @@ class CommunityController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
+            $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'mp3', 'wav', 'm4a', 'docx', 'zip'];
             $ext = strtolower($file->getClientOriginalExtension());
+
+            if (!in_array($ext, $allowedExts)) {
+                return response()->json(['success' => false, 'message' => 'Security Error: Attachment file type is not permitted.'], 422);
+            }
             $filename = 'comm_' . time() . '_' . Str::random(6) . '.' . $ext;
             $file->move(public_path('uploads/community'), $filename);
             $attachmentPath = 'uploads/community/' . $filename;

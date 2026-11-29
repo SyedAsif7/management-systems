@@ -417,8 +417,8 @@
                         {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="btn nav-btn nav-btn-login" style="background: #FFFFFF; color: #28a745 !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">login</a>
-                    <a href="{{ route('register') }}" class="btn nav-btn nav-btn-signup" style="background: #28a745; color: #FFFFFF !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">Sign Up</a>
+                    <a href="{{ route('login') }}" onclick="if($('#quickAuthModal').length){ toggleQuickAuthMode('login'); $('#quickAuthModal').modal('show'); return false; }" class="btn nav-btn nav-btn-login" style="background: #FFFFFF; color: #28a745 !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">login</a>
+                    <a href="{{ route('register') }}" onclick="if($('#quickAuthModal').length){ openQuickAuthModal('', 'General Admission', 0); return false; }" class="btn nav-btn nav-btn-signup" style="background: #28a745; color: #FFFFFF !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">Sign Up</a>
                 @endauth
 
                 <!-- Mobile Hamburger Toggle Button -->
