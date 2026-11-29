@@ -45,7 +45,8 @@
 
                             <!-- Standard Password Login Form -->
                             <div id="passwordLoginForm">
-                                <!-- Quick Test Credentials -->
+                                @if(config('app.env') !== 'production')
+                                <!-- Quick Test Credentials (Development Only) -->
                                 <div class="d-flex justify-content-center flex-wrap mb-3" style="gap: 5px;">
                                     <button type="button" class="btn btn-sm btn-outline-success font-weight-bold role-chip" data-user="syedasif" data-pass="cj" style="font-size: 10.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid #063D2E; color: #063D2E;">
                                         Student (Syed Asif)
@@ -57,6 +58,7 @@
                                         Admin
                                     </button>
                                 </div>
+                                @endif
 
                                 <form method="post" action="{{ route('login') }}" id="loginForm">
                                     @csrf
