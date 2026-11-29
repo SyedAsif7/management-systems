@@ -130,6 +130,14 @@ Route::get('/terms-of-use', 'HomeController@terms_of_use')->name('terms_of_use')
 
 // Authentication Routes
 Auth::routes();
+
+// Email OTP Authentication Routes (Login, Signup, Forgot Password)
+Route::group(['prefix' => 'auth/otp'], function () {
+    Route::post('/send', 'Auth\OtpAuthController@sendOtp')->name('otp.send');
+    Route::post('/verify-login', 'Auth\OtpAuthController@verifyLogin')->name('otp.verify_login');
+    Route::post('/verify-signup', 'Auth\OtpAuthController@verifySignup')->name('otp.verify_signup');
+    Route::post('/verify-forgot-password', 'Auth\OtpAuthController@verifyForgotPassword')->name('otp.verify_forgot_password');
+});
 Route::get('/home', function () {
     return redirect()->route('dashboard');
 })->name('home.redirect');
