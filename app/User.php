@@ -23,7 +23,19 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'name', 'username', 'email', 'phone', 'phone2', 'dob', 'gender', 'photo', 'address', 'bg_id', 'password', 'nal_id', 'state_id', 'lga_id', 'code', 'user_type', 'coins_balance', 'email_verified_at'
+        'name', 'username', 'email', 'phone', 'phone2', 'dob', 'gender', 'photo', 'address', 'bg_id', 'password', 'nal_id', 'state_id', 'lga_id', 'code', 'user_type', 'coins_balance', 'email_verified_at', 'last_login_at', 'is_active'
+    ];
+
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
+        'is_active' => 'boolean',
+        'coins_balance' => 'integer',
     ];
 
     /**
@@ -81,5 +93,22 @@ class User extends Authenticatable
     public function zikr_logs()
     {
         return $this->hasMany(\App\Models\ZikrLog::class);
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(\App\Models\Enrollment::class, 'student_id');
+    }
+
+    public function getAvatarInitialsAttribute()
+    {
+        $words = preg_split('/\s+/', trim($this->name));
+        $initials = '';
+        foreach (array_slice($words, 0, 2) as $w) {
+            if (!empty($w)) {
+                $initials .= strtoupper(substr($w, 0, 1));
+            }
+        }
+        return $initials ?: 'AL';
     }
 }

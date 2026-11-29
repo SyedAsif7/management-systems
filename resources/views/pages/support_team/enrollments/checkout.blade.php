@@ -59,6 +59,23 @@
                 </div>
                 @endif
 
+                <!-- Promotional Coupon Box -->
+                <div class="card p-3 mb-4" style="background: #FFFFFF; border: 1.5px dashed var(--gold); border-radius: 12px;">
+                    <label class="font-weight-bold text-dark small mb-2 d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-ticket-alt mr-1 text-warning"></i> Have a Promotional Coupon?</span>
+                        <span id="couponStatusBadge" class="d-none badge badge-success">APPLIED</span>
+                    </label>
+                    <div class="input-group">
+                        <input type="text" id="couponCodeInput" class="form-control text-uppercase font-family-monospace" placeholder="e.g. TAQWA50" style="letter-spacing: 1px;">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-success font-weight-bold" type="button" id="btnApplyCoupon" onclick="applyCouponCode()">
+                                Apply
+                            </button>
+                        </div>
+                    </div>
+                    <div id="couponMessage" class="small mt-1 d-none font-weight-semibold"></div>
+                </div>
+
                 <!-- Payment Breakdown -->
                 <div class="mb-4">
                     <div class="d-flex justify-content-between mb-2">
@@ -74,6 +91,13 @@
                         <span class="text-success font-weight-bold">-₹{{ number_format($coinDiscount['discount_amount'], 2) }}</span>
                     </div>
                     @endif
+
+                    <div class="d-flex justify-content-between mb-2 d-none" id="couponDiscountRow">
+                        <span class="text-success font-weight-bold">
+                            <i class="fas fa-ticket-alt mr-1"></i> Coupon Discount (<span id="couponCodeDisplay"></span>):
+                        </span>
+                        <span class="text-success font-weight-bold" id="couponDiscountDisplay">-₹0.00</span>
+                    </div>
 
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">GST & Taxes:</span>
@@ -113,29 +137,88 @@
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
     const basePrice = {{ (float) $course->selling_price }};
-    const discountAmount = {{ isset($coinDiscount) ? (float) $coinDiscount['discount_amount'] : 0 }};
+    const coinDiscountAmount = {{ isset($coinDiscount) ? (float) $coinDiscount['discount_amount'] : 0 }};
     const coinsUsedTotal = {{ isset($coinDiscount) ? (int) $coinDiscount['coins_used'] : 0 }};
 
     let isCoinRedeemed = {{ (isset($coinDiscount) && $coinDiscount['discount_amount'] > 0) ? 'true' : 'false' }};
-    let currentPayable = isCoinRedeemed ? (basePrice - discountAmount) : basePrice;
+    let couponDiscount = 0;
+    let appliedCouponCode = '';
+    let currentPayable = calculateTotal();
     let coinsApplied = isCoinRedeemed ? coinsUsedTotal : 0;
+
+    function calculateTotal() {
+        let total = basePrice;
+        if (isCoinRedeemed) total -= coinDiscountAmount;
+        total -= couponDiscount;
+        return Math.max(0, total);
+    }
+
+    function updateTotalUI() {
+        currentPayable = calculateTotal();
+        document.getElementById('totalPayableDisplay').textContent = '₹' + currentPayable.toFixed(2);
+        document.getElementById('payButtonText').textContent = 'Pay ₹' + currentPayable.toFixed(2) + ' via Razorpay';
+    }
 
     const coinSwitch = document.getElementById('redeemCoinsSwitch');
     if (coinSwitch) {
         coinSwitch.addEventListener('change', function() {
             isCoinRedeemed = this.checked;
             const discountRow = document.getElementById('coinDiscountRow');
-            if (isCoinRedeemed) {
-                currentPayable = Math.max(0, basePrice - discountAmount);
-                coinsApplied = coinsUsedTotal;
-                if (discountRow) discountRow.style.display = 'flex';
+            coinsApplied = isCoinRedeemed ? coinsUsedTotal : 0;
+            if (discountRow) discountRow.style.display = isCoinRedeemed ? 'flex' : 'none';
+            updateTotalUI();
+        });
+    }
+
+    function applyCouponCode() {
+        const codeInput = document.getElementById('couponCodeInput');
+        const code = codeInput.value.trim().toUpperCase();
+        const msgEl = document.getElementById('couponMessage');
+        const badgeEl = document.getElementById('couponStatusBadge');
+
+        if (!code) {
+            msgEl.textContent = 'Please enter a coupon code.';
+            msgEl.className = 'small mt-1 text-danger font-weight-semibold d-block';
+            return;
+        }
+
+        fetch("{{ route('public.coupons.apply') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                code: code,
+                course_slug: "{{ $course->slug }}",
+                amount: basePrice
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                couponDiscount = parseFloat(data.discount_amount);
+                appliedCouponCode = data.code;
+
+                badgeEl.classList.remove('d-none');
+                badgeEl.textContent = data.code + ' APPLIED';
+                msgEl.textContent = data.message;
+                msgEl.className = 'small mt-1 text-success font-weight-semibold d-block';
+
+                document.getElementById('couponCodeDisplay').textContent = data.code;
+                document.getElementById('couponDiscountDisplay').textContent = '-₹' + couponDiscount.toFixed(2);
+                document.getElementById('couponDiscountRow').classList.remove('d-none');
+                document.getElementById('couponDiscountRow').style.display = 'flex';
+
+                updateTotalUI();
             } else {
-                currentPayable = basePrice;
-                coinsApplied = 0;
-                if (discountRow) discountRow.style.display = 'none';
+                msgEl.textContent = data.message || 'Invalid coupon code.';
+                msgEl.className = 'small mt-1 text-danger font-weight-semibold d-block';
             }
-            document.getElementById('totalPayableDisplay').textContent = '₹' + currentPayable.toFixed(2);
-            document.getElementById('payButtonText').textContent = 'Pay ₹' + currentPayable.toFixed(2) + ' via Razorpay';
+        })
+        .catch(err => {
+            msgEl.textContent = 'Failed to validate coupon. Please try again.';
+            msgEl.className = 'small mt-1 text-danger font-weight-semibold d-block';
         });
     }
 
@@ -152,9 +235,10 @@
                 },
                 body: JSON.stringify({
                     course_id: "{{ $course->id }}",
-                    razorpay_payment_id: 'COIN-FREE-' + Math.random().toString(36).substring(7).toUpperCase(),
+                    razorpay_payment_id: 'FREE-' + (appliedCouponCode ? appliedCouponCode + '-' : '') + Math.random().toString(36).substring(7).toUpperCase(),
                     amount: 0,
-                    coins_used: coinsApplied
+                    coins_used: coinsApplied,
+                    coupon_code: appliedCouponCode
                 })
             })
             .then(res => res.json())
@@ -182,7 +266,8 @@
                         course_id: "{{ $course->id }}",
                         razorpay_payment_id: response.razorpay_payment_id,
                         amount: currentPayable,
-                        coins_used: coinsApplied
+                        coins_used: coinsApplied,
+                        coupon_code: appliedCouponCode
                     })
                 })
                 .then(res => res.json())

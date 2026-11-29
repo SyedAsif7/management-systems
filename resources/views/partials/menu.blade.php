@@ -91,6 +91,47 @@
                     </ul>
                 </li>
 
+                {{-- Customers CRM (Enquiries & AI Leads) --}}
+                <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['admin.customers.enquiries', 'admin.customers.ai_leads']) ? 'nav-item-expanded nav-item-open' : '' }}">
+                    <a href="#" class="nav-link"><i class="icon-user-tie"></i> <span>Customers</span></a>
+                    <ul class="nav nav-group-sub">
+                        <li class="nav-item"><a href="{{ route('admin.customers.enquiries') }}" class="nav-link {{ Route::is('admin.customers.enquiries') ? 'active' : '' }}">Enquiry</a></li>
+                        <li class="nav-item"><a href="{{ route('admin.customers.ai_leads') }}" class="nav-link {{ Route::is('admin.customers.ai_leads') ? 'active' : '' }}">AI Lead</a></li>
+                    </ul>
+                </li>
+
+                {{-- Learner Records Directory & 360 Profile --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin.learners.index') }}" class="nav-link {{ Route::is('admin.learners.*') ? 'active' : '' }}">
+                        <i class="icon-users4"></i>
+                        <span>Learners</span>
+                    </a>
+                </li>
+
+                {{-- Email Campaigns Module --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin.campaigns.index') }}" class="nav-link {{ Route::is('admin.campaigns.*') ? 'active' : '' }}">
+                        <i class="icon-envelop5"></i>
+                        <span>Email Campaigns</span>
+                    </a>
+                </li>
+
+                {{-- Community & Batch Chat Hub --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin.community.index') }}" class="nav-link {{ Route::is('admin.community.*') ? 'active' : '' }}">
+                        <i class="icon-bubbles4"></i>
+                        <span>Community</span>
+                    </a>
+                </li>
+
+                {{-- Coupons Records Module --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin.coupons.index') }}" class="nav-link {{ Route::is('admin.coupons.*') ? 'active' : '' }}">
+                        <i class="icon-ticket"></i>
+                        <span>Coupons</span>
+                    </a>
+                </li>
+
                 {{-- Dynamic Announcement Banners --}}
                 <li class="nav-item">
                     <a href="{{ route('announcements.index') }}" class="nav-link {{ Route::is('announcements.*') ? 'active' : '' }}">

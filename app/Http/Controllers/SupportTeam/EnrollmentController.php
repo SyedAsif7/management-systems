@@ -95,6 +95,13 @@ class EnrollmentController extends Controller
             );
         }
 
+        if ($request->filled('coupon_code')) {
+            $coupon = \App\Models\Coupon::where('code', strtoupper(trim($request->coupon_code)))->first();
+            if ($coupon) {
+                $coupon->increment('used_count');
+            }
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Enrollment confirmed!',

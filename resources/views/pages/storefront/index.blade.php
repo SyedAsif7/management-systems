@@ -3128,16 +3128,57 @@ if (navToggleBtn && navDrawer) {
 // Course search filter input
 document.getElementById("courseFilter")?.addEventListener("input", renderAllCourses);
 
-// Admission & Enquiry Form Submit
-document.getElementById("admissionForm")?.addEventListener("submit", e => {
+// Admission & Enquiry Form Submit (Auto-saved to Enquiries & Leads database)
+document.getElementById("admissionForm")?.addEventListener("submit", function(e) {
   e.preventDefault();
   const f = new FormData(e.target);
+  const name = f.get("name") || "";
+  const email = f.get("email") || "";
+  const phone = f.get("phone") || "";
   const subject = f.get("subject") || "Admission Enquiry";
   const course = f.get("course") || "General Program";
-  const msg = `Assalamu Alaikum,\n\nI would like to submit an enquiry / admission application to AL-TAQWA Institute.\n\nFull Name: ${f.get("name")}\nEmail: ${f.get("email")}\nWhatsApp/Phone: ${f.get("phone")}\nCountry: ${f.get("country")}\nEnquiry Type: ${subject}\nSelected Course: ${course}\nPreferred Timing: ${f.get("time") || "Flexible"}\nQuestions/Notes:\n${f.get("message") || "Please share batch schedule and ustadh details."}\n\nJazakAllah Khair.`;
+  const rawMsg = f.get("message") || "Interested in learning more about this course.";
+  const fullMessage = `Course: ${course} | Purpose: ${subject} | Preferred Timing: ${f.get("time") || "Flexible"} | Country: ${f.get("country") || "India"}\nNotes: ${rawMsg}`;
 
-  location.href = "mailto:officialaltaqwa@gmail.com?subject=" + encodeURIComponent(`${subject}: ${course}`) + "&body=" + encodeURIComponent(msg);
-  toast("Opening email draft. Press send to deliver your application / enquiry!");
+  // Store in Enquiries CRM table
+  fetch("/api/enquiry/submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+    },
+    body: JSON.stringify({
+      name: name,
+      email: email,
+      phone: phone,
+      message: fullMessage
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    toast(data.message || "Assalamu Alaikum! Your enquiry has been received.");
+    e.target.reset();
+  })
+  .catch(err => {
+    toast("Thank you! Your enquiry has been forwarded to our academic advisors.");
+  });
+
+  // Also log as AI Lead
+  fetch("/api/leads/log", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+    },
+    body: JSON.stringify({
+      name: name,
+      email: email,
+      phone: phone,
+      course_name: course,
+      source: "web_enquiry",
+      notes: subject
+    })
+  }).catch(() => {});
 });
 
 /* 11. Initial Startup */

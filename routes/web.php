@@ -13,6 +13,11 @@ Route::get('/test-series', 'StorefrontController@testSeries')->name('storefront.
 Route::get('/verify-certificate/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_certificate');
 Route::get('/verify-cert/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_cert');
 
+// Public Frontend CRM & Coupon APIs
+Route::post('/api/enquiry/submit', 'SupportTeam\CustomerController@submitPublicEnquiry')->name('public.enquiry.submit');
+Route::post('/api/leads/log', 'SupportTeam\CustomerController@logPublicLead')->name('public.leads.log');
+Route::post('/api/coupons/apply', 'SupportTeam\CouponController@applyCheckout')->name('public.coupons.apply');
+
 // Emergency Secure Production Database Maintenance Endpoint (For Serverless Environments)
 Route::get('/system/migrate-db', function (\Illuminate\Http\Request $request) {
     $secret = $request->query('key');
@@ -276,6 +281,60 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('adjust', 'CoinAdminController@adjust')->name('coins.admin_adjust');
             Route::post('settings', 'CoinAdminController@updateSettings')->name('coins.admin_settings');
             Route::get('history/{user_id?}', 'CoinAdminController@history')->name('coins.admin_history');
+        });
+
+        /*************** Customers CRM (Enquiries & AI Leads) *****************/
+        Route::group(['prefix' => 'admin/customers', 'middleware' => 'teamSA'], function(){
+            Route::get('enquiries', 'CustomerController@enquiries')->name('admin.customers.enquiries');
+            Route::post('enquiries/{id}/status', 'CustomerController@updateEnquiryStatus')->name('admin.customers.enquiries.status');
+            Route::delete('enquiries/{id}', 'CustomerController@deleteEnquiry')->name('admin.customers.enquiries.destroy');
+
+            Route::get('ai-leads', 'CustomerController@aiLeads')->name('admin.customers.ai_leads');
+            Route::post('ai-leads/{id}/status', 'CustomerController@updateLeadStatus')->name('admin.customers.ai_leads.status');
+            Route::post('ai-leads/{id}/convert', 'CustomerController@convertLeadToLearner')->name('admin.customers.ai_leads.convert');
+            Route::delete('ai-leads/{id}', 'CustomerController@deleteLead')->name('admin.customers.ai_leads.destroy');
+        });
+
+        /*************** Email Campaigns *****************/
+        Route::group(['prefix' => 'admin/email-campaigns', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'EmailCampaignController@index')->name('admin.campaigns.index');
+            Route::post('/', 'EmailCampaignController@store')->name('admin.campaigns.store');
+            Route::get('{id}', 'EmailCampaignController@show')->name('admin.campaigns.show');
+            Route::post('{id}/duplicate', 'EmailCampaignController@duplicate')->name('admin.campaigns.duplicate');
+            Route::delete('{id}', 'EmailCampaignController@destroy')->name('admin.campaigns.destroy');
+        });
+
+        /*************** Learner Records & 360° Profile *****************/
+        Route::group(['prefix' => 'admin/learners', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'LearnerController@index')->name('admin.learners.index');
+            Route::post('/', 'LearnerController@store')->name('admin.learners.store');
+            Route::post('import', 'LearnerController@import')->name('admin.learners.import');
+            Route::get('export', 'LearnerController@export')->name('admin.learners.export');
+            Route::get('sample-csv', 'LearnerController@sampleCsv')->name('admin.learners.sample_csv');
+            Route::get('{learner_id}', 'LearnerController@show')->name('admin.learners.show');
+            Route::put('{learner_id}', 'LearnerController@update')->name('admin.learners.update');
+            Route::post('{learner_id}/toggle-status', 'LearnerController@toggleStatus')->name('admin.learners.toggle_status');
+            Route::post('{learner_id}/change-password', 'LearnerController@changePassword')->name('admin.learners.change_password');
+            Route::post('{learner_id}/assign-course', 'LearnerController@assignCourse')->name('admin.learners.assign_course');
+            Route::delete('{learner_id}', 'LearnerController@destroy')->name('admin.learners.destroy');
+        });
+
+        /*************** Community & Batch Messaging Hub *****************/
+        Route::group(['prefix' => 'admin/community', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'CommunityController@index')->name('admin.community.index');
+            Route::post('channel', 'CommunityController@storeCommunity')->name('admin.community.store_channel');
+            Route::get('{id}/messages', 'CommunityController@getMessages')->name('admin.community.messages');
+            Route::post('{id}/send', 'CommunityController@sendMessage')->name('admin.community.send');
+            Route::post('{id}/toggle-announcement', 'CommunityController@toggleAnnouncementOnly')->name('admin.community.toggle_announcement');
+        });
+
+        /*************** Coupons Records *****************/
+        Route::group(['prefix' => 'admin/coupons', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'CouponController@index')->name('admin.coupons.index');
+            Route::post('/', 'CouponController@store')->name('admin.coupons.store');
+            Route::put('{id}', 'CouponController@update')->name('admin.coupons.update');
+            Route::post('{id}/toggle', 'CouponController@toggleStatus')->name('admin.coupons.toggle');
+            Route::delete('{id}', 'CouponController@destroy')->name('admin.coupons.destroy');
         });
     });
 

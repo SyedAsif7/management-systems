@@ -57,6 +57,10 @@ class LoginController extends Controller
     public function login(\Illuminate\Http\Request $request)
     {
         try {
+            $identity = $request->input('identity') ?: $request->input('username') ?: $request->input('login');
+            $field = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+            $request->merge([$field => $identity, 'identity' => $identity]);
+
             $this->validateLogin($request);
 
             if (method_exists($this, 'hasTooManyLoginAttempts') &&
@@ -86,6 +90,10 @@ class LoginController extends Controller
      */
     protected function authenticated(\Illuminate\Http\Request $request, $user)
     {
+        try {
+            $user->update(['last_login_at' => \Carbon\Carbon::now()]);
+        } catch (\Throwable $e) {}
+
         if ($request->filled('return_to')) {
             return redirect($request->return_to);
         }
