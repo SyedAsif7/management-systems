@@ -1,5 +1,7 @@
 @extends('layouts.login_master')
 
+@section('page_title', 'AL-TAQWA Institute — Student Registration (Talib-ul-Ilm)')
+
 @section('content')
     <div class="page-content login-cover" style="min-height: calc(100vh - 160px);">
 
@@ -40,7 +42,7 @@
 
                                 <div class="form-group mb-2">
                                     <label class="small font-weight-bold text-muted mb-1">Your Email Address</label>
-                                    <div class="input-group">
+                                    <div class="input-group responsive-otp-input-group">
                                         <input type="email" id="regEmail" class="form-control" placeholder="student@example.com" required style="border-radius: 8px 0 0 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
                                         <div class="input-group-append">
                                             <button type="button" id="btnSendRegOtp" class="btn text-white font-weight-bold px-3" onclick="sendSignupOtp()" style="background: #063D2E; border-radius: 0 8px 8px 0; font-size: 12.5px;">
@@ -134,6 +136,31 @@
     .reg-otp-digit:focus {
         border-color: #C9A35A;
         box-shadow: 0 0 0 3px rgba(201, 163, 90, 0.25);
+    }
+    @media (max-width: 480px) {
+        .responsive-otp-input-group {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .responsive-otp-input-group input {
+            border-radius: 8px !important;
+            margin-bottom: 8px !important;
+            width: 100% !important;
+        }
+        .responsive-otp-input-group .input-group-append {
+            width: 100% !important;
+            margin-left: 0 !important;
+        }
+        .responsive-otp-input-group .input-group-append button {
+            width: 100% !important;
+            border-radius: 8px !important;
+            padding: 9px !important;
+        }
+        .reg-otp-digit {
+            width: 38px !important;
+            height: 44px !important;
+            font-size: 17px !important;
+        }
     }
 </style>
 

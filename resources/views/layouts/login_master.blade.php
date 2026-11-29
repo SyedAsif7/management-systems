@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ Qs::getSystemName() }} — Institute Login</title>
+    <title>@yield('page_title', Qs::getSystemName() . ' — Institute Portal')</title>
 
     @include('partials.login.inc_top')
 </head>

@@ -170,6 +170,13 @@
   gap: 16px !important;
 }
 
+.nav-header .container.navin {
+  max-width: 1400px !important;
+  width: 100% !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+
 /* Zone 1: Brand Anchor */
 .brand {
   display: flex !important;
@@ -436,28 +443,31 @@
 }
 
 /* Responsive Navbar Breakpoints */
-@media (max-width: 1240px) and (min-width: 1121px) {
+@media (max-width: 1320px) and (min-width: 1181px) {
   .navlink-item {
-    font-size: 0.8rem !important;
-    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+    padding: 5px 8px !important;
   }
   .nav-btn {
-    font-size: 0.8rem !important;
-    padding: 6px 14px !important;
-    height: 36px !important;
+    font-size: 0.78rem !important;
+    padding: 5px 10px !important;
+    height: 34px !important;
   }
   .brand-name, .brand-titles strong {
-    font-size: 1.05rem !important;
+    font-size: 1rem !important;
   }
   .brand-motto, .brand-titles small {
-    font-size: 0.6rem !important;
+    font-size: 0.58rem !important;
   }
   .nav-menu {
-    gap: 3px !important;
+    gap: 2px !important;
+  }
+  .navin {
+    gap: 8px !important;
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .nav-menu {
     display: none !important;
   }
