@@ -1,0 +1,401 @@
+<!-- AL-TAQWA Personalized Notification Toast System -->
+@php
+    $notifyType = session('notify_type');
+    $notifyTitle = session('notify_title');
+    $notifyMsg = session('notify_msg');
+
+    // Auto-detect standard Laravel flash variables if custom notify session isn't explicitly set
+    if (!$notifyType) {
+        if (session('status')) {
+            $notifyType = 'success';
+            $notifyTitle = 'Notice';
+            $notifyMsg = session('status');
+        } elseif (session('flash_success') || session('pop_success')) {
+            $notifyType = 'success';
+            $notifyTitle = 'Alhamdulillah!';
+            $notifyMsg = session('flash_success') ?: session('pop_success');
+        } elseif (session('flash_danger') || session('flash_error') || session('pop_error')) {
+            $notifyType = 'error';
+            $notifyTitle = 'Error';
+            $notifyMsg = session('flash_danger') ?: (session('flash_error') ?: session('pop_error'));
+        } elseif (session('flash_warning') || session('pop_warning')) {
+            $notifyType = 'warning';
+            $notifyTitle = 'Attention';
+            $notifyMsg = session('flash_warning') ?: session('pop_warning');
+        } elseif (isset($errors) && $errors->any()) {
+            $notifyType = 'error';
+            $notifyTitle = 'Please Check Your Input';
+            $notifyMsg = $errors->first();
+        }
+    }
+@endphp
+
+<div id="altaqwaToastContainer" class="altaqwa-toast-container" aria-live="polite" aria-atomic="true">
+    @if($notifyType && $notifyMsg)
+        <div class="altaqwa-toast-item toast-{{ $notifyType }}" id="serverFlashToast" data-duration="5500" role="alert">
+            <div class="altaqwa-toast-body">
+                <div class="altaqwa-toast-icon-wrap">
+                    @if($notifyType === 'login_success')
+                        <div class="toast-icon-circle icon-bg-login">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                    @elseif($notifyType === 'logout_success')
+                        <div class="toast-icon-circle icon-bg-logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                    @elseif($notifyType === 'signup_success')
+                        <div class="toast-icon-circle icon-bg-signup">
+                            <i class="fas fa-award"></i>
+                        </div>
+                    @elseif($notifyType === 'course_enrolled')
+                        <div class="toast-icon-circle icon-bg-enroll">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    @elseif($notifyType === 'payment_done')
+                        <div class="toast-icon-circle icon-bg-payment">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    @elseif($notifyType === 'error')
+                        <div class="toast-icon-circle icon-bg-error">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    @elseif($notifyType === 'warning')
+                        <div class="toast-icon-circle icon-bg-warning">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                    @else
+                        <div class="toast-icon-circle icon-bg-default">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="altaqwa-toast-content">
+                    <div class="altaqwa-toast-header">
+                        <strong class="altaqwa-toast-title">{{ $notifyTitle ?: 'AL-TAQWA Institute' }}</strong>
+                        <button type="button" class="altaqwa-toast-close" onclick="AltaqwaNotify.dismiss(this.closest('.altaqwa-toast-item'))" aria-label="Close notification">
+                            &times;
+                        </button>
+                    </div>
+                    <div class="altaqwa-toast-message">
+                        {!! $notifyMsg !!}
+                    </div>
+                </div>
+            </div>
+            <div class="altaqwa-toast-progress">
+                <div class="altaqwa-toast-progress-bar"></div>
+            </div>
+        </div>
+    @endif
+</div>
+
+<style>
+/* Toast Container Positioning */
+.altaqwa-toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    width: 100%;
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+}
+
+/* Base Toast Item */
+.altaqwa-toast-item {
+    pointer-events: auto;
+    background: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(6, 61, 46, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 1.5px solid #E5E7EB;
+    overflow: hidden;
+    position: relative;
+    transform: translateX(120%);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.altaqwa-toast-item.toast-visible {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.altaqwa-toast-item.toast-hiding {
+    transform: translateX(120%);
+    opacity: 0;
+}
+
+.altaqwa-toast-body {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 16px 12px;
+    gap: 12px;
+}
+
+/* Icon Styles */
+.altaqwa-toast-icon-wrap {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.toast-icon-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.icon-bg-login {
+    background: linear-gradient(135deg, #063D2E 0%, #0F5A44 100%);
+    color: #DFBA6B;
+}
+
+.icon-bg-logout {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.icon-bg-signup {
+    background: linear-gradient(135deg, #063D2E 0%, #0B4F3B 100%);
+    color: #FBBF24;
+}
+
+.icon-bg-enroll {
+    background: linear-gradient(135deg, #15803D 0%, #16A34A 100%);
+    color: #FFFFFF;
+}
+
+.icon-bg-payment {
+    background: linear-gradient(135deg, #047857 0%, #10B981 100%);
+    color: #FFFFFF;
+}
+
+.icon-bg-error {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.icon-bg-warning {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+.icon-bg-default {
+    background: #E0E7FF;
+    color: #4338CA;
+}
+
+/* Content Area */
+.altaqwa-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.altaqwa-toast-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 3px;
+}
+
+.altaqwa-toast-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.2px;
+}
+
+.altaqwa-toast-close {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    line-height: 1;
+    color: #9CA3AF;
+    cursor: pointer;
+    padding: 0 0 0 8px;
+    transition: color 0.15s ease;
+}
+
+.altaqwa-toast-close:hover {
+    color: #111827;
+}
+
+.altaqwa-toast-message {
+    font-size: 12.5px;
+    color: #4B5563;
+    line-height: 1.45;
+}
+
+/* Left Accent Borders according to type */
+.toast-login_success { border-left: 4px solid #063D2E; }
+.toast-logout_success { border-left: 4px solid #D4AF37; }
+.toast-signup_success { border-left: 4px solid #DFBA6B; }
+.toast-course_enrolled { border-left: 4px solid #16A34A; }
+.toast-payment_done { border-left: 4px solid #10B981; }
+.toast-error { border-left: 4px solid #EF4444; }
+.toast-warning { border-left: 4px solid #F59E0B; }
+.toast-success { border-left: 4px solid #16A34A; }
+
+/* Progress Bar */
+.altaqwa-toast-progress {
+    height: 3px;
+    background: rgba(0, 0, 0, 0.05);
+    width: 100%;
+    overflow: hidden;
+}
+
+.altaqwa-toast-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #063D2E 0%, #D4AF37 100%);
+    width: 100%;
+    transform-origin: left;
+    transition: width linear;
+}
+
+.toast-error .altaqwa-toast-progress-bar {
+    background: #EF4444;
+}
+
+@media (max-width: 600px) {
+    .altaqwa-toast-container {
+        top: 14px;
+        right: 14px;
+        left: 14px;
+        max-width: none;
+        width: auto;
+    }
+}
+</style>
+
+<script>
+window.AltaqwaNotify = {
+    // Show a dynamic toast notification from JavaScript or AJAX responses
+    show: function(options) {
+        const type = options.type || 'info';
+        const title = options.title || 'AL-TAQWA Institute';
+        const message = options.message || '';
+        const duration = options.duration || 5500;
+
+        let iconHtml = '<i class="fas fa-info-circle"></i>';
+        let iconClass = 'icon-bg-default';
+
+        if (type === 'login_success' || type === 'login') {
+            iconHtml = '<i class="fas fa-sign-in-alt"></i>';
+            iconClass = 'icon-bg-login';
+        } else if (type === 'logout_success' || type === 'logout') {
+            iconHtml = '<i class="fas fa-sign-out-alt"></i>';
+            iconClass = 'icon-bg-logout';
+        } else if (type === 'signup_success' || type === 'signup') {
+            iconHtml = '<i class="fas fa-award"></i>';
+            iconClass = 'icon-bg-signup';
+        } else if (type === 'course_enrolled' || type === 'enroll') {
+            iconHtml = '<i class="fas fa-graduation-cap"></i>';
+            iconClass = 'icon-bg-enroll';
+        } else if (type === 'payment_done' || type === 'payment') {
+            iconHtml = '<i class="fas fa-check-circle"></i>';
+            iconClass = 'icon-bg-payment';
+        } else if (type === 'error' || type === 'danger') {
+            iconHtml = '<i class="fas fa-exclamation-triangle"></i>';
+            iconClass = 'icon-bg-error';
+        } else if (type === 'warning') {
+            iconHtml = '<i class="fas fa-bell"></i>';
+            iconClass = 'icon-bg-warning';
+        } else if (type === 'success') {
+            iconHtml = '<i class="fas fa-check"></i>';
+            iconClass = 'icon-bg-enroll';
+        }
+
+        const container = document.getElementById('altaqwaToastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = 'altaqwa-toast-item toast-' + type;
+        toast.setAttribute('role', 'alert');
+
+        toast.innerHTML = `
+            <div class="altaqwa-toast-body">
+                <div class="altaqwa-toast-icon-wrap">
+                    <div class="toast-icon-circle ${iconClass}">
+                        ${iconHtml}
+                    </div>
+                </div>
+                <div class="altaqwa-toast-content">
+                    <div class="altaqwa-toast-header">
+                        <strong class="altaqwa-toast-title">${title}</strong>
+                        <button type="button" class="altaqwa-toast-close" onclick="AltaqwaNotify.dismiss(this.closest('.altaqwa-toast-item'))" aria-label="Close">&times;</button>
+                    </div>
+                    <div class="altaqwa-toast-message">${message}</div>
+                </div>
+            </div>
+            <div class="altaqwa-toast-progress">
+                <div class="altaqwa-toast-progress-bar"></div>
+            </div>
+        `;
+
+        container.appendChild(toast);
+        this.initToast(toast, duration);
+    },
+
+    // Animate and auto-dismiss
+    initToast: function(toast, duration) {
+        setTimeout(() => {
+            toast.classList.add('toast-visible');
+        }, 50);
+
+        const progressBar = toast.querySelector('.altaqwa-toast-progress-bar');
+        if (progressBar) {
+            progressBar.style.transitionDuration = duration + 'ms';
+            setTimeout(() => {
+                progressBar.style.width = '0%';
+            }, 60);
+        }
+
+        let timeoutId = setTimeout(() => {
+            this.dismiss(toast);
+        }, duration);
+
+        // Pause countdown on hover
+        toast.addEventListener('mouseenter', () => {
+            clearTimeout(timeoutId);
+            if (progressBar) {
+                progressBar.style.transitionPlayState = 'paused';
+            }
+        });
+
+        toast.addEventListener('mouseleave', () => {
+            timeoutId = setTimeout(() => {
+                this.dismiss(toast);
+            }, 2000);
+            if (progressBar) {
+                progressBar.style.transitionPlayState = 'running';
+            }
+        });
+    },
+
+    // Dismiss animation
+    dismiss: function(toast) {
+        if (!toast) return;
+        toast.classList.remove('toast-visible');
+        toast.classList.add('toast-hiding');
+        setTimeout(() => {
+            toast.remove();
+        }, 400);
+    }
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const serverToast = document.getElementById('serverFlashToast');
+    if (serverToast) {
+        const duration = parseInt(serverToast.getAttribute('data-duration') || '5500', 10);
+        AltaqwaNotify.initToast(serverToast, duration);
+    }
+});
+</script>

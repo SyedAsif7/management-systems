@@ -230,6 +230,12 @@ class OtpAuthController extends Controller
             $field = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
             if (Auth::attempt([$field => $identity, 'password' => $request->password], true)) {
+                $user = Auth::user();
+                $displayName = $user->name ?: 'Learner';
+                session()->flash('notify_type', 'login_success');
+                session()->flash('notify_title', "Assalamu Alaikum, {$displayName}!");
+                session()->flash('notify_msg', "Signed in successfully. Proceeding with your course enrollment.");
+
                 return response()->json([
                     'success' => true,
                     'message' => 'Login successful! Redirecting to checkout...',
@@ -271,6 +277,11 @@ class OtpAuthController extends Controller
             ]);
 
             Auth::login($user, true);
+
+            $displayName = $user->name ?: 'Learner';
+            session()->flash('notify_type', 'signup_success');
+            session()->flash('notify_title', "Marhaban & Welcome, {$displayName}!");
+            session()->flash('notify_msg', "Your student account is active! +50 Welcome Taqwa Coins have been credited to your wallet.");
 
             return response()->json([
                 'success' => true,

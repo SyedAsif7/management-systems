@@ -44,6 +44,7 @@
 </div>
 
 @include('partials.inc_bottom')
+@include('partials.personalized_notification')
 @include('partials.mobile_bottom_nav')
 @include('partials.pwa_scripts')
 @yield('scripts')

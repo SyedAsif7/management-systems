@@ -52,6 +52,10 @@ class EnrollmentController extends Controller
                 'free'
             );
 
+            session()->flash('notify_type', 'course_enrolled');
+            session()->flash('notify_title', 'Mabroor! Course Enrolled');
+            session()->flash('notify_msg', 'SubhanAllah! You have successfully enrolled in <b>' . e($course->name) . '</b>. Your classroom and Sanad portal are ready.');
+
             return redirect()->route('enrollments.my_courses')->with('flash_success', 'SubhanAllah! You have successfully enrolled in ' . $course->name);
         }
 
@@ -101,6 +105,10 @@ class EnrollmentController extends Controller
                 $coupon->increment('used_count');
             }
         }
+
+        session()->flash('notify_type', 'payment_done');
+        session()->flash('notify_title', 'Alhamdulillah! Payment Received');
+        session()->flash('notify_msg', 'Your payment of ₹' . number_format($request->amount, 2) . ' for <b>' . e($course->name) . '</b> was received successfully. Order Ref: #' . e($request->razorpay_payment_id));
 
         return response()->json([
             'status' => 'success',

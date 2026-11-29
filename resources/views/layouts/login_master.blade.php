@@ -18,6 +18,7 @@
 @yield('content')
 @include('partials.login.footer')
 @include('partials.floating_whatsapp')
+@include('partials.personalized_notification')
 
 <script src="{{ asset('assets/js/instantpage.min.js') }}" type="module"></script>
 @include('partials.pwa_scripts')

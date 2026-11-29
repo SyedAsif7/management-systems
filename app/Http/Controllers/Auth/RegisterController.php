@@ -97,4 +97,24 @@ class RegisterController extends Controller
 
         return $user;
     }
+
+    /**
+     * The user has been registered.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  mixed  $user
+     * @return mixed
+     */
+    protected function registered(\Illuminate\Http\Request $request, $user)
+    {
+        $displayName = $user->name ?: 'Learner';
+        session()->flash('notify_type', 'signup_success');
+        session()->flash('notify_title', "Marhaban & Welcome, {$displayName}!");
+        session()->flash('notify_msg', "Your AL-TAQWA student account is active! We have credited 🪙 <b>50 Taqwa Coins</b> to your wallet as a welcome gift.");
+
+        if ($request->filled('return_to')) {
+            return redirect($request->return_to);
+        }
+        return redirect($this->redirectPath());
+    }
 }

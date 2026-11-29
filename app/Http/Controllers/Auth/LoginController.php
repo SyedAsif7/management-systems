@@ -94,9 +94,32 @@ class LoginController extends Controller
             $user->update(['last_login_at' => \Carbon\Carbon::now()]);
         } catch (\Throwable $e) {}
 
+        $displayName = $user->name ?: 'Learner';
+        $roleName = $user->user_type ? ucwords(str_replace('_', ' ', $user->user_type)) : 'Student';
+        $coinsText = isset($user->coins_balance) && $user->coins_balance > 0 ? " · 🪙 {$user->coins_balance} Taqwa Coins" : '';
+
+        session()->flash('notify_type', 'login_success');
+        session()->flash('notify_title', "Assalamu Alaikum, {$displayName}!");
+        session()->flash('notify_msg', "Welcome back to AL-TAQWA Institute ({$roleName}{$coinsText}). May your session be blessed and productive.");
+
         if ($request->filled('return_to')) {
             return redirect($request->return_to);
         }
         return redirect()->intended($this->redirectPath());
+    }
+
+    /**
+     * The user has logged out of the application.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return mixed
+     */
+    protected function loggedOut(\Illuminate\Http\Request $request)
+    {
+        session()->flash('notify_type', 'logout_success');
+        session()->flash('notify_title', 'Signed Out Safely');
+        session()->flash('notify_msg', 'Jazakallahu Khair! You have safely signed out of AL-TAQWA Institute. We look forward to your return.');
+
+        return redirect('/login');
     }
 }

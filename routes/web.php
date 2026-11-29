@@ -166,6 +166,7 @@ Route::get('/terms-of-use', 'HomeController@terms_of_use')->name('terms_of_use')
 
 // Authentication Routes
 Auth::routes();
+Route::match(['get', 'post'], '/logout', 'Auth\LoginController@logout')->name('logout');
 
 // Email OTP Authentication Routes (Login, Signup, Forgot Password)
 Route::group(['prefix' => 'auth/otp'], function () {
