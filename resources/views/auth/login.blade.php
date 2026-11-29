@@ -24,11 +24,11 @@
 
                             <!-- Auth Mode Switch Tabs -->
                             <div class="d-flex p-1 mb-3" style="background: #FAF8F2; border: 1.5px solid #E2D9C8; border-radius: 10px;">
-                                <button type="button" id="tabPassword" class="btn btn-sm flex-fill font-weight-bold active-tab" onclick="switchLoginMode('password')" style="border-radius: 8px; font-size: 12.5px; padding: 7px 10px; transition: all 0.2s;">
-                                    <i class="icon-key mr-1"></i> Password Login
+                                <button type="button" id="tabPassword" class="btn btn-sm flex-fill font-weight-bold active-tab text-nowrap" onclick="switchLoginMode('password')" style="border-radius: 8px; font-size: 12px; padding: 7px 6px; transition: all 0.2s;">
+                                    <i class="icon-key mr-1"></i> Password<span class="d-none d-sm-inline"> Login</span>
                                 </button>
-                                <button type="button" id="tabOtp" class="btn btn-sm flex-fill font-weight-bold" onclick="switchLoginMode('otp')" style="border-radius: 8px; font-size: 12.5px; padding: 7px 10px; transition: all 0.2s; color: #063D2E;">
-                                    <i class="icon-mail5 mr-1"></i> Email OTP Login
+                                <button type="button" id="tabOtp" class="btn btn-sm flex-fill font-weight-bold text-nowrap" onclick="switchLoginMode('otp')" style="border-radius: 8px; font-size: 12px; padding: 7px 6px; transition: all 0.2s; color: #063D2E;">
+                                    <i class="icon-mail5 mr-1"></i> Email OTP<span class="d-none d-sm-inline"> Login</span>
                                 </button>
                             </div>
 

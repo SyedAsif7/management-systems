@@ -25,8 +25,8 @@
             <span class="online-indicator-dot"></span>
         </span>
         <span class="whatsapp-btn-text">
-            <strong>Chat with Admissions</strong>
-            <small class="whatsapp-subtext">Online &bull; Instant Reply</small>
+            <strong><span class="d-none d-sm-inline">Chat with </span>Admissions</strong>
+            <small class="whatsapp-subtext d-none d-sm-block">Online &bull; Instant Reply</small>
         </span>
     </a>
 </div>
@@ -159,14 +159,22 @@
 
 @media (max-width: 480px) {
     .floating-whatsapp-btn {
-        padding: 9px 14px 9px 12px;
-        gap: 8px;
+        padding: 8px 14px 8px 10px;
+        gap: 6px;
     }
     .whatsapp-btn-text strong {
-        font-size: 12.5px;
+        font-size: 12px;
     }
     .whatsapp-subtext {
-        font-size: 9.5px;
+        display: none !important;
+    }
+    .whatsapp-svg {
+        width: 22px;
+        height: 22px;
+    }
+    .whatsapp-icon-wrap {
+        width: 24px;
+        height: 24px;
     }
 }
 </style>

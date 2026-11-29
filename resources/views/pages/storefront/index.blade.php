@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#063D2E">
 <link rel="icon" type="image/jpeg" href="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}">
+@include('partials.pwa_head')
 <title>AL-TAQWA Institute of Islamic Studies — Global Online Islamic Academy</title>
 
 <!-- Fonts -->
@@ -3163,5 +3164,7 @@ if (location.hash && ["#courses", "#teachers", "#about", "#admissions", "#contac
 @auth
   @include('partials.mobile_bottom_nav')
 @endauth
+@include('partials.floating_whatsapp')
+@include('partials.pwa_scripts')
 </body>
 </html>

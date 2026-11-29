@@ -3,7 +3,7 @@
         <div>
             &copy; {{ date('Y') }} <a href="{{ route('home') }}" style="color: var(--gold); font-weight: 700; text-decoration: none;">AL-TAQWA Institute of Islamic Studies</a>. All Rights Reserved.
         </div>
-        <div class="d-flex align-items-center" style="gap: 16px;">
+        <div class="d-flex align-items-center flex-wrap login-footer-links" style="gap: 16px;">
             <a href="{{ route('home') }}" style="color: #CBDCD4; text-decoration: none;">Home</a>
             <a href="{{ route('storefront.courses') }}" style="color: #CBDCD4; text-decoration: none;">Courses</a>
             <a href="{{ route('storefront.verify_certificate') }}" style="color: #CBDCD4; text-decoration: none;">Verify Certificate</a>
@@ -12,3 +12,10 @@
         </div>
     </div>
 </footer>
+<style>
+@media (min-width: 992px) {
+    .login-footer-links {
+        padding-right: 210px !important;
+    }
+}
+</style>
