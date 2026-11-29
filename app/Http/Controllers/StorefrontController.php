@@ -205,48 +205,4 @@ class StorefrontController extends Controller
             'Content-Length' => strlen($pdfOutput),
         ]);
     }
-
-    /**
-     * Store page (Books, Kits & Merch) - Matching Image 1
-     */
-    public function store(Request $request)
-    {
-        $search = $request->query('search');
-        $sortBy = $request->query('sort');
-
-        $query = \App\Models\DigitalProduct::where('is_active', true);
-
-        if ($search) {
-            $query->where('name', 'like', "%{$search}%");
-        }
-
-        if ($sortBy === 'price_low') {
-            $query->orderBy('price', 'asc');
-        } elseif ($sortBy === 'price_high') {
-            $query->orderBy('price', 'desc');
-        } else {
-            $query->orderBy('id', 'desc');
-        }
-
-        $products = $query->get();
-
-        return view('pages.storefront.store', compact('products', 'search', 'sortBy'));
-    }
-
-    /**
-     * Test Series List page - Matching Image 3
-     */
-    public function testSeries(Request $request)
-    {
-        $search = $request->query('search');
-        $query = \App\Models\TestSeries::where('is_active', true);
-
-        if ($search) {
-            $query->where('title', 'like', "%{$search}%");
-        }
-
-        $testSeries = $query->orderBy('id', 'desc')->get();
-
-        return view('pages.storefront.test_series', compact('testSeries', 'search'));
-    }
 }

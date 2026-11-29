@@ -132,32 +132,6 @@
                     </a>
                 </li>
 
-                {{-- Analytics Module (Matching Images 6, 7, 8 & 10) --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.analytics.signup_users') }}" class="nav-link {{ Route::is('admin.analytics.*') ? 'active' : '' }}">
-                        <i class="icon-stats-growth"></i>
-                        <span>Analytics</span>
-                    </a>
-                </li>
-
-                {{-- Certificate Templates & Sanad Management (Matching Images 9 & 10) --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.certificates.index') }}" class="nav-link {{ Route::is('admin.certificates.*') ? 'active' : '' }}">
-                        <i class="icon-certificate"></i>
-                        <span>Certificate</span>
-                    </a>
-                </li>
-
-                {{-- Products Dropdown (Matching Image 10: Courses, Test Series, Digital Product) --}}
-                <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['admin.products.courses', 'admin.products.test_series', 'admin.products.digital_products']) ? 'nav-item-expanded nav-item-open' : '' }}">
-                    <a href="#" class="nav-link"><i class="icon-grid"></i> <span>Products</span></a>
-                    <ul class="nav nav-group-sub">
-                        <li class="nav-item"><a href="{{ route('admin.products.courses') }}" class="nav-link {{ Route::is('admin.products.courses') ? 'active' : '' }}"><span class="mr-1">&mdash;</span> Courses</a></li>
-                        <li class="nav-item"><a href="{{ route('admin.products.test_series') }}" class="nav-link {{ Route::is('admin.products.test_series') ? 'active' : '' }}"><span class="mr-1">&mdash;</span> Test Series</a></li>
-                        <li class="nav-item"><a href="{{ route('admin.products.digital_products') }}" class="nav-link {{ Route::is('admin.products.digital_products') ? 'active' : '' }}"><span class="mr-1">&mdash;</span> Digital Product</a></li>
-                    </ul>
-                </li>
-
                 {{-- Dynamic Announcement Banners --}}
                 <li class="nav-item">
                     <a href="{{ route('announcements.index') }}" class="nav-link {{ Route::is('announcements.*') ? 'active' : '' }}">
