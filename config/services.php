@@ -21,9 +21,9 @@ return [
     ],
 
     'ses' => [
-        'key' => env('SES_KEY'),
-        'secret' => env('SES_SECRET'),
-        'region' => env('SES_REGION', 'us-east-1'),
+        'key' => env('AWS_ACCESS_KEY_ID', env('SES_KEY')),
+        'secret' => env('AWS_SECRET_ACCESS_KEY', env('SES_SECRET')),
+        'region' => env('AWS_DEFAULT_REGION', env('SES_REGION', 'ap-south-1')),
     ],
 
     'sparkpost' => [

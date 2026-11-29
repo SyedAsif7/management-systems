@@ -76,6 +76,8 @@
     "LOG_CHANNEL": "stderr",
     "SESSION_DRIVER": "cookie",
     "APP_STORAGE": "/tmp/storage",
-    "RESEND_FROM_EMAIL": "AL-TAQWA Institute <onboarding@resend.dev>"
+    "AWS_DEFAULT_REGION": "ap-south-1",
+    "AWS_SES_FROM_EMAIL": "officialaltaqwa@gmail.com",
+    "MAIL_FROM_NAME": "AL-TAQWA Institute"
   }
 }
