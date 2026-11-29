@@ -73,6 +73,9 @@
 
                                 <form method="post" action="{{ route('login') }}" id="loginForm">
                                     @csrf
+                                    @if(request()->filled('return_to'))
+                                        <input type="hidden" name="return_to" value="{{ request('return_to') }}">
+                                    @endif
                                     <div class="form-group mb-2">
                                         <label class="small font-weight-bold text-muted mb-1">Login ID or Registered Email</label>
                                         <input type="text" class="form-control" name="identity" id="identityField" value="{{ old('identity') }}" placeholder="Username or Email" required autofocus style="border-radius: 8px; padding: 11px 14px; border: 1.5px solid #CBD5E0;">
@@ -394,7 +397,7 @@
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            body: JSON.stringify({ email: email, otp: otp })
+            body: JSON.stringify({ email: email, otp: otp, return_to: '{{ request('return_to') }}' })
         })
         .then(res => res.json().then(data => ({ status: res.status, body: data })))
         .then(({ status, body }) => {

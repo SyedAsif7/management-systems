@@ -1,136 +1,188 @@
 @extends('layouts.storefront')
 
-@section('title', 'Official Courses & Programs — AL-TAQWA Institute')
+@section('title', 'Explore Our Courses — AL-TAQWA Institute')
 
 @section('content')
 
-<!-- Subhero Header Banner -->
-<section class="subhero">
-    <div class="container">
-        <span class="subhero-eyebrow">Academic Curriculum</span>
-        <h1>Official Courses & Programs</h1>
-        <p>Explore all 12 authentic Islamic courses designed for spiritual growth and academic depth. Learn live online with dedicated scholars and structured progress tracking.</p>
+<!-- Top Breadcrumb Bar (Matching Image 2) -->
+<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #2E7D32 0%, #43A047 50%, #6A1B9A 100%); color: #FFFFFF; font-size: 13.5px;">
+    <div class="container d-flex align-items-center">
+        <a href="{{ route('home') }}" class="text-white text-decoration-none mr-1"><i class="fas fa-home mr-1"></i> Home</a>
+        <span class="mx-1">/</span>
+        <span class="text-white font-weight-bold">Course List</span>
     </div>
-</section>
+</div>
 
-<div class="container py-5">
-    <!-- Filter Tabs -->
-    <div class="d-flex flex-wrap justify-content-center mb-4" style="gap: 8px;">
+<div class="container py-4" style="min-height: 75vh;">
+    <!-- Header with Title & Realtime Search Bar (Matching Image 2) -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2" style="gap: 16px;">
+        <div>
+            <h2 class="font-weight-bold mb-1" style="color: #2D3748; font-size: 1.85rem; letter-spacing: -0.3px;">Explore Our Courses</h2>
+            <p class="text-muted small mb-0">Select an authentic Islamic pathway to begin live learning with certified scholars.</p>
+        </div>
+        <div class="position-relative" style="width: 100%; max-width: 340px;">
+            <input type="text" id="courseSearchInput" class="form-control" placeholder="Search by course name" style="border-radius: 6px; padding: 9px 38px 9px 14px; border: 1.5px solid #D1D5DB; font-size: 13.5px; box-shadow: none;">
+            <span class="position-absolute text-muted" style="right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 13px;">
+                <i class="fas fa-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <!-- Category Filter Chips -->
+    <div class="d-flex flex-wrap mb-4" style="gap: 8px;">
         <a href="{{ route('storefront.courses') }}" 
-           class="filter-chip {{ empty($categoryCode) ? 'active' : '' }}">
-            All Programs ({{ count($courses) }})
+           class="btn btn-sm px-3 py-1 font-weight-bold {{ empty($categoryCode) ? 'btn-success text-white' : 'btn-outline-secondary' }}"
+           style="border-radius: 999px; font-size: 12.5px; {{ empty($categoryCode) ? 'background: #28a745; border-color: #28a745;' : 'border-color: #CBD5E0; color: #4A5568;' }}">
+            All Courses ({{ count($courses) }})
         </a>
         @foreach($categories as $cat)
             <a href="{{ route('storefront.courses', ['category' => $cat->code]) }}" 
-               class="filter-chip {{ $categoryCode === $cat->code ? 'active' : '' }}">
+               class="btn btn-sm px-3 py-1 font-weight-bold {{ $categoryCode === $cat->code ? 'btn-success text-white' : 'btn-outline-secondary' }}"
+               style="border-radius: 999px; font-size: 12.5px; {{ $categoryCode === $cat->code ? 'background: #28a745; border-color: #28a745;' : 'border-color: #CBD5E0; color: #4A5568;' }}">
                 {{ $cat->name }}
             </a>
         @endforeach
     </div>
 
-    <!-- Courses Grid -->
-    <div class="row">
+    <!-- Courses Grid (Matching Image 2) -->
+    <div class="row" id="coursesGridContainer">
         @forelse($courses as $course)
-            <div class="col-lg-4 col-md-6 mb-4 d-flex">
-                <article class="course-card w-100">
-                    <div class="course-top-banner" style="background-image: url('{{ asset(ltrim($course->thumbnail_url ?: 'assets/images/courses/tafseer-ul-quran.jpg', '/')) }}');">
-                        <span class="course-icon-badge" style="font-size: 1.6rem; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.7));">
-                            @if(strpos($course->name, 'Tafseer') !== false || strpos($course->name, 'Hifz') !== false)
-                                📖
-                            @elseif(strpos($course->name, 'Tajweed') !== false)
-                                ◉
-                            @elseif(strpos($course->name, 'Seerat') !== false)
-                                🕌
-                            @elseif(strpos($course->name, 'Arabic') !== false)
-                                📜
-                            @elseif(strpos($course->name, 'Urdu') !== false)
-                                ✍️
-                            @elseif(strpos($course->name, 'Public') !== false)
-                                🎙️
-                            @elseif(strpos($course->name, 'Namaz') !== false)
-                                🤲
-                            @elseif(strpos($course->name, 'Aqeedah') !== false)
-                                ⚖️
-                            @else
-                                ✨
-                            @endif
-                        </span>
-                        <div class="d-flex gap-1 flex-wrap justify-content-end" style="gap: 6px; z-index: 2;">
-                            <span class="course-pill pill-cat">
-                                {{ $course->category ? $course->category->name : 'Program' }}
+            @php
+                $isEnrolled = in_array($course->id, $userEnrolledCourseIds ?? []);
+                $sellingPrice = (float) $course->selling_price;
+                $effectiveMrp = $course->effective_mrp;
+                $discountPct = $course->discount_percentage;
+                $thumb = ltrim($course->thumbnail_url ?: 'assets/images/courses/tafseer-ul-quran.jpg', '/');
+            @endphp
+            <div class="col-xl-3 col-lg-4 col-md-6 mb-4 d-flex course-grid-item" data-title="{{ strtolower($course->name) }}">
+                <div class="card w-100 shadow-sm border-0 d-flex flex-column justify-content-between" style="border-radius: 10px; border: 1.5px solid #E5E7EB !important; overflow: hidden; background: #FFFFFF; transition: transform 0.2s, box-shadow 0.2s;">
+                    
+                    <!-- Thumbnail Graphic -->
+                    <div>
+                        <div class="position-relative" style="aspect-ratio: 16 / 9; overflow: hidden; background: #063D2E;">
+                            <img src="{{ asset($thumb) }}" onerror="this.src='{{ asset('assets/images/courses/tafseer-ul-quran.jpg') }}'" alt="{{ $course->name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            <span class="badge position-absolute text-white font-weight-bold" style="top: 8px; right: 8px; background: rgba(6, 61, 46, 0.85); backdrop-filter: blur(4px); font-size: 10px; padding: 4px 8px; border-radius: 4px; letter-spacing: 0.3px;">
+                                {{ $course->category ? $course->category->name : 'Online' }}
                             </span>
-                            @if($course->fee_type === 'free')
-                                <span class="course-pill pill-free">100% FREE</span>
-                            @elseif($course->fee_type === 'refundable_deposit')
-                                <span class="course-pill pill-refundable">Refundable</span>
-                            @elseif($course->fee_type === 'monthly_subscription')
-                                <span class="course-pill pill-sub">Monthly Sub</span>
-                            @else
-                                <span class="course-pill pill-sub">One-Time Fee</span>
-                            @endif
                         </div>
-                    </div>
 
-                    <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
-                        <div>
-                            <span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-dark); display: block; margin-bottom: 4px;">
-                                {{ $course->category ? $course->category->name : 'Academic Track' }}
-                            </span>
-                            <h3 style="font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.3; color: var(--primary-dark); margin-bottom: 8px; min-height: 48px;">
-                                <a href="{{ route('storefront.course_detail', $course->slug) }}" style="color: inherit; text-decoration: none;">
-                                    {{ $course->name }}
-                                </a>
-                            </h3>
-                            <p style="font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-bottom: 16px; min-height: 40px;">
-                                {{ \Illuminate\Support\Str::limit($course->subtitle, 110) }}
-                            </p>
+                        <!-- Course Title -->
+                        <div class="p-3 pb-2">
+                            <h5 class="font-weight-bold mb-2 text-truncate" title="{{ $course->name }}" style="font-size: 14.5px; color: #1F2937; line-height: 1.35;">
+                                {{ $course->name }}
+                            </h5>
 
-                            <div style="background: var(--cream-alt); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 18px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 6px; border: 1px solid rgba(0,0,0,0.04);">
-                                <div class="d-flex justify-content-between">
-                                    <span>◷ Duration: <b>{{ $course->duration_label ?: 'Flexible' }}</b></span>
-                                    <span style="font-size: 0.95rem; font-weight: 800; color: var(--primary);">
-                                        @if($course->fee_type === 'free')
-                                            FREE
-                                        @else
-                                            ₹{{ number_format($course->selling_price, 0) }}{{ $course->fee_type === 'monthly_subscription' ? '/mo' : '' }}
-                                        @endif
+                            <!-- Pricing Block (Matching Image 2) -->
+                            <div class="mb-1">
+                                <div class="d-flex align-items-center" style="gap: 8px;">
+                                    <span class="font-weight-bold" style="font-size: 17px; color: #28a745;">
+                                        ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
                                     </span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span>🗓 {{ $course->class_days ?: 'Live Sessions' }}</span>
-                                    @if($course->gender_eligibility === 'sisters_only')
-                                        <span style="color: #B3261E; font-weight: 700;">🧕 Sisters Only</span>
-                                    @else
-                                        <span>👥 Brothers & Sisters</span>
+                                    @if($discountPct > 0)
+                                        <span class="badge text-white font-weight-bold" style="background: #28a745; font-size: 11px; padding: 3px 6px; border-radius: 4px;">
+                                            {{ $discountPct }}% OFF
+                                        </span>
                                     @endif
                                 </div>
-                                @if($course->refund_threshold_percentage)
-                                    <div style="color: var(--primary-light); font-weight: 700; font-size: 0.76rem; margin-top: 2px;">
-                                        ✓ 100% Refundable on ≥{{ $course->refund_threshold_percentage }}% exam score
-                                    </div>
-                                @endif
+                                <div class="text-muted small" style="font-size: 12px; text-decoration: line-through; color: #6B7280 !important; margin-top: 1px;">
+                                    ₹{{ number_format($effectiveMrp, 0) }}
+                                </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
-                            <a href="{{ route('storefront.course_detail', $course->slug) }}" style="font-size: 0.84rem; font-weight: 700; color: var(--primary); text-decoration: none;">
-                                Details ↗
+                    <!-- Action Buttons (Matching Image 2: Explore + Buy Now side-by-side) -->
+                    <div class="p-3 pt-0">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <!-- Explore Button -->
+                            <a href="{{ route('storefront.course_detail', $course->slug) }}" class="btn btn-outline-dark font-weight-bold flex-fill text-center" style="border: 1.5px solid #4B5563; color: #1F2937; font-size: 13px; border-radius: 6px; padding: 7px 0; transition: all 0.2s;">
+                                Explore
                             </a>
-                            <a href="{{ route('storefront.course_detail', $course->slug) }}" class="btn btn-green" style="padding: 7px 18px; font-size: 0.8rem;">
-                                View & Enroll
-                            </a>
+
+                            <!-- Buy Now / Enrolled Button -->
+                            @auth
+                                @if($isEnrolled)
+                                    <a href="{{ route('enrollments.my_courses') }}" class="btn text-white font-weight-bold flex-fill text-center" style="background: #166534; border: 1.5px solid #166534; font-size: 13px; border-radius: 6px; padding: 7px 0;">
+                                        Enrolled ✓
+                                    </a>
+                                @else
+                                    <a href="{{ route('enrollments.checkout', $course->slug) }}" class="btn text-white font-weight-bold flex-fill text-center" style="background: #28a745; border: 1.5px solid #28a745; font-size: 13px; border-radius: 6px; padding: 7px 0; transition: all 0.2s;">
+                                        Buy Now
+                                    </a>
+                                @endif
+                            @else
+                                <button type="button" class="btn text-white font-weight-bold flex-fill text-center" onclick="openQuickAuthModal('{{ $course->slug }}', '{{ addslashes($course->name) }}', '{{ $sellingPrice }}')" style="background: #28a745; border: 1.5px solid #28a745; font-size: 13px; border-radius: 6px; padding: 7px 0; transition: all 0.2s;">
+                                    Buy Now
+                                </button>
+                            @endauth
                         </div>
                     </div>
-                </article>
+
+                </div>
             </div>
         @empty
             <div class="col-12 text-center py-5">
-                <i class="fas fa-book-reader fa-3x mb-3" style="color: var(--muted);"></i>
-                <h4 style="color: var(--primary-dark);">No courses found in this category.</h4>
-                <a href="{{ route('storefront.courses') }}" class="btn btn-outline-gold mt-3">View All Courses</a>
+                <img src="https://cdn-icons-png.flaticon.com/512/4076/4076478.png" alt="No Courses" style="width: 70px; opacity: 0.6;" class="mb-3">
+                <h4 class="font-weight-bold text-muted">No courses found</h4>
+                <p class="text-muted small">Try selecting another category or check back soon.</p>
+                <a href="{{ route('storefront.courses') }}" class="btn btn-outline-success font-weight-bold mt-2" style="border-radius: 999px;">View All Programs</a>
             </div>
         @endforelse
     </div>
+
+    <!-- No Search Results Placeholder -->
+    <div id="noSearchCourses" class="text-center py-5 d-none">
+        <i class="fas fa-search fa-3x mb-3 text-muted" style="opacity: 0.5;"></i>
+        <h5 class="font-weight-bold text-dark">No courses match your search</h5>
+        <p class="text-muted small">Try typing another keyword (e.g. Tafseer, Tajweed, Arabic, Seerat).</p>
+        <button type="button" onclick="clearCourseSearch()" class="btn btn-sm btn-outline-success font-weight-bold" style="border-radius: 999px;">Clear Search</button>
+    </div>
 </div>
+
+<style>
+.course-grid-item .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('courseSearchInput');
+        const items = document.querySelectorAll('.course-grid-item');
+        const noSearch = document.getElementById('noSearchCourses');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const term = this.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                items.forEach(item => {
+                    const title = item.getAttribute('data-title') || '';
+                    if (!term || title.includes(term)) {
+                        item.classList.remove('d-none');
+                        visibleCount++;
+                    } else {
+                        item.classList.add('d-none');
+                    }
+                });
+
+                if (visibleCount === 0 && items.length > 0) {
+                    noSearch.classList.remove('d-none');
+                } else {
+                    noSearch.classList.add('d-none');
+                }
+            });
+        }
+    });
+
+    function clearCourseSearch() {
+        const input = document.getElementById('courseSearchInput');
+        if (input) {
+            input.value = '';
+            input.dispatchEvent(new Event('input'));
+        }
+    }
+</script>
 
 @endsection

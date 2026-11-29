@@ -78,7 +78,11 @@ class StorefrontController extends Controller
             $categories = collect();
         }
 
-        return view('pages.storefront.courses', compact('courses', 'categories', 'categoryCode'));
+        $userEnrolledCourseIds = \Illuminate\Support\Facades\Auth::check()
+            ? \App\Models\Enrollment::where('student_id', \Illuminate\Support\Facades\Auth::id())->pluck('my_class_id')->toArray()
+            : [];
+
+        return view('pages.storefront.courses', compact('courses', 'categories', 'categoryCode', 'userEnrolledCourseIds'));
     }
 
     /**
@@ -100,7 +104,13 @@ class StorefrontController extends Controller
             abort(404, 'Course not found.');
         }
 
-        return view('pages.storefront.course_detail', compact('course', 'relatedCourses'));
+        $isEnrolled = \Illuminate\Support\Facades\Auth::check()
+            ? \App\Models\Enrollment::where('student_id', \Illuminate\Support\Facades\Auth::id())
+                ->where('my_class_id', $course->id)
+                ->exists()
+            : false;
+
+        return view('pages.storefront.course_detail', compact('course', 'relatedCourses', 'isEnrolled'));
     }
 
     /**
@@ -194,5 +204,21 @@ class StorefrontController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
             'Content-Length' => strlen($pdfOutput),
         ]);
+    }
+
+    /**
+     * Store page (Books, Kits & Merch) - Matching Image 1
+     */
+    public function store()
+    {
+        return view('pages.storefront.store');
+    }
+
+    /**
+     * Test Series List page - Matching Image 3
+     */
+    public function testSeries()
+    {
+        return view('pages.storefront.test_series');
     }
 }

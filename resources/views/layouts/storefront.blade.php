@@ -66,6 +66,17 @@
             font-family: var(--font-arabic);
         }
 
+        .nav-btn-login:hover {
+            background: #E8F5E9 !important;
+            color: #1E4620 !important;
+            border-color: #1E4620 !important;
+        }
+        .nav-btn-signup:hover {
+            background: #218838 !important;
+            border-color: #1e7e34 !important;
+            color: #FFFFFF !important;
+        }
+
         /* ----------------- Main Navbar ----------------- */
         .nav-header {
             background: var(--primary);
@@ -406,8 +417,8 @@
                         {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
                     </a>
                 @else
-                    <a href="{{ route('home') }}#about" class="btn btn-outline-gold nav-btn">Apply Now</a>
-                    <a href="{{ route('login') }}" class="btn btn-gold nav-btn">Sign In&nbsp;↗</a>
+                    <a href="{{ route('login') }}" class="btn nav-btn nav-btn-login" style="background: #FFFFFF; color: #28a745 !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">login</a>
+                    <a href="{{ route('register') }}" class="btn nav-btn nav-btn-signup" style="background: #28a745; color: #FFFFFF !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">Sign Up</a>
                 @endauth
 
                 <!-- Mobile Hamburger Toggle Button -->
@@ -456,9 +467,9 @@
                             {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
                         </a>
                     @else
-                        <div class="mobile-btn-grid">
-                            <a class="btn btn-outline-gold" href="{{ route('home') }}#about" style="flex: 1; justify-content: center; text-align: center;">Apply Now</a>
-                            <a class="btn btn-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Sign In&nbsp;↗</a>
+                        <div class="mobile-btn-grid" style="display: flex; gap: 10px;">
+                            <a class="btn nav-btn-login" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center; background: #FFFFFF; color: #28a745 !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem;">login</a>
+                            <a class="btn nav-btn-signup" href="{{ route('register') }}" style="flex: 1; justify-content: center; text-align: center; background: #28a745; color: #FFFFFF !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem;">Sign Up</a>
                         </div>
                     @endauth
                 </div>
@@ -558,6 +569,9 @@
     @auth
         @include('partials.mobile_bottom_nav')
     @endauth
+    @guest
+        @include('partials.quick_auth_modal')
+    @endguest
     @include('partials.floating_whatsapp')
     @include('partials.pwa_scripts')
     @yield('scripts')

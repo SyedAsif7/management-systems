@@ -3164,6 +3164,9 @@ if (location.hash && ["#courses", "#teachers", "#about", "#admissions", "#contac
 @auth
   @include('partials.mobile_bottom_nav')
 @endauth
+@guest
+  @include('partials.quick_auth_modal')
+@endguest
 @include('partials.floating_whatsapp')
 @include('partials.pwa_scripts')
 </body>

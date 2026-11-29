@@ -4,197 +4,256 @@
 
 @section('content')
 
-<!-- Subhero Header Breadcrumb & Title -->
-<section class="subhero">
-    <div class="container">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb bg-transparent p-0 mb-3" style="font-size: 0.85rem;">
-                <li class="breadcrumb-item"><a href="{{ route('home') }}" style="color: #BED8CC; text-decoration: none;">Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('storefront.courses') }}" style="color: #BED8CC; text-decoration: none;">Courses</a></li>
-                <li class="breadcrumb-item active" style="color: var(--gold);" aria-current="page">{{ $course->name }}</li>
-            </ol>
-        </nav>
-        <span class="subhero-eyebrow">{{ $course->category ? $course->category->name : 'Academic Track' }}</span>
-        <h1>{{ $course->name }}</h1>
-        <p>{{ $course->subtitle }}</p>
+@php
+    $sellingPrice = (float) $course->selling_price;
+    $effectiveMrp = $course->effective_mrp;
+    $discountPct = $course->discount_percentage;
+    $thumb = ltrim($course->thumbnail_url ?: 'assets/images/courses/tafseer-ul-quran.jpg', '/');
+    $batch = $course->sections->first();
+@endphp
+
+<!-- Top Breadcrumb Bar (Matching Image 6) -->
+<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #2E7D32 0%, #43A047 50%, #6A1B9A 100%); color: #FFFFFF; font-size: 13.5px;">
+    <div class="container d-flex align-items-center">
+        <a href="{{ route('home') }}" class="text-white text-decoration-none mr-1"><i class="fas fa-home mr-1"></i> Home</a>
+        <span class="mx-1">/</span>
+        <a href="{{ route('storefront.courses') }}" class="text-white text-decoration-none mr-1">Course List</a>
+        <span class="mx-1">/</span>
+        <span class="text-white font-weight-bold">Course Detail</span>
     </div>
-</section>
+</div>
 
-<div class="container py-5">
+<div class="container py-4" style="min-height: 75vh;">
     <div class="row">
-        <!-- Main Column: Banner, Overview & Syllabus -->
+        <!-- Main Left Column: Title, Tabs, About Us & All Classes (Matching Image 6) -->
         <div class="col-lg-8 mb-4 mb-lg-0">
-            <!-- Full Widescreen Graphic Banner -->
-            <div style="border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(6, 61, 46, 0.08);">
-                <img src="{{ asset(ltrim($course->thumbnail_url ?: 'assets/images/courses/tafseer-ul-quran.jpg', '/')) }}" alt="{{ $course->name }}" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;">
-            </div>
+            <!-- Course Title -->
+            <h1 class="font-weight-bold mb-3" style="color: #1F2937; font-size: 2rem; letter-spacing: -0.3px;">
+                {{ $course->name }}
+            </h1>
 
-            <!-- Course Summary Box -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 30px; box-shadow: 0 2px 8px rgba(6, 61, 46, 0.05); margin-bottom: 24px;">
-                <h3 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--primary-dark); margin-bottom: 12px;">About This Course</h3>
-                <p style="color: var(--ink-soft); font-size: 1rem; line-height: 1.75; margin-bottom: 20px;">
-                    {{ $course->overview ?: 'This program is crafted to provide a deep, authentic understanding of Islamic scholarship under certified instructors.' }}
-                </p>
+            <!-- Section Navigation Tabs: About Us | All Classes (Matching Image 6) -->
+            <ul class="nav nav-tabs border-bottom mb-4" id="courseDetailTabs" role="tablist" style="border-bottom: 2px solid #E5E7EB !important;">
+                <li class="nav-item">
+                    <a class="nav-link active font-weight-bold py-2 px-4" id="about-tab" data-toggle="tab" href="#aboutTabPane" role="tab" aria-controls="aboutTabPane" aria-selected="true" style="font-size: 15px; color: #1F2937; border: none; border-bottom: 3px solid #28a745; background: transparent;">
+                        About Us
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link font-weight-bold py-2 px-4 text-muted" id="classes-tab" data-toggle="tab" href="#classesTabPane" role="tab" aria-controls="classesTabPane" aria-selected="false" style="font-size: 15px; border: none; background: transparent;">
+                        All Classes
+                    </a>
+                </li>
+            </ul>
 
-                <!-- Key Details Badges Grid -->
-                <div style="background: var(--cream-alt); border-radius: var(--radius-md); padding: 18px 20px; font-size: 0.88rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; border: 1px solid var(--border);">
-                    <div>
-                        <small style="color: var(--muted); display: block;">Program Duration</small>
-                        <strong><i class="far fa-clock mr-1" style="color: var(--gold-dark);"></i> {{ $course->duration_label ?: 'Self-Paced' }}</strong>
-                    </div>
-                    <div>
-                        <small style="color: var(--muted); display: block;">Class Schedule</small>
-                        <strong><i class="far fa-calendar-alt mr-1" style="color: var(--gold-dark);"></i> {{ $course->class_days ?: 'Live Sessions' }}</strong>
-                    </div>
-                    <div>
-                        <small style="color: var(--muted); display: block;">Gender Eligibility</small>
-                        <strong>
-                            @if($course->gender_eligibility === 'sisters_only')
-                                <span style="color: #B3261E;"><i class="fas fa-female mr-1"></i> Sisters Only Batch</span>
-                            @else
-                                <span style="color: var(--primary);"><i class="fas fa-users mr-1"></i> Brothers & Sisters</span>
-                            @endif
-                        </strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Refundable Policy Alert (if applicable) -->
-            @if($course->fee_type === 'refundable_deposit' && $course->refund_threshold_percentage)
-                <div style="background: #F0FBF7; border: 1px solid rgba(20, 100, 74, 0.3); border-left: 5px solid var(--primary) !important; border-radius: var(--radius-md); padding: 22px; margin-bottom: 24px;">
-                    <h5 style="color: var(--primary); font-weight: 800; font-family: var(--font-sans); margin-bottom: 6px;">
-                        <i class="fas fa-hand-holding-usd mr-2" style="color: var(--gold);"></i> 100% Commitment Refund Policy
-                    </h5>
-                    <p style="color: var(--ink-soft); font-size: 0.92rem; margin: 0; line-height: 1.6;">
-                        This workshop is subsidized by the academy. We charge a refundable commitment deposit of <strong>₹{{ number_format($course->selling_price, 0) }}</strong> to ensure sincere attendance. When you attend the sessions and achieve <strong>≥{{ $course->refund_threshold_percentage }}%</strong> on the final assessment quiz, your full deposit is instantly credited back to your bank account or UPI!
+            <!-- Tab Content Panes -->
+            <div class="tab-content" id="courseDetailTabContent">
+                
+                <!-- TAB 1: ABOUT US (Matching Image 6) -->
+                <div class="tab-pane fade show active" id="aboutTabPane" role="tabpanel" aria-labelledby="about-tab">
+                    
+                    <!-- Subtitle / Tagline -->
+                    <p class="font-weight-semibold mb-4" style="font-size: 1.05rem; color: #374151; line-height: 1.6;">
+                        {{ $course->subtitle ?: 'Understand the Qur’an. Discover Its Guidance for Your Life.' }}
                     </p>
-                </div>
-            @endif
 
-            <!-- Structured Syllabus Breakdown -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 30px; box-shadow: 0 2px 8px rgba(6, 61, 46, 0.05);">
-                <h3 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--primary-dark); margin-bottom: 16px;">Structured Curriculum & Modules</h3>
-                <div class="accordion" id="syllabusAccordion">
-                    @forelse($course->parsed_syllabus as $term => $topics)
-                        <div class="border rounded mb-3 overflow-hidden" style="border-color: var(--border) !important;">
-                            <div class="p-3 d-flex justify-content-between align-items-center" style="background: var(--cream-alt);">
-                                <h6 class="font-weight-bold mb-0" style="color: var(--primary-dark); font-family: var(--font-sans); font-size: 0.95rem;">
-                                    <i class="fas fa-book-open mr-2" style="color: var(--gold);"></i> {{ $term }}
-                                </h6>
+                    <!-- Feature Bullet Points with Emojis (Matching Image 6) -->
+                    <div class="mb-4 p-3 rounded" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
+                        <ul class="list-unstyled mb-0" style="font-size: 15px; color: #374151; line-height: 2.2;">
+                            <li>
+                                <span style="font-size: 17px; margin-right: 8px;">📖</span>
+                                <strong>Monthly Fee:</strong> 
+                                @if($course->fee_type === 'free' || $sellingPrice == 0)
+                                    <span class="text-success font-weight-bold">₹0 (100% Free)</span>
+                                @elseif($course->fee_type === 'monthly_subscription')
+                                    <span>₹{{ number_format($sellingPrice, 0) }}</span>
+                                @else
+                                    <span>₹{{ number_format($sellingPrice, 0) }}</span>
+                                @endif
+                            </li>
+                            <li>
+                                <span style="font-size: 17px; margin-right: 8px;">⏳</span>
+                                <strong>Duration:</strong> {{ $course->duration_label ?: '2 Years' }}
+                            </li>
+                            <li>
+                                <span style="font-size: 17px; margin-right: 8px;">📅</span>
+                                <strong>Classes:</strong> {{ $course->class_days ?: 'Saturday & Sunday' }}
+                            </li>
+                            <li>
+                                <span style="font-size: 17px; margin-right: 8px;">🎥</span>
+                                <strong>Mode:</strong> Live Classes + Recordings
+                            </li>
+                            <li>
+                                <span style="font-size: 17px; margin-right: 8px;">👥</span>
+                                <strong>Eligibility:</strong>
+                                @if($course->gender_eligibility === 'sisters_only')
+                                    <span style="color: #DC2626; font-weight: 700;">Sisters Only</span>
+                                @else
+                                    <span>Brothers &amp; Sisters</span>
+                                @endif
+                            </li>
+                            <li>
+                                <span style="font-size: 17px; margin-right: 8px;">📜</span>
+                                <strong>Certification:</strong> Official Sanad Certificate upon Completion
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Refundable Policy Badge if Applicable -->
+                    @if($course->fee_type === 'refundable_deposit' && $course->refund_threshold_percentage)
+                        <div class="p-3 mb-4 rounded" style="background: #ECFDF5; border: 1.5px solid #10B981; border-left: 5px solid #059669;">
+                            <h6 class="font-weight-bold text-success mb-1">
+                                <i class="fas fa-hand-holding-usd mr-1"></i> 100% Commitment Refund Guarantee
+                            </h6>
+                            <p class="small text-muted mb-0" style="line-height: 1.5;">
+                                Attend the scheduled live classes and score &ge;{{ $course->refund_threshold_percentage }}% on the final assessment quiz to receive a 100% full refund directly back to your account!
+                            </p>
+                        </div>
+                    @endif
+
+                    <!-- Detailed Description -->
+                    <div class="mb-4">
+                        <h4 class="font-weight-bold mb-3" style="color: #1F2937; font-size: 1.3rem;">Course Overview</h4>
+                        <div style="color: #4B5563; font-size: 15px; line-height: 1.75;">
+                            {!! nl2br(e($course->overview ?: 'This program is crafted to provide a deep, authentic understanding of Islamic scholarship under certified instructors. Students learn through structured weekly modules, live interactive halqas, and Q&A sessions.')) !!}
+                        </div>
+                    </div>
+
+                    <!-- Faculty Ustadh Details -->
+                    @if($batch && $batch->teacher)
+                        <div class="p-3 mb-4 rounded d-flex align-items-center" style="background: #F3F4F6; border: 1px solid #E5E7EB; gap: 14px;">
+                            <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #063D2E; flex-shrink: 0;">
+                                <img src="{{ asset($batch->teacher->photo ?: 'global_assets/images/user.png') }}" onerror="this.src='{{ asset('global_assets/images/user.png') }}'" alt="{{ $batch->teacher->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                             </div>
-                            <div class="p-3 bg-white" style="color: var(--muted); font-size: 0.9rem; line-height: 1.65;">
-                                {{ $topics }}
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Instructed By</small>
+                                <strong class="text-dark" style="font-size: 15px;">{{ $batch->teacher->name }}</strong>
+                                <span class="d-block text-muted small">Faculty Scholar &middot; AL-TAQWA Institute</span>
                             </div>
                         </div>
-                    @empty
-                        <p style="color: var(--muted); font-size: 0.92rem;">Detailed module notes and lesson recordings are accessible directly through your student account upon batch enrollment.</p>
-                    @endforelse
+                    @endif
+
                 </div>
+
+                <!-- TAB 2: ALL CLASSES / SYLLABUS -->
+                <div class="tab-pane fade" id="classesTabPane" role="tabpanel" aria-labelledby="classes-tab">
+                    <h4 class="font-weight-bold mb-3" style="color: #1F2937; font-size: 1.3rem;">Curriculum &amp; Lecture Schedule</h4>
+                    <p class="text-muted small mb-3">Structured syllabus modules and live lesson schedule for enrolled students.</p>
+
+                    <div class="accordion" id="curriculumAccordion">
+                        @forelse($course->parsed_syllabus as $term => $topics)
+                            <div class="card mb-3 border" style="border-radius: 8px; border-color: #E5E7EB !important; overflow: hidden;">
+                                <div class="card-header p-3 d-flex justify-content-between align-items-center" style="background: #F9FAFB; cursor: pointer;">
+                                    <h6 class="font-weight-bold mb-0" style="color: #1F2937; font-size: 14.5px;">
+                                        <i class="fas fa-book-reader mr-2 text-success"></i> {{ $term }}
+                                    </h6>
+                                    <span class="badge badge-light border text-muted">Module</span>
+                                </div>
+                                <div class="card-body p-3 bg-white" style="font-size: 14px; color: #4B5563; line-height: 1.7;">
+                                    {{ $topics }}
+                                </div>
+                            </div>
+                        @empty
+                            <div class="p-4 text-center rounded" style="background: #F9FAFB; border: 1px dashed #D1D5DB;">
+                                <i class="fas fa-calendar-alt fa-2x text-muted mb-2"></i>
+                                <p class="text-muted small mb-0">Detailed weekly lecture notes, recordings, and reading material are unlocked in the student portal upon enrollment.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+
             </div>
         </div>
 
-        <!-- Sidebar Column: Enrollment Card & Cohorts -->
+        <!-- Right Column: Sticky Checkout Sidebar (Matching Image 6) -->
         <div class="col-lg-4">
-            <!-- Sticky Enrollment Card -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; box-shadow: 0 8px 30px rgba(6, 61, 46, 0.08); margin-bottom: 24px;">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em;">Course Fee</span>
-                    @if($course->fee_type === 'free')
-                        <span class="course-pill pill-free">100% Free</span>
-                    @elseif($course->fee_type === 'refundable_deposit')
-                        <span class="course-pill pill-refundable">Refundable Deposit</span>
-                    @else
-                        <span class="course-pill pill-sub">Online Certified</span>
-                    @endif
+            <div class="card border-0 shadow-sm sticky-top" style="top: 90px; border-radius: 12px; border: 1.5px solid #E5E7EB !important; overflow: hidden; background: #FFFFFF;">
+                
+                <!-- Course Graphic Thumbnail -->
+                <div class="position-relative" style="aspect-ratio: 16 / 9; overflow: hidden; background: #063D2E;">
+                    <img src="{{ asset($thumb) }}" onerror="this.src='{{ asset('assets/images/courses/tafseer-ul-quran.jpg') }}'" alt="{{ $course->name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    <span class="badge position-absolute text-white font-weight-bold" style="top: 10px; right: 10px; background: rgba(6, 61, 46, 0.85); backdrop-filter: blur(4px); font-size: 10.5px; padding: 4px 10px; border-radius: 4px;">
+                        {{ $course->category ? $course->category->name : 'Program' }}
+                    </span>
                 </div>
 
-                <div class="mb-3">
-                    @if($course->fee_type === 'free')
-                        <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 700; color: #166534; margin: 0;">₹0 <small style="font-size: 0.9rem; color: var(--muted); font-family: var(--font-sans);">/ Free</small></h2>
-                    @else
-                        <h2 style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 700; color: var(--primary); margin: 0;">
-                            ₹{{ number_format($course->selling_price, 0) }}
-                            @if($course->fee_type === 'monthly_subscription')
-                                <small style="font-size: 0.9rem; color: var(--muted); font-family: var(--font-sans);">/ month</small>
+                <div class="card-body p-4">
+                    <!-- Pricing Display (Matching Image 6) -->
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center" style="gap: 10px;">
+                            <span class="font-weight-bold" style="font-size: 26px; color: #28a745; line-height: 1;">
+                                ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
+                            </span>
+                            @if($discountPct > 0)
+                                <span class="badge text-white font-weight-bold" style="background: #28a745; font-size: 12px; padding: 4px 8px; border-radius: 4px;">
+                                    {{ $discountPct }}% OFF
+                                </span>
                             @endif
-                        </h2>
-                        @if($course->mrp_price > $course->selling_price)
-                            <span style="font-size: 0.82rem; color: var(--muted); text-decoration: line-through;">Regular Price: ₹{{ number_format($course->mrp_price, 0) }}</span>
-                        @endif
-                    @endif
-                </div>
-
-                @auth
-                    <a href="{{ route('enrollments.checkout', $course->slug) }}" class="btn btn-gold btn-block" style="padding: 13px; font-size: 0.95rem; margin-bottom: 12px;">
-                        <i class="fas fa-check-circle mr-1"></i> Enroll in this Course
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-gold btn-block" style="padding: 13px; font-size: 0.95rem; margin-bottom: 12px;">
-                        <i class="fas fa-sign-in-alt mr-1"></i> Login to Enroll
-                    </a>
-                    <a href="{{ route('home') }}#admissions" class="btn btn-outline-gold btn-block" style="padding: 11px; font-size: 0.9rem; margin-bottom: 12px;">
-                        Submit Admission Enquiry ↗
-                    </a>
-                @endauth
-
-                <small style="color: var(--muted); display: block; text-align: center; font-size: 0.78rem;">
-                    <i class="fas fa-shield-alt text-success mr-1"></i> Verified Digital Certificate upon completion
-                </small>
-            </div>
-
-            <!-- Active Cohort / Batch Details -->
-            @php $batch = $course->sections->first(); @endphp
-            <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 2px 8px rgba(6, 61, 46, 0.05); margin-bottom: 24px;">
-                <h5 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">Active Cohort Details</h5>
-                @if($batch)
-                    <div class="mb-3">
-                        <small style="color: var(--muted); display: block;">Batch Cohort</small>
-                        <strong style="color: var(--primary-dark);">{{ $batch->name }}</strong>
-                    </div>
-                    <div class="mb-3">
-                        <small style="color: var(--muted); display: block;">Live Timing</small>
-                        <strong><i class="fas fa-clock mr-1" style="color: var(--gold);"></i> {{ $batch->class_timing ?: 'Evening Sessions' }}</strong>
-                    </div>
-                    <div class="mb-3">
-                        <small style="color: var(--muted); display: block;">Live Classroom Room</small>
-                        <span class="badge badge-light px-2 py-1 border"><i class="fas fa-video mr-1" style="color: var(--primary);"></i> {{ $batch->live_room_id ?: 'altaqwa-room' }}</span>
-                    </div>
-                @else
-                    <p style="color: var(--muted); font-size: 0.86rem;">New cohort admissions are currently open. Enrolled students are assigned to the upcoming cohort automatically.</p>
-                @endif
-
-                <hr style="border-color: var(--border);">
-
-                <h6 style="color: var(--primary-dark); font-weight: 700; font-size: 0.88rem; margin-bottom: 10px;">Program Highlights:</h6>
-                <ul class="list-unstyled mb-0" style="font-size: 0.82rem; color: var(--muted); line-height: 1.8;">
-                    <li><i class="fas fa-check text-success mr-2"></i> Live Interactive HD Classes</li>
-                    <li><i class="fas fa-check text-success mr-2"></i> Unlimited Replay Recordings</li>
-                    <li><i class="fas fa-check text-success mr-2"></i> Downloadable Study PDF Notes</li>
-                    <li><i class="fas fa-check text-success mr-2"></i> Verified Completion Certificate</li>
-                    <li><i class="fas fa-check text-success mr-2"></i> Ustadh Q&A & Support Forum</li>
-                </ul>
-            </div>
-
-            <!-- Related Courses -->
-            @if(count($relatedCourses) > 0)
-                <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 2px 8px rgba(6, 61, 46, 0.05);">
-                    <h5 style="font-family: var(--font-serif); font-size: 1.25rem; color: var(--primary-dark); margin-bottom: 14px;">Related Programs</h5>
-                    @foreach($relatedCourses as $rel)
-                        <div class="mb-3 pb-3 border-bottom" style="border-color: var(--border) !important;">
-                            <h6 style="font-weight: 700; font-size: 0.92rem; margin-bottom: 4px;">
-                                <a href="{{ route('storefront.course_detail', $rel->slug) }}" style="color: var(--primary-dark); text-decoration: none;">
-                                    {{ $rel->name }}
-                                </a>
-                            </h6>
-                            <div style="font-size: 0.8rem; color: var(--gold-dark); font-weight: 600;">
-                                {{ $rel->duration_label }} &middot; {{ $rel->formatted_price }}
-                            </div>
                         </div>
-                    @endforeach
+                        <div class="text-muted small mt-1" style="font-size: 14px; text-decoration: line-through; color: #6B7280 !important;">
+                            ₹{{ number_format($effectiveMrp, 0) }}
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTON (Matching Image 6: Guest shows "Login", Logged in shows "Buy Now") -->
+                    @auth
+                        @if($isEnrolled)
+                            <a href="{{ route('enrollments.my_courses') }}" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" style="background: #166534; border: 1.5px solid #166534; border-radius: 8px; font-size: 16px;">
+                                <i class="fas fa-play-circle mr-1"></i> Access Classroom ↗
+                            </a>
+                        @else
+                            <a href="{{ route('enrollments.checkout', $course->slug) }}" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" style="background: #28a745; border: 1.5px solid #28a745; border-radius: 8px; font-size: 16px; transition: all 0.2s;">
+                                Buy Now
+                            </a>
+                        @endif
+                    @else
+                        <!-- Guest User: Solid Green "Login" Button (Exact Match of Image 6) -->
+                        <button type="button" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" onclick="openQuickAuthModal('{{ $course->slug }}', '{{ addslashes($course->name) }}', '{{ $sellingPrice }}')" style="background: #28a745; border: 1.5px solid #28a745; border-radius: 8px; font-size: 16px; transition: all 0.2s;">
+                            Login
+                        </button>
+                    @endauth
+
+                    <div class="text-center">
+                        <small class="text-muted d-block" style="font-size: 11.5px;">
+                            <i class="fas fa-lock text-success mr-1"></i> 256-bit Secure Encryption &middot; 100% Verified
+                        </small>
+                    </div>
+
+                    <hr style="border-color: #E5E7EB; margin: 16px 0;">
+
+                    <!-- Cohort Info Pill -->
+                    @if($batch)
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                            <span>Batch Cohort:</span>
+                            <strong class="text-dark">{{ $batch->name }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+                            <span>Live Schedule:</span>
+                            <strong class="text-dark">{{ $batch->class_timing ?: ($course->class_days ?: 'Live Sessions') }}</strong>
+                        </div>
+                    @endif
+                    <div class="d-flex justify-content-between align-items-center small text-muted">
+                        <span>Digital Sanad:</span>
+                        <strong class="text-success"><i class="fas fa-check-circle"></i> Included</strong>
+                    </div>
+
                 </div>
-            @endif
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+#courseDetailTabs .nav-link {
+    transition: all 0.2s ease;
+}
+#courseDetailTabs .nav-link.active {
+    color: #28a745 !important;
+    border-bottom: 3px solid #28a745 !important;
+}
+#courseDetailTabs .nav-link:hover:not(.active) {
+    color: #28a745 !important;
+}
+</style>
 
 @endsection

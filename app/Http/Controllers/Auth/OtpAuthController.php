@@ -210,4 +210,75 @@ class OtpAuthController extends Controller
             'redirect_url' => route('login'),
         ]);
     }
+
+    /**
+     * Quick Authentication (Login / Signup) from Storefront Course Purchase Modal
+     */
+    public function quickEnrollAuth(Request $request)
+    {
+        $action = $request->input('action', 'login');
+        $courseSlug = $request->input('course_slug');
+        $redirectUrl = $courseSlug ? route('enrollments.checkout', $courseSlug) : route('dashboard');
+
+        if ($action === 'login') {
+            $request->validate([
+                'identity' => 'required|string',
+                'password' => 'required|string',
+            ]);
+
+            $identity = trim($request->identity);
+            $field = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+            if (Auth::attempt([$field => $identity, 'password' => $request->password], true)) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Login successful! Redirecting to checkout...',
+                    'redirect_url' => $redirectUrl,
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid email/username or password. Please try again.',
+            ], 422);
+        }
+
+        if ($action === 'signup') {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|max:255|unique:users,email',
+                'phone' => 'nullable|string|max:20',
+                'password' => 'required|string|min:6',
+            ]);
+
+            $email = strtolower(trim($request->email));
+            $baseUsername = Str::slug(explode('@', $email)[0]);
+            $username = $baseUsername;
+            $counter = 1;
+            while (User::where('username', $username)->exists()) {
+                $username = $baseUsername . $counter++;
+            }
+
+            $user = User::create([
+                'name' => trim($request->name),
+                'username' => $username,
+                'email' => $email,
+                'phone' => $request->phone ? trim($request->phone) : null,
+                'user_type' => 'student',
+                'password' => Hash::make($request->password),
+                'email_verified_at' => Carbon::now(),
+                'coins_balance' => 50,
+            ]);
+
+            Auth::login($user, true);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Account created! Welcome to AL-TAQWA (+50 Coins credited). Redirecting to checkout...',
+                'redirect_url' => $redirectUrl,
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Invalid action.'], 400);
+    }
 }

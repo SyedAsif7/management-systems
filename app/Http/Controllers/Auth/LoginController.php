@@ -80,4 +80,15 @@ class LoginController extends Controller
                 ->withErrors([$this->username() => 'Authentication notice: ' . $e->getMessage()]);
         }
     }
+
+    /**
+     * The user has been authenticated.
+     */
+    protected function authenticated(\Illuminate\Http\Request $request, $user)
+    {
+        if ($request->filled('return_to')) {
+            return redirect($request->return_to);
+        }
+        return redirect()->intended($this->redirectPath());
+    }
 }

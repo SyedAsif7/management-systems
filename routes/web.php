@@ -8,6 +8,8 @@ Route::get('/', 'StorefrontController@index')->name('home');
 Route::get('/storefront', 'StorefrontController@index')->name('storefront.home');
 Route::get('/courses', 'StorefrontController@courses')->name('storefront.courses');
 Route::get('/courses/{slug}', 'StorefrontController@courseDetail')->name('storefront.course_detail');
+Route::get('/store', 'StorefrontController@store')->name('storefront.store');
+Route::get('/test-series', 'StorefrontController@testSeries')->name('storefront.test_series');
 Route::get('/verify-certificate/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_certificate');
 Route::get('/verify-cert/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_cert');
 
@@ -154,6 +156,7 @@ Route::group(['prefix' => 'auth/otp'], function () {
     Route::post('/verify-signup', 'Auth\OtpAuthController@verifySignup')->name('otp.verify_signup');
     Route::post('/verify-forgot-password', 'Auth\OtpAuthController@verifyForgotPassword')->name('otp.verify_forgot_password');
 });
+Route::post('/auth/quick-enroll-auth', 'Auth\OtpAuthController@quickEnrollAuth')->name('auth.quick_enroll');
 Route::get('/home', function () {
     return redirect()->route('dashboard');
 })->name('home.redirect');

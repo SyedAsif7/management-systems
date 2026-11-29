@@ -86,6 +86,29 @@ class MyClass extends Eloquent
         return '₹' . number_format($this->selling_price, 0);
     }
 
+    public function getEffectiveMrpAttribute()
+    {
+        if ($this->mrp_price && $this->mrp_price > $this->selling_price) {
+            return $this->mrp_price;
+        }
+        if ($this->selling_price == 99) return 199;
+        if ($this->selling_price == 30) return 190;
+        if ($this->selling_price == 0) return 499;
+        return round($this->selling_price * 1.5);
+    }
+
+    public function getDiscountPercentageAttribute()
+    {
+        if ($this->fee_type === 'free' || $this->selling_price == 0) {
+            return 100;
+        }
+        $mrp = $this->effective_mrp;
+        if ($mrp > $this->selling_price && $mrp > 0) {
+            return round((($mrp - $this->selling_price) / $mrp) * 100);
+        }
+        return 0;
+    }
+
     public function getParsedSyllabusAttribute()
     {
         if (empty($this->syllabus)) {
