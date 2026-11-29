@@ -1,11 +1,11 @@
 @php
-    $rawPhone = env('ADMISSIONS_WHATSAPP', Qs::getSetting('phone') ?? '919876543210');
+    $rawPhone = env('ADMISSIONS_WHATSAPP', Qs::getSetting('phone') ?? '919076999639');
     $admissionsPhone = preg_replace('/[^0-9]/', '', (string)$rawPhone);
     if (strlen($admissionsPhone) === 10) {
         $admissionsPhone = '91' . $admissionsPhone;
     }
     if (empty($admissionsPhone)) {
-        $admissionsPhone = '919876543210';
+        $admissionsPhone = '919076999639';
     }
     $waMessage = rawurlencode('Assalamu Alaikum, I would like to enquire about admissions at AL-TAQWA');
 @endphp

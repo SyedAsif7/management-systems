@@ -51,6 +51,7 @@ class RegisterController extends Controller
         return Validator::make($data, [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
+            'phone' => 'nullable|string|max:25',
             'password' => 'required|string|min:6|confirmed',
         ]);
     }
@@ -63,10 +64,37 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        return User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
+        $baseUsername = strtolower(preg_replace('/[^a-z0-9]/', '', explode('@', $data['email'])[0]));
+        $username = $baseUsername;
+        $counter = 1;
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername . $counter++;
+        }
+
+        $user = User::create([
+            'name' => trim($data['name']),
+            'email' => strtolower(trim($data['email'])),
+            'username' => $username,
+            'phone' => $data['phone'] ?? null,
+            'user_type' => 'student',
+            'code' => strtoupper(substr(md5(uniqid()), 0, 7)),
             'password' => Hash::make($data['password']),
+            'coins_balance' => 50,
+            'email_verified_at' => now(),
         ]);
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('coin_transactions')) {
+                \App\Models\CoinTransaction::create([
+                    'user_id' => $user->id,
+                    'amount' => 50,
+                    'type' => 'earned',
+                    'action' => 'welcome_bonus',
+                    'description' => 'Welcome Bonus: Account registered at AL-TAQWA Institute',
+                ]);
+            }
+        } catch (\Throwable $e) {}
+
+        return $user;
     }
 }

@@ -2256,7 +2256,7 @@ img { max-width: 100%; height: auto; display: block; }
 
               <div class="form-field">
                 <label for="adPhone">WhatsApp / Phone *</label>
-                <input id="adPhone" name="phone" required placeholder="e.g. +91 98765 43210">
+                <input id="adPhone" name="phone" required placeholder="e.g. +91 90769 99639">
               </div>
 
               <div class="form-field">

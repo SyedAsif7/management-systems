@@ -501,6 +501,7 @@
                     </p>
                     <p style="font-size: 0.84rem; color: var(--gold);">
                         Email: officialaltaqwa@gmail.com<br>
+                        Phone / WhatsApp: +91 90769 99639<br>
                         Website: altaqwauniversity.com
                     </p>
                 </div>
