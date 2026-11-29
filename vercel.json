@@ -11,6 +11,23 @@
   },
   "routes": [
     {
+      "src": "/manifest\\.json",
+      "headers": {
+        "content-type": "application/manifest+json; charset=utf-8",
+        "cache-control": "public, max-age=86400"
+      },
+      "dest": "/public/manifest.json"
+    },
+    {
+      "src": "/sw\\.js",
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "service-worker-allowed": "/",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "dest": "/public/sw.js"
+    },
+    {
       "src": "/(assets|global_assets)/(.*)",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable"
@@ -25,7 +42,7 @@
       "dest": "/public/$1/$2"
     },
     {
-      "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot))",
+      "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|json|webmanifest))",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable"
       },

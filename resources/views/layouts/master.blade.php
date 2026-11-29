@@ -11,6 +11,7 @@
     <title> @yield('page_title') | {{ Qs::getSystemName() }} </title>
 
     @include('partials.inc_top')
+    @include('partials.pwa_head')
 </head>
 
 <body class="{{ in_array(Route::currentRouteName(), ['payments.invoice', 'marks.tabulation', 'marks.show', 'ttr.manage', 'ttr.show']) ? 'sidebar-xs' : '' }} {{ Auth::check() ? 'has-mobile-bottom-nav' : '' }}">
@@ -44,6 +45,7 @@
 
 @include('partials.inc_bottom')
 @include('partials.mobile_bottom_nav')
+@include('partials.pwa_scripts')
 @yield('scripts')
 </body>
 </html>

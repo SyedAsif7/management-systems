@@ -10,14 +10,17 @@
     <title>@yield('page_title', Qs::getSystemName() . ' — Institute Portal')</title>
 
     @include('partials.login.inc_top')
+    @include('partials.pwa_head')
 </head>
 
 <body>
 @include('partials.login.header')
 @yield('content')
 @include('partials.login.footer')
+@include('partials.floating_whatsapp')
 
 <script src="{{ asset('assets/js/instantpage.min.js') }}" type="module"></script>
+@include('partials.pwa_scripts')
 </body>
 
 </html>

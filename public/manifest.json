@@ -1,0 +1,76 @@
+{
+  "name": "AL-TAQWA Institute of Islamic Studies",
+  "short_name": "AL-TAQWA",
+  "description": "Official Online Portal & Academy of AL-TAQWA Institute of Islamic Studies. Taleem • Tarbiyah • Tazkiyah.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "id": "/dashboard",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#063D2E",
+  "background_color": "#FAF9F5",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    {
+      "src": "/assets/images/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icons/icon-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/images/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Student Dashboard",
+      "short_name": "Dashboard",
+      "description": "Access your courses, timetable, and marks",
+      "url": "/dashboard",
+      "icons": [{ "src": "/assets/images/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Zikr & Durood Sanctuary",
+      "short_name": "Zikr",
+      "description": "Daily Zikr, Durood, and Tasbeeh counter",
+      "url": "/storefront/zikr-durood",
+      "icons": [{ "src": "/assets/images/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Courses & Programs",
+      "short_name": "Courses",
+      "description": "Explore Islamic courses and academic programs",
+      "url": "/courses",
+      "icons": [{ "src": "/assets/images/icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

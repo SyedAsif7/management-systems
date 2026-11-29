@@ -9,6 +9,7 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}">
+    @include('partials.pwa_head')
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -557,6 +558,8 @@
     @auth
         @include('partials.mobile_bottom_nav')
     @endauth
+    @include('partials.floating_whatsapp')
+    @include('partials.pwa_scripts')
     @yield('scripts')
 </body>
 </html>
