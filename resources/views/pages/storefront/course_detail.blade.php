@@ -119,8 +119,42 @@
                         </div>
                     </div>
 
-                    <!-- Faculty Ustadh Details -->
-                    @if($batch && $batch->teacher)
+                    <!-- Assigned Faculty Scholars -->
+                    @if($course->faculties && $course->faculties->isNotEmpty())
+                        <div class="mb-4">
+                            <h5 class="font-weight-bold mb-3" style="color: #063D2E; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                                <span>✦</span> Assigned Faculty &amp; Mentors
+                            </h5>
+                            <div class="d-flex flex-column" style="gap: 12px;">
+                                @foreach($course->faculties as $fac)
+                                    <div class="p-3 rounded d-flex align-items-center justify-content-between flex-wrap shadow-sm" style="background: #FAF8F2; border: 1.5px solid rgba(201, 163, 90, 0.35); gap: 14px; border-radius: 12px;">
+                                        <div class="d-flex align-items-center" style="gap: 14px;">
+                                            <div style="width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: #063D2E; flex-shrink: 0; border: 2px solid #D4AF37; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                                                <img src="{{ $fac->photo_url }}" onerror="this.src='{{ asset('global_assets/images/user.png') }}'" alt="{{ $fac->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </div>
+                                            <div>
+                                                <div class="d-flex align-items-center flex-wrap" style="gap: 6px; margin-bottom: 2px;">
+                                                    <strong class="text-dark" style="font-size: 15.5px;">{{ $fac->name }}</strong>
+                                                    <span class="badge" style="background: #063D2E; color: #DFBA6B; font-size: 11px; padding: 3px 8px; border-radius: 4px;">{{ $fac->pivot->role_title ?: $fac->designation }}</span>
+                                                </div>
+                                                <span class="d-block text-muted small" style="font-size: 12.5px;">{{ $fac->department }}</span>
+                                                <div class="d-flex flex-wrap text-muted mt-1" style="gap: 12px; font-size: 11.5px;">
+                                                    @if($fac->credentials)<span>🎓 {{ $fac->credentials }}</span>@endif
+                                                    @if($fac->experience)<span>⏳ {{ $fac->experience }}</span>@endif
+                                                    @if($fac->cohort)<span>👥 {{ $fac->cohort }}</span>@endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <a href="https://wa.me/919076999639?text={{ urlencode('Assalamu Alaikum, I would like to enquire about batch admissions for ' . $course->name . ' under ' . $fac->name) }}" target="_blank" class="btn btn-sm text-white font-weight-bold px-3 py-1" style="background: #25D366; border-radius: 6px; font-size: 12px; white-space: nowrap;">
+                                                <i class="fab fa-whatsapp mr-1"></i> Enquire for Batch
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @elseif($batch && $batch->teacher)
                         <div class="p-3 mb-4 rounded d-flex align-items-center" style="background: #F3F4F6; border: 1px solid #E5E7EB; gap: 14px;">
                             <div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #063D2E; flex-shrink: 0;">
                                 <img src="{{ asset($batch->teacher->photo ?: 'global_assets/images/user.png') }}" onerror="this.src='{{ asset('global_assets/images/user.png') }}'" alt="{{ $batch->teacher->name }}" style="width: 100%; height: 100%; object-fit: cover;">

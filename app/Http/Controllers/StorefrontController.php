@@ -52,7 +52,15 @@ class StorefrontController extends Controller
             $announcements = collect();
         }
 
-        return view('pages.storefront.index', compact('categories', 'featuredCourses', 'announcements'));
+        try {
+            $faculties = \Illuminate\Support\Facades\Schema::hasTable('faculties')
+                ? \App\Models\Faculty::where('is_active', true)->with('courses')->orderBy('order')->get()
+                : collect();
+        } catch (\Throwable $e) {
+            $faculties = collect();
+        }
+
+        return view('pages.storefront.index', compact('categories', 'featuredCourses', 'announcements', 'faculties'));
     }
 
     /**
@@ -92,7 +100,7 @@ class StorefrontController extends Controller
     {
         try {
             $course = MyClass::where('slug', $slug)
-                ->with(['category', 'sections.teacher'])
+                ->with(['category', 'sections.teacher', 'faculties'])
                 ->firstOrFail();
 
             $relatedCourses = MyClass::where('class_type_id', $course->class_type_id)
@@ -101,6 +109,7 @@ class StorefrontController extends Controller
                 ->take(3)
                 ->get();
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('courseDetail error: ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine());
             abort(404, 'Course not found.');
         }
 
@@ -204,5 +213,64 @@ class StorefrontController extends Controller
             'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
             'Content-Length' => strlen($pdfOutput),
         ]);
+    }
+
+    /**
+     * Store page (Books, Kits & Merch) - Matching Image 1
+     */
+    public function store(Request $request)
+    {
+        $search = $request->query('search');
+        $sortBy = $request->query('sort');
+        $products = collect();
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('digital_products')) {
+                $query = \App\Models\DigitalProduct::where('is_active', true);
+
+                if ($search) {
+                    $query->where('name', 'like', "%{$search}%");
+                }
+
+                if ($sortBy === 'price_low') {
+                    $query->orderBy('price', 'asc');
+                } elseif ($sortBy === 'price_high') {
+                    $query->orderBy('price', 'desc');
+                } else {
+                    $query->orderBy('id', 'desc');
+                }
+
+                $products = $query->get();
+            }
+        } catch (\Throwable $e) {
+            $products = collect();
+        }
+
+        return view('pages.storefront.store', compact('products', 'search', 'sortBy'));
+    }
+
+    /**
+     * Test Series List page - Matching Image 3
+     */
+    public function testSeries(Request $request)
+    {
+        $search = $request->query('search');
+        $testSeries = collect();
+
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('test_series')) {
+                $query = \App\Models\TestSeries::where('is_active', true);
+
+                if ($search) {
+                    $query->where('title', 'like', "%{$search}%");
+                }
+
+                $testSeries = $query->orderBy('id', 'desc')->get();
+            }
+        } catch (\Throwable $e) {
+            $testSeries = collect();
+        }
+
+        return view('pages.storefront.test_series', compact('testSeries', 'search'));
     }
 }

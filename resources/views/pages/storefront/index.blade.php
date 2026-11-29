@@ -2041,26 +2041,102 @@ img { max-width: 100%; height: auto; display: block; }
   </div>
 
   <!-- ==========================================
-       PAGEVIEW 4: FACULTY / TEACHERS
+       PAGEVIEW 4: FACULTY / TEACHERS (UNIFIED DIRECTORY)
        ========================================== -->
   <div id="teachers" class="pageview">
     <section class="subhero">
       <div class="wrap">
         <span class="subhero-eyebrow">✦ Academic Faculty & Scholars</span>
-        <h1>Distinguished Instructors & Mentors</h1>
-        <p>Every instructor at AL-TAQWA Institute is formally qualified with authenticated Sanad, Ijazah, or specialized Islamic scholarship degrees. Experience patient mentorship, interactive live halqas, and direct teacher guidance.</p>
+        <h1>Meet Our Scholars & Ustadhs</h1>
+        <p>Every instructor at AL-TAQWA Institute is formally qualified with authenticated Sanad, Ijazah, or specialized Islamic scholarship degrees. Experience direct mentorship, interactive live halqas, and authentic Islamic education under qualified scholars.</p>
       </div>
     </section>
 
     <section class="page-content">
       <div class="wrap">
-        <div class="filter-tabs" id="tFilters"></div>
         <div class="teachers-grid" id="tGrid"></div>
         <p style="margin-top: 36px; font-size: 0.86rem; color: var(--muted); text-align: center;">
           Teacher availability and individual batch assignments are finalized during the admissions placement process.
         </p>
       </div>
     </section>
+  </div>
+
+  <!-- Faculty Full Profile Modal -->
+  <div id="facultyProfileModal" style="display: none; position: fixed; inset: 0; background: rgba(2, 28, 21, 0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 999999; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box;">
+    <div style="background: #FFFFFF; width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto; border-radius: 18px; border: 1.5px solid rgba(212, 175, 55, 0.55); box-shadow: 0 25px 60px rgba(0,0,0,0.4); position: relative; animation: modalPop 0.22s ease-out;">
+      <!-- Modal Header -->
+      <div style="background: linear-gradient(135deg, #063D2E 0%, #0F5A44 100%); padding: 22px 24px; color: #FFFFFF; border-bottom: 2.5px solid #D4AF37; display: flex; align-items: center; justify-content: space-between; border-radius: 16px 16px 0 0;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 66px; height: 66px; border-radius: 50%; overflow: hidden; border: 2.5px solid #D4AF37; background: #021C15; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.35);">
+            <img id="fModalPhoto" src="" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div>
+            <span id="fModalDesignation" style="display: inline-block; background: #D4AF37; color: #063D2E; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 2.5px 9px; border-radius: 4px; margin-bottom: 4px;"></span>
+            <h3 id="fModalName" style="margin: 0; font-family: var(--font-serif); font-size: 1.35rem; color: #FFFFFF; font-weight: 700; line-height: 1.25;"></h3>
+            <span id="fModalDept" style="font-size: 0.82rem; color: #E5E7EB; opacity: 0.95; display: block; margin-top: 3px;"></span>
+          </div>
+        </div>
+        <button type="button" onclick="closeFacultyModal()" aria-label="Close" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #FFFFFF; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; cursor: pointer; transition: all 0.2s; line-height: 1;">&times;</button>
+      </div>
+
+      <!-- Modal Content -->
+      <div style="padding: 24px;">
+        <!-- Credentials / Specs Row -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; background: #FAF9F5; border: 1px solid #ECE7DE; border-radius: 12px; padding: 12px 16px;">
+          <div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">🎓 Credentials</div>
+            <div id="fModalCreds" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">⏳ Experience</div>
+            <div id="fModalExp" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">🗣 Languages</div>
+            <div id="fModalLang" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">👥 Cohort</div>
+            <div id="fModalCohort" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
+          </div>
+        </div>
+
+        <!-- Specialization Box -->
+        <div style="margin-bottom: 18px; background: rgba(201, 163, 90, 0.1); border-left: 3.5px solid #D4AF37; padding: 10px 14px; border-radius: 8px;">
+          <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #8C6A23; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">✦ Specialization</span>
+          <div id="fModalSpec" style="font-size: 0.9rem; font-weight: 600; color: #063D2E;"></div>
+        </div>
+
+        <!-- Biography Section -->
+        <div style="margin-bottom: 20px;">
+          <h5 style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #063D2E; margin-bottom: 6px;">Biography &amp; Pedagogy</h5>
+          <p id="fModalBio" style="font-size: 0.88rem; color: #4A5568; line-height: 1.6; margin: 0; font-style: italic;"></p>
+        </div>
+
+        <!-- Additional Responsibilities List -->
+        <div id="fModalRespWrapper" style="margin-bottom: 20px;">
+          <h5 style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #063D2E; margin-bottom: 8px;">Academic Responsibilities</h5>
+          <ul id="fModalRespList" style="margin: 0; padding-left: 20px; font-size: 0.86rem; color: #4A5568; line-height: 1.6;"></ul>
+        </div>
+
+        <!-- Assigned Programs -->
+        <div style="margin-bottom: 24px;">
+          <h5 style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #063D2E; margin-bottom: 8px;">Assigned Programs &amp; Batches</h5>
+          <div id="fModalCourses" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+        </div>
+
+        <!-- Footer Buttons -->
+        <div style="display: flex; gap: 12px; border-top: 1px solid #ECE7DE; padding-top: 18px;">
+          <a id="fModalWaBtn" href="" target="_blank" rel="noopener" style="flex: 2; background: #25D366; color: #FFFFFF; font-weight: 700; font-size: 0.9rem; text-decoration: none; padding: 12px 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(37,211,102,0.3); transition: all 0.2s;">
+            <i class="fab fa-whatsapp" style="font-size: 1.15rem;"></i> Enquire for Batch (+91 90769 99639)
+          </a>
+          <button type="button" onclick="closeFacultyModal()" style="flex: 1; background: #F3F4F6; color: #374151; font-weight: 600; font-size: 0.9rem; border: 1px solid #D1D5DB; padding: 12px 18px; border-radius: 10px; cursor: pointer;">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ==========================================
@@ -2614,85 +2690,183 @@ const courses = [
   }
 ];
 
-/* 2. Faculty / Teachers Database */
+/* 2. Faculty / Teachers Database (Unified 7 Scholars) */
 const teachers = [
   {
-    name: "Ustadha Maryam Al-Azhari",
-    initials: "MA",
-    role: "Senior Alima Course Faculty",
-    quals: "Alimiyyah Degree · Darul Uloom",
-    exp: "8+ Years Teaching",
-    lang: "Urdu · English",
+    name: "Ustadha Ayesha Khan",
+    slug: "ayesha-khan",
+    photo: "{{ asset('assets/images/faculty/ayesha-khan.png') }}",
+    initials: "AK",
+    designation: "Principal",
+    department: "Islamic Studies & Academic Leadership",
+    credentials: "Alimiyyah Degree · Senior Islamic Scholar",
+    experience: "12+ Years Experience",
+    languages: "Urdu · English · Arabic",
     cohort: "Sisters Only",
-    highlight: "✦ Sisters Faculty Lead",
-    category: "Islamic Studies",
-    courses: ["Alima Course (Advanced Diploma in Islamic Studies)", "Certificate in Salah, Duas & Sunnah Lifestyle"],
-    bio: "Specializes in Hanafi Fiqh, Hadith methodology, and moral Tazkiyah. Guides sisters worldwide with patient, nurturing mentorship and deep scholarly grounding."
+    specialization: "Tafseer, Curriculum Oversight & Advanced Islamic Studies",
+    biography: "Leads the academic framework of AL-Taqwa Institute of Islamic Studies, overseeing curriculum quality, faculty development and structured Islamic education. Dedicated to maintaining authentic scholarship and academic excellence.",
+    responsibilities: [
+      "Overall academic supervision",
+      "Curriculum and syllabus monitoring",
+      "Faculty coordination and supervision",
+      "Examination and assessment oversight",
+      "Academic quality assurance",
+      "Student academic progress monitoring"
+    ],
+    courses: [
+      "Alima Course (Advanced Diploma in Islamic Studies)",
+      "Tafseer-ul-Qur'an — Weekend Program"
+    ]
   },
   {
-    name: "Qari Hafiz Muhammad Bilal",
-    initials: "MB",
-    role: "Head of Hifz & Memorization",
-    quals: "Hafiz-ul-Qur’an · Sanad & Ijazah",
-    exp: "10+ Years Teaching",
-    lang: "Urdu · Hindi · English",
-    cohort: "Brothers & Sisters",
-    highlight: "✦ Head of Hifz Sanad",
-    category: "Qur'an & Tajweed",
-    courses: ["Hifz-ul-Qur’an Program (Advanced Diploma)", "Diploma in Tajweed-e-Quran"],
-    bio: "Directs the structured Sabaq, Sabqi, and Manzil retention cycles. Motivates students with vocal modulation, correct breath control, and rigorous revision tracking."
+    name: "Ustadha Shama Turk",
+    slug: "shama-turk",
+    photo: "{{ asset('assets/images/faculty/shama-turk.png') }}",
+    initials: "ST",
+    designation: "Senior Faculty",
+    department: "Seerah & Islamic Studies",
+    credentials: "Graduate in Islamic Studies & Seerah",
+    experience: "8+ Years Experience",
+    languages: "Urdu · English",
+    cohort: "Sisters Only",
+    specialization: "Seerat-un-Nabi ﷺ, Sunnah Lifestyle & Character Development",
+    biography: "Focuses on connecting students with the life, character and teachings of Prophet Muhammad ﷺ through structured lessons and practical Islamic guidance. Encourages students to implement Prophetic teachings in their daily lives.",
+    responsibilities: [
+      "Teaching the life and teachings of Prophet Muhammad ﷺ",
+      "Explaining Prophetic character and Sunnah",
+      "Practical Islamic guidance",
+      "Student learning and assessments"
+    ],
+    courses: [
+      "Seerat-un-Nabi ﷺ Program",
+      "Certificate in Salah, Duas & Sunnah Lifestyle"
+    ]
   },
   {
-    name: "Sheikh Ahmad Al-Husary",
-    initials: "AH",
-    role: "Tajweed & Classical Arabic Specialist",
-    quals: "Mutqin Ijazah in Hafs 'an 'Asim",
-    exp: "7+ Years Teaching",
-    lang: "Arabic · English · Urdu",
-    cohort: "Brothers & Sisters",
-    highlight: "✦ Certified Muqri",
-    category: "Arabic & Urdu",
-    courses: ["Diploma in Tajweed-e-Quran", "Diploma in Arabic Language"],
-    bio: "Focuses on articulation points (Makharij), intrinsic letter characteristics (Sifaat), and Sarf-Nahw syntax with patient 1-on-1 phonetic correction."
-  },
-  {
-    name: "Dr. Maulana Zaid Rahman",
-    initials: "ZR",
-    role: "Tafseer & Aqeedah Lecturer",
-    quals: "Ph.D. Islamic Studies · Fazil Dars-e-Nizami",
-    exp: "12+ Years Teaching",
-    lang: "Urdu · English",
-    cohort: "Brothers & Sisters",
-    highlight: "✦ Senior Resident Scholar",
-    category: "Islamic Studies",
-    courses: ["Tafseer-ul-Qur’an — Weekend Program", "Certificate in Basic Islamic Beliefs (Tawheed & Aqeedah)"],
-    bio: "Specializes in contextual Quranic commentary, thematic Surah hermeneutics, and resolving modern intellectual doubts facing Muslim youth and professionals."
-  },
-  {
-    name: "Ustadh Tariq Masood",
-    initials: "TM",
-    role: "Seerah & Youth Dawah Educator",
-    quals: "Graduate in Islamic Sciences",
-    exp: "6+ Years Teaching",
-    lang: "English · Hindi · Urdu",
-    cohort: "Brothers & Sisters",
-    highlight: "✦ Youth Mentor & Speaker",
-    category: "Workshops & Short Courses",
-    courses: ["Seerat-un-Nabi ﷺ Program", "Certificate in Islamic Public Speaking & Content Creation", "Free Namaz Translation Workshop"],
-    bio: "Dynamic teacher dedicated to practical Sunnah revival, prayer Khushu, and empowering youth with eloquent, ethical public speaking and modern digital Dawah."
-  },
-  {
-    name: "Ustadha Ayesha Siddiqua",
-    initials: "AS",
-    role: "Tajweed & Foundation Muallimah",
-    quals: "Ijazah in Tajweed-ul-Qur'an",
-    exp: "6+ Years Teaching",
-    lang: "Urdu · English",
+    name: "Ustadha Afifa Fatima",
+    slug: "afifa-fatima",
+    photo: "{{ asset('assets/images/faculty/afifa-fatima.png') }}",
+    initials: "AF",
+    designation: "Faculty Member",
+    department: "Qur'an Foundation & Tajweed",
+    credentials: "Ijazah in Tajweed & Qur'an Phonetics",
+    experience: "6+ Years Experience",
+    languages: "Urdu · English",
     cohort: "Sisters & Children",
-    highlight: "✦ Foundation Specialist",
-    category: "Qur'an & Tajweed",
-    courses: ["Certificate in Basic Arabic Reading (Noorani Qaida)", "Certificate in Urdu Reading & Writing"],
-    bio: "Nurturing educator specializing in foundational Arabic phonetics, letter recognition, and beginner tajweed for young children and sisters starting their journey."
+    specialization: "Makharij, Sifaat & Foundation Recitation",
+    biography: "Dedicated to building strong Qur'anic reading foundations through structured instruction, correct pronunciation and guided recitation. Helps students develop confidence and accuracy in Qur'an reading.",
+    responsibilities: [
+      "Arabic letter recognition and pronunciation",
+      "Makharij and Sifaat",
+      "Basic Qur'anic recitation",
+      "Tajweed rules and practical application",
+      "Recitation correction and assessments"
+    ],
+    courses: [
+      "Certificate in Basic Arabic Reading (Noorani Qaida)",
+      "Diploma in Tajweed-e-Quran"
+    ]
+  },
+  {
+    name: "Ustadh Md Yousuf",
+    slug: "md-yousuf",
+    photo: "{{ asset('assets/images/faculty/md-yousuf.png') }}",
+    initials: "MY",
+    designation: "Faculty Lead",
+    department: "Islamic Studies, Aqeedah & Arabic",
+    credentials: "Fazil in Islamic Sciences · Classical Arabic",
+    experience: "10+ Years Experience",
+    languages: "Urdu · Arabic · English",
+    cohort: "Brothers & Sisters",
+    specialization: "Classical Arabic Grammar, Tawheed & Islamic Theology",
+    biography: "Supports faculty coordination and academic delivery while focusing on Islamic beliefs, foundational Islamic knowledge and Arabic language education. Committed to maintaining structured learning and consistent academic standards.",
+    responsibilities: [
+      "Faculty coordination",
+      "Academic scheduling",
+      "Teaching quality monitoring",
+      "Student progress coordination",
+      "Coordination with the Principal",
+      "Academic delivery management"
+    ],
+    courses: [
+      "Certificate in Basic Islamic Beliefs (Tawheed & Aqeedah)",
+      "Diploma in Arabic Language"
+    ]
+  },
+  {
+    name: "Qari Farhan",
+    slug: "qari-farhan",
+    photo: "{{ asset('assets/images/faculty/qari-farhan.png') }}",
+    initials: "QF",
+    designation: "Faculty Member",
+    department: "Qur'an Memorization & Recitation",
+    credentials: "Hafiz-ul-Qur'an · Sanad in Hafs 'an 'Asim",
+    experience: "9+ Years Experience",
+    languages: "Urdu · Arabic · Hindi",
+    cohort: "Brothers & Sisters",
+    specialization: "Hifz Retention Cycles, Tajweed Mastery & Recitation",
+    biography: "Focuses on systematic Qur'an memorization, accurate recitation and consistent revision through structured learning methods. Encourages students to develop a strong and lasting connection with the Noble Qur'an.",
+    responsibilities: [
+      "Sabaq, Sabqi and Manzil management",
+      "Daily memorization targets",
+      "Revision and retention monitoring",
+      "Qur'anic recitation correction",
+      "Student memorization progress"
+    ],
+    courses: [
+      "Hifz-ul-Qur’an Program (Advanced Diploma)",
+      "Diploma in Tajweed-e-Quran"
+    ]
+  },
+  {
+    name: "Ustadha Abida",
+    slug: "ustadha-abida",
+    photo: "{{ asset('assets/images/faculty/ustadha-abida.png') }}",
+    initials: "UA",
+    designation: "Faculty Member",
+    department: "Qur'anic Foundation & Women's Islamic Education",
+    credentials: "Specialist in Urdu Pedagogy & Masnoon Duas",
+    experience: "7+ Years Experience",
+    languages: "Urdu · Hindi",
+    cohort: "Sisters & Children",
+    specialization: "Urdu Literacy, Practical Salah & Daily Masnoon Duas",
+    biography: "Dedicated to making essential Islamic knowledge accessible through foundational language education and practical learning of daily worship. Focuses on helping students develop confidence in their everyday Islamic practices.",
+    responsibilities: [
+      "Urdu reading and writing instruction",
+      "Practical Salah education",
+      "Daily Masnoon Duas",
+      "Basic Islamic learning",
+      "Student practice and assessments"
+    ],
+    courses: [
+      "Certificate in Urdu Reading & Writing",
+      "Certificate in Salah, Duas & Sunnah Lifestyle"
+    ]
+  },
+  {
+    name: "Saba",
+    slug: "saba",
+    photo: "{{ asset('assets/images/faculty/saba.png') }}",
+    initials: "SB",
+    designation: "Faculty Member",
+    department: "Islamic Education & Communication",
+    credentials: "Islamic Communication & Dawah Presentation",
+    experience: "5+ Years Experience",
+    languages: "English · Urdu · Hindi",
+    cohort: "Sisters & Youth",
+    specialization: "Public Speaking, Content Creation & Prayer Translation",
+    biography: "Encourages students to develop effective communication skills and a deeper understanding of Islamic teachings through interactive and practical learning. Focuses on building confidence in Islamic communication and presentation.",
+    responsibilities: [
+      "Islamic public speaking fundamentals",
+      "Presentation and communication skills",
+      "Islamic content creation",
+      "Salah translation and understanding",
+      "Student confidence development"
+    ],
+    courses: [
+      "Free Namaz Translation Workshop",
+      "Certificate in Islamic Public Speaking & Content Creation"
+    ]
   }
 ];
 
@@ -2751,26 +2925,30 @@ function teacherCard(t) {
   const isSisters = t.cohort && t.cohort.toLowerCase().includes("sisters");
   const cohortPillClass = isSisters ? "teacher-specialty-pill sisters" : "teacher-specialty-pill";
   const firstCourse = t.courses && t.courses.length > 0 ? t.courses[0] : "";
+  const waUrl = "https://wa.me/919076999639?text=" + encodeURIComponent("Assalamu Alaikum, I would like to enquire about classes and batch timings with " + t.name + " at AL-TAQWA Institute.");
 
   return `
-    <article class="teacher-card" data-category="${t.category}">
+    <article class="teacher-card">
       <div class="teacher-card-accent-bar"></div>
       <div class="teacher-card-content">
         <!-- Top Profile Row -->
         <div class="teacher-header">
           <div class="teacher-avatar-wrapper">
             <div class="teacher-avatar-medallion">
-              <span class="teacher-avatar-initials">${t.initials}</span>
-              <span class="teacher-avatar-symbol">۞</span>
+              <img src="${t.photo}" alt="${t.name}" class="teacher-avatar-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+              <div class="teacher-avatar-fallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;">
+                <span class="teacher-avatar-initials">${t.initials}</span>
+                <span class="teacher-avatar-symbol">۞</span>
+              </div>
             </div>
             <div class="teacher-badge-verified" title="Certified & Formally Verified Scholar">✓</div>
           </div>
           <div class="teacher-header-info">
             <div class="teacher-tag-row">
-              <span class="${cohortPillClass}">${t.highlight || t.category}</span>
+              <span class="${cohortPillClass}">${t.designation}</span>
             </div>
             <h3>${t.name}</h3>
-            <span class="teacher-role-title">${t.role}</span>
+            <span class="teacher-role-title" style="font-size: 0.76rem; color: var(--muted);"><i class="fas fa-university" style="color:var(--gold);"></i> ${t.department}</span>
           </div>
         </div>
 
@@ -2778,25 +2956,31 @@ function teacherCard(t) {
         <div class="teacher-stats-box">
           <div class="teacher-stat-item">
             <span class="teacher-stat-label">🎓 Credentials</span>
-            <span class="teacher-stat-val" title="${t.quals}">${t.quals}</span>
+            <span class="teacher-stat-val" title="${t.credentials}">${t.credentials}</span>
           </div>
           <div class="teacher-stat-item">
             <span class="teacher-stat-label">⏳ Experience</span>
-            <span class="teacher-stat-val">${t.exp}</span>
+            <span class="teacher-stat-val">${t.experience}</span>
           </div>
           <div class="teacher-stat-item">
             <span class="teacher-stat-label">🗣 Languages</span>
-            <span class="teacher-stat-val">${t.lang}</span>
+            <span class="teacher-stat-val">${t.languages}</span>
           </div>
           <div class="teacher-stat-item">
             <span class="teacher-stat-label">👥 Cohort</span>
-            <span class="teacher-stat-val">${t.cohort || 'Brothers & Sisters'}</span>
+            <span class="teacher-stat-val">${t.cohort}</span>
           </div>
+        </div>
+
+        <!-- Specialization Note -->
+        <div style="background: rgba(201, 163, 90, 0.08); border-left: 2.5px solid var(--gold); border-radius: 6px; padding: 6px 10px; margin-bottom: 12px; font-size: 0.78rem;">
+          <strong style="color: var(--primary-dark); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; display: block; margin-bottom: 2px;">✦ Specialization</strong>
+          <span style="color: #2D3748; font-weight: 500;">${t.specialization}</span>
         </div>
 
         <!-- Bio / Pedagogy Quote -->
         <div class="teacher-bio-box">
-          <p class="teacher-bio-text">"${t.bio}"</p>
+          <p class="teacher-bio-text">"${t.biography}"</p>
         </div>
 
         <!-- Courses Assigned -->
@@ -2807,19 +2991,19 @@ function teacherCard(t) {
           <div class="teacher-courses-pills">
             ${t.courses.map(c => {
               const shortName = c.split("—")[0].split("(")[0].trim();
-              return `<span class="teacher-course-pill" data-detail="${c}" title="Click to view syllabus for ${c}">📖 ${shortName}</span>`;
+              return `<span class="teacher-course-pill" data-detail="${c}" title="Click to view details for ${c}">📖 ${shortName}</span>`;
             }).join("")}
           </div>
         </div>
 
         <!-- Card Action Footer -->
         <div class="teacher-card-footer">
-          <button class="btn-enquire" data-enquire="${firstCourse}">
-            <span>Enquire for Batch</span> ↗
+          <button type="button" class="btn-detail-link" onclick="openFacultyModal('${t.slug}')" style="flex: 1; text-align: center;">
+            <span>View Full Profile</span> ↗
           </button>
-          <button class="btn-detail-link" data-detail="${firstCourse}">
-            <span>Syllabus</span> ↗
-          </button>
+          <a class="btn-enquire" href="${waUrl}" target="_blank" rel="noopener" style="flex: 1; text-decoration: none;">
+            <i class="fab fa-whatsapp"></i> <span>Enquire for Batch</span> ↗
+          </a>
         </div>
       </div>
     </article>
@@ -2857,16 +3041,110 @@ function renderCourses() {
 
 let tFilter = "All";
 function renderTeachers() {
-  const tCats = ["All", "Qur'an & Tajweed", "Islamic Studies", "Arabic & Urdu", "Workshops & Short Courses"];
-  document.getElementById("tFilters").innerHTML = tCats.map(n => {
-    const count = n === "All" ? teachers.length : teachers.filter(t => t.category === n || t.courses.some(c => c.toLowerCase().includes(n.toLowerCase()))).length;
-    return `<button class="filter-chip${n === tFilter ? " on" : ""}" data-tf="${n}">${n} (${count})</button>`;
-  }).join("");
-  const list = teachers.filter(t => tFilter === "All" || t.category === tFilter || t.courses.some(c => c.toLowerCase().includes(tFilter.toLowerCase())));
-  document.getElementById("tGrid").innerHTML = list.length
-    ? list.map(teacherCard).join("")
-    : '<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: var(--muted);">No faculty members listed for this category yet.</p>';
+  const tFiltersElem = document.getElementById("tFilters");
+  if (tFiltersElem) {
+    const tCats = ["All", "Qur'an & Tajweed", "Islamic Studies", "Arabic & Urdu", "Workshops & Short Courses"];
+    tFiltersElem.innerHTML = tCats.map(n => {
+      const count = n === "All" ? teachers.length : teachers.filter(t => t.department.toLowerCase().includes(n.toLowerCase()) || t.courses.some(c => c.toLowerCase().includes(n.toLowerCase()))).length;
+      return `<button class="filter-chip${n === tFilter ? " on" : ""}" data-tf="${n}">${n} (${count})</button>`;
+    }).join("");
+  }
+  const tGridElem = document.getElementById("tGrid");
+  if (tGridElem) {
+    tGridElem.innerHTML = teachers.map(teacherCard).join("");
+  }
+  const homeTeachersElem = document.getElementById("homeTeachers");
+  if (homeTeachersElem) {
+    homeTeachersElem.innerHTML = teachers.map(teacherCard).join("");
+  }
 }
+
+/* Faculty Full Profile Modal Functions */
+function openFacultyModal(slug) {
+  const t = teachers.find(x => x.slug === slug || x.name === slug);
+  if (!t) return;
+
+  const photoElem = document.getElementById("fModalPhoto");
+  if (photoElem) {
+    photoElem.src = t.photo;
+    photoElem.alt = t.name;
+  }
+  const nameElem = document.getElementById("fModalName");
+  if (nameElem) nameElem.textContent = t.name;
+  const desigElem = document.getElementById("fModalDesignation");
+  if (desigElem) desigElem.textContent = t.designation;
+  const deptElem = document.getElementById("fModalDept");
+  if (deptElem) deptElem.innerHTML = `<i class="fas fa-university" style="color:var(--gold);"></i> ${t.department}`;
+  const credsElem = document.getElementById("fModalCreds");
+  if (credsElem) credsElem.textContent = t.credentials;
+  const expElem = document.getElementById("fModalExp");
+  if (expElem) expElem.textContent = t.experience;
+  const langElem = document.getElementById("fModalLang");
+  if (langElem) langElem.textContent = t.languages;
+  const cohortElem = document.getElementById("fModalCohort");
+  if (cohortElem) cohortElem.textContent = t.cohort;
+  const specElem = document.getElementById("fModalSpec");
+  if (specElem) specElem.textContent = t.specialization;
+  const bioElem = document.getElementById("fModalBio");
+  if (bioElem) bioElem.textContent = `"${t.biography}"`;
+
+  // Responsibilities
+  const respList = document.getElementById("fModalRespList");
+  const respWrap = document.getElementById("fModalRespWrapper");
+  if (respList && respWrap) {
+    if (t.responsibilities && t.responsibilities.length) {
+      respList.innerHTML = t.responsibilities.map(r => `<li>${r}</li>`).join("");
+      respWrap.style.display = "block";
+    } else {
+      respWrap.style.display = "none";
+    }
+  }
+
+  // Assigned Courses
+  const coursesWrap = document.getElementById("fModalCourses");
+  if (coursesWrap) {
+    coursesWrap.innerHTML = t.courses.map(c => `
+      <span class="teacher-course-pill" style="padding: 6px 14px; font-size: 0.8rem;" data-detail="${c}" onclick="closeFacultyModal();">
+        📖 ${c}
+      </span>
+    `).join("");
+  }
+
+  // WhatsApp Link
+  const waBtn = document.getElementById("fModalWaBtn");
+  if (waBtn) {
+    waBtn.href = "https://wa.me/919076999639?text=" + encodeURIComponent("Assalamu Alaikum, I would like to enquire about classes and batch admissions with " + t.name + " (" + t.designation + ") at AL-TAQWA Institute.");
+  }
+
+  const modal = document.getElementById("facultyProfileModal");
+  if (modal) {
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  }
+}
+
+function closeFacultyModal() {
+  const modal = document.getElementById("facultyProfileModal");
+  if (modal) {
+    modal.style.display = "none";
+    document.body.style.overflow = "";
+  }
+}
+
+// Close on backdrop click
+document.addEventListener("click", function(e) {
+  const modal = document.getElementById("facultyProfileModal");
+  if (modal && e.target === modal) {
+    closeFacultyModal();
+  }
+});
+
+// Close on Escape key
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    closeFacultyModal();
+  }
+});
 
 /* 6. Course Detail Modal View */
 function detail(name) {

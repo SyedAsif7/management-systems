@@ -73,6 +73,14 @@ class MyClass extends Eloquent
         return $this->hasMany(Enrollment::class, 'my_class_id');
     }
 
+    public function faculties()
+    {
+        return $this->belongsToMany(Faculty::class, 'course_faculty', 'course_id', 'faculty_id')
+            ->withPivot('role_title', 'order')
+            ->withTimestamps()
+            ->orderBy('order');
+    }
+
     public function getSlugAttribute($value)
     {
         return $value ?: Str::slug($this->name ?: 'course-' . $this->id);
