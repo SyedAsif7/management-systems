@@ -25,6 +25,10 @@
             <option value="toronto">📍 Toronto (Canada)</option>
             <option value="newyork">📍 New York (USA)</option>
           </select>
+          <select id="prayerSchoolSelect" class="prayer-select prayer-school-select" aria-label="Select Asr Juristic Method">
+            <option value="1">Hanafi</option>
+            <option value="0">Shafi</option>
+          </select>
           <button id="prayerGpsBtn" class="prayer-gps-btn" title="Use current GPS location">
             📍 Auto Detect
           </button>
@@ -166,6 +170,10 @@
   cursor: pointer;
   padding: 4px 6px;
 }
+.prayer-school-select {
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+}
 .prayer-gps-btn {
   background: var(--primary-surface);
   border: 1px solid var(--primary-light);
@@ -291,4 +299,4 @@
   }
 }
 </style>
-<script src="{{ asset('assets/js/altaqwa-prayer.js') }}"></script>
+<script src="{{ asset('assets/js/altaqwa-prayer.js') }}?v=2"></script>

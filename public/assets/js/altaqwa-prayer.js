@@ -1,26 +1,39 @@
 /**
- * AL-TAQWA INSTITUTE — PRAYER TIMING ENGINE (Adhan.js Astronomical Calculations)
- * Offline calculation without external API dependencies.
+ * AL-TAQWA INSTITUTE — PRAYER TIMING ENGINE
+ * Primary: AlAdhan REST API (https://api.aladhan.com/v1) with daily localStorage caching.
+ * Fallback: Offline astronomical calculations when network is unavailable.
  */
 
 (function (global) {
   "use strict";
 
-  // Pre-configured Global Hubs
+  const ALADHAN_BASE = "https://api.aladhan.com/v1";
+  const CACHE_PREFIX = "altaqwa_aladhan_";
+
+  // Pre-configured Global Hubs (AlAdhan method IDs: 1=Karachi, 2=ISNA, 3=MWL, 4=UmmAlQura, 8=Gulf)
   const CITIES = {
-    parbhani: { name: "Parbhani, IN", lat: 19.2608, lng: 76.7744, tz: 5.5, method: "Karachi" },
-    mumbai: { name: "Mumbai, IN", lat: 19.0760, lng: 72.8777, tz: 5.5, method: "Karachi" },
-    pune: { name: "Pune, IN", lat: 18.5204, lng: 73.8567, tz: 5.5, method: "Karachi" },
-    hyderabad: { name: "Hyderabad, IN", lat: 17.3850, lng: 78.4867, tz: 5.5, method: "Karachi" },
-    delhi: { name: "Delhi, IN", lat: 28.7041, lng: 77.1025, tz: 5.5, method: "Karachi" },
-    london: { name: "London, UK", lat: 51.5074, lng: -0.1278, tz: 0.0, method: "MWL" },
-    dubai: { name: "Dubai, UAE", lat: 25.2048, lng: 55.2708, tz: 4.0, method: "Dubai" },
-    riyadh: { name: "Riyadh, KSA", lat: 24.7136, lng: 46.6753, tz: 3.0, method: "UmmAlQura" },
-    toronto: { name: "Toronto, CA", lat: 43.6532, lng: -79.3832, tz: -5.0, method: "ISNA" },
-    newyork: { name: "New York, USA", lat: 40.7128, lng: -74.0060, tz: -5.0, method: "ISNA" }
+    parbhani: { name: "Parbhani, IN", city: "Parbhani", country: "IN", lat: 19.2608, lng: 76.7744, tz: 5.5, method: 1 },
+    mumbai: { name: "Mumbai, IN", city: "Mumbai", country: "IN", lat: 19.0760, lng: 72.8777, tz: 5.5, method: 1 },
+    pune: { name: "Pune, IN", city: "Pune", country: "IN", lat: 18.5204, lng: 73.8567, tz: 5.5, method: 1 },
+    hyderabad: { name: "Hyderabad, IN", city: "Hyderabad", country: "IN", lat: 17.3850, lng: 78.4867, tz: 5.5, method: 1 },
+    delhi: { name: "Delhi, IN", city: "Delhi", country: "IN", lat: 28.7041, lng: 77.1025, tz: 5.5, method: 1 },
+    london: { name: "London, UK", city: "London", country: "GB", lat: 51.5074, lng: -0.1278, tz: 0.0, method: 3 },
+    dubai: { name: "Dubai, UAE", city: "Dubai", country: "AE", lat: 25.2048, lng: 55.2708, tz: 4.0, method: 8 },
+    riyadh: { name: "Riyadh, KSA", city: "Riyadh", country: "SA", lat: 24.7136, lng: 46.6753, tz: 3.0, method: 4 },
+    toronto: { name: "Toronto, CA", city: "Toronto", country: "CA", lat: 43.6532, lng: -79.3832, tz: -5.0, method: 2 },
+    newyork: { name: "New York, USA", city: "New York", country: "US", lat: 40.7128, lng: -74.0060, tz: -5.0, method: 2 }
   };
 
-  // Astronomical Calculations
+  // Offline method fallback angles
+  const METHOD_ANGLES = {
+    1: { fajr: 18.0, isha: 18.0 },
+    2: { fajr: 15.0, isha: 15.0 },
+    3: { fajr: 18.0, isha: 17.0 },
+    4: { fajr: 18.5, isha: 18.5 },
+    8: { fajr: 19.5, isha: 19.5 }
+  };
+
+  // Astronomical helpers (offline fallback)
   function dtr(d) { return (d * Math.PI) / 180.0; }
   function rtd(r) { return (r * 180.0) / Math.PI; }
   function fixHour(a) { a = a - 24.0 * Math.floor(a / 24.0); return a < 0 ? a + 24.0 : a; }
@@ -52,43 +65,64 @@
     return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
   }
 
-  function computePrayerTimes(lat, lng, tz, date, asrFactor = 2, fajrAngle = 18.0, ishaAngle = 18.0) {
+  function computePrayerTimes(lat, lng, tz, date, school, methodId) {
     const JD = julian(date);
     const sun = getSunPosition(JD);
+    const angles = METHOD_ANGLES[methodId] || METHOD_ANGLES[1];
+    const asrFactor = school === 0 ? 1 : 2; // 0 = Shafi/Standard (1x), 1 = Hanafi (2x)
 
     const Dhuhr = fixHour(12 + tz - lng / 15.0 - sun.equationOfTime);
 
-    function hourAngle(angle, isAboveZero = false) {
+    function hourAngle(angle, isAfternoon) {
       const cosH = (Math.sin(dtr(angle)) - Math.sin(dtr(lat)) * Math.sin(dtr(sun.declination))) /
         (Math.cos(dtr(lat)) * Math.cos(dtr(sun.declination)));
       if (cosH > 1 || cosH < -1) return 0;
       const H = rtd(Math.acos(cosH)) / 15.0;
-      return isAboveZero ? H : -H;
+      return isAfternoon ? H : -H;
     }
 
     const sunriseH = hourAngle(-0.833, false);
     const sunsetH = hourAngle(-0.833, true);
-    const fajrH = hourAngle(-fajrAngle, false);
-    const ishaH = hourAngle(-ishaAngle, true);
+    const fajrH = hourAngle(-angles.fajr, false);
+    const ishaH = hourAngle(-angles.isha, true);
 
-    // Asr angle
-    const asrAngleVal = -rtd(Math.atan(1.0 / (asrFactor + Math.tan(dtr(Math.abs(lat - sun.declination))))));
+    // Sun altitude angle for Asr is positive (above the horizon)
+    const asrAngleVal = rtd(Math.atan(1.0 / (asrFactor + Math.tan(dtr(Math.abs(lat - sun.declination))))));
     const asrH = hourAngle(asrAngleVal, true);
 
-    const Fajr = fixHour(Dhuhr + fajrH);
-    const Sunrise = fixHour(Dhuhr + sunriseH);
-    const Asr = fixHour(Dhuhr + asrH);
-    const Maghrib = fixHour(Dhuhr + sunsetH);
-    const Isha = fixHour(Dhuhr + ishaH);
+    return {
+      Fajr: fixHour(Dhuhr + fajrH),
+      Sunrise: fixHour(Dhuhr + sunriseH),
+      Dhuhr: Dhuhr,
+      Asr: fixHour(Dhuhr + asrH),
+      Maghrib: fixHour(Dhuhr + sunsetH),
+      Isha: fixHour(Dhuhr + ishaH)
+    };
+  }
 
-    return { Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha };
+  function formatDateDDMMYYYY(date) {
+    const dd = String(date.getDate()).padStart(2, "0");
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const yyyy = date.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
+  }
+
+  function parseTimeStringToHours(timeStr) {
+    if (!timeStr || typeof timeStr !== "string") return NaN;
+    const clean = timeStr.replace(/\s*\([^)]*\)/g, "").trim();
+    const parts = clean.split(":");
+    if (parts.length < 2) return NaN;
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return NaN;
+    return h + m / 60.0;
   }
 
   function formatTime(hoursFloat, use24 = false) {
     if (isNaN(hoursFloat)) return "--:--";
     const totalMinutes = Math.round(hoursFloat * 60);
     let h = Math.floor(totalMinutes / 60) % 24;
-    let m = totalMinutes % 60;
+    const m = totalMinutes % 60;
     if (use24) {
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
@@ -98,40 +132,213 @@
     return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
   }
 
-  // Prayer Manager Engine
+  function getCityCurrentHours(timeZone, fallbackDate) {
+    const now = fallbackDate || new Date();
+    if (timeZone) {
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: timeZone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+        const h = parseInt(map.hour, 10) % 24;
+        const m = parseInt(map.minute, 10);
+        const s = parseInt(map.second, 10);
+        if (!isNaN(h) && !isNaN(m) && !isNaN(s)) {
+          return h + m / 60.0 + s / 3600.0;
+        }
+      } catch (e) {
+        // Fallback to browser local clock if timeZone string is unsupported
+      }
+    }
+    return now.getHours() + now.getMinutes() / 60.0 + now.getSeconds() / 3600.0;
+  }
+
+  function pruneOldCache(todayStr) {
+    try {
+      const todayPrefix = `${CACHE_PREFIX}${todayStr}_`;
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(CACHE_PREFIX) && !k.startsWith(todayPrefix)) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (e) {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  function restoreSavedGps() {
+    try {
+      const raw = localStorage.getItem("altaqwa_gps");
+      if (!raw) return;
+      const coords = JSON.parse(raw);
+      if (typeof coords.lat === "number" && typeof coords.lng === "number") {
+        CITIES.gps = {
+          name: "Current GPS Location",
+          lat: coords.lat,
+          lng: coords.lng,
+          tz: -(new Date().getTimezoneOffset() / 60),
+          method: 1
+        };
+      }
+    } catch (e) {
+      // Ignore invalid JSON
+    }
+  }
+
+  restoreSavedGps();
+
+  const savedCity = localStorage.getItem("altaqwa_city");
+  const savedSchool = parseInt(localStorage.getItem("altaqwa_school") || "1", 10);
+
   const AltaqwaPrayer = {
-    currentCityKey: localStorage.getItem("altaqwa_city") || "parbhani",
+    currentCityKey: savedCity && CITIES[savedCity] ? savedCity : "parbhani",
+    school: savedSchool === 0 ? 0 : 1, // 1 = Hanafi (default), 0 = Shafi/Standard
     offsets: JSON.parse(localStorage.getItem("altaqwa_offsets") || '{"Fajr":0,"Dhuhr":0,"Asr":0,"Maghrib":0,"Isha":0}'),
+    apiDataByKey: {},
+    inFlightKeys: {},
 
-    getCities: function() { return CITIES; },
+    getCities: function () { return CITIES; },
 
-    setCity: function(key) {
+    getCacheKey: function (cityKey, dateStr) {
+      const city = CITIES[cityKey] || CITIES.parbhani;
+      const locPart = cityKey === "gps"
+        ? `gps_${city.lat.toFixed(3)}_${city.lng.toFixed(3)}`
+        : cityKey;
+      return `${CACHE_PREFIX}${dateStr}_${locPart}_s${this.school}`;
+    },
+
+    getCachedApiEntry: function (cityKey, dateStr) {
+      const cacheKey = this.getCacheKey(cityKey, dateStr);
+      if (this.apiDataByKey[cacheKey]) {
+        return this.apiDataByKey[cacheKey];
+      }
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.timings) {
+          this.apiDataByKey[cacheKey] = parsed;
+          return parsed;
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    },
+
+    fetchAlAdhanTimes: async function (cityKey) {
+      const dateStr = formatDateDDMMYYYY(new Date());
+      const cacheKey = this.getCacheKey(cityKey, dateStr);
+
+      if (this.getCachedApiEntry(cityKey, dateStr) || this.inFlightKeys[cacheKey]) {
+        return;
+      }
+
+      const city = CITIES[cityKey] || CITIES.parbhani;
+      let url;
+      if (cityKey === "gps") {
+        url = `${ALADHAN_BASE}/timings/${dateStr}?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lng)}&school=${this.school}`;
+      } else {
+        url = `${ALADHAN_BASE}/timingsByCity/${dateStr}?city=${encodeURIComponent(city.city)}&country=${encodeURIComponent(city.country)}&method=${city.method}&school=${this.school}`;
+      }
+
+      this.inFlightKeys[cacheKey] = true;
+      try {
+        const resp = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        if (json.code !== 200 || !json.data || !json.data.timings) {
+          throw new Error("Invalid AlAdhan response");
+        }
+
+        const t = json.data.timings;
+        const entry = {
+          timings: {
+            Fajr: parseTimeStringToHours(t.Fajr),
+            Sunrise: parseTimeStringToHours(t.Sunrise),
+            Dhuhr: parseTimeStringToHours(t.Dhuhr),
+            Asr: parseTimeStringToHours(t.Asr),
+            Maghrib: parseTimeStringToHours(t.Maghrib),
+            Isha: parseTimeStringToHours(t.Isha)
+          },
+          timezone: json.data.meta && json.data.meta.timezone ? json.data.meta.timezone : null,
+          methodName: json.data.meta && json.data.meta.method ? json.data.meta.method.name : null
+        };
+
+        if (Object.values(entry.timings).some(isNaN)) {
+          throw new Error("Incomplete timings in AlAdhan response");
+        }
+
+        this.apiDataByKey[cacheKey] = entry;
+        pruneOldCache(dateStr);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(entry));
+        } catch (e) {
+          // Ignore storage errors
+        }
+
+        if (this.currentCityKey === cityKey) {
+          this.render();
+        }
+      } catch (err) {
+        // Offline astronomical fallback remains active on API failure
+      } finally {
+        delete this.inFlightKeys[cacheKey];
+      }
+    },
+
+    setCity: function (key) {
       if (CITIES[key]) {
         this.currentCityKey = key;
         localStorage.setItem("altaqwa_city", key);
         this.render();
+        this.fetchAlAdhanTimes(key);
       }
     },
 
-    setGpsLocation: function(lat, lng) {
-      CITIES.gps = { name: "Current GPS Location", lat, lng, tz: -(new Date().getTimezoneOffset() / 60) };
-      this.currentCityKey = "gps";
-      localStorage.setItem("altaqwa_city", "gps");
+    setSchool: function (schoolVal) {
+      this.school = parseInt(schoolVal, 10) === 0 ? 0 : 1;
+      localStorage.setItem("altaqwa_school", String(this.school));
       this.render();
+      this.fetchAlAdhanTimes(this.currentCityKey);
     },
 
-    getTimes: function(date = new Date()) {
-      const city = CITIES[this.currentCityKey] || CITIES.parbhani;
-      const raw = computePrayerTimes(city.lat, city.lng, city.tz, date);
+    setGpsLocation: function (lat, lng) {
+      CITIES.gps = {
+        name: "Current GPS Location",
+        lat: lat,
+        lng: lng,
+        tz: -(new Date().getTimezoneOffset() / 60),
+        method: 1
+      };
+      this.currentCityKey = "gps";
+      localStorage.setItem("altaqwa_city", "gps");
+      localStorage.setItem("altaqwa_gps", JSON.stringify({ lat: lat, lng: lng }));
+      this.render();
+      this.fetchAlAdhanTimes("gps");
+    },
 
-      // Apply minute offsets
+    getTimes: function (date = new Date()) {
+      const city = CITIES[this.currentCityKey] || CITIES.parbhani;
+      const dateStr = formatDateDDMMYYYY(date);
+      const cachedApi = this.getCachedApiEntry(this.currentCityKey, dateStr);
+
+      const raw = cachedApi
+        ? cachedApi.timings
+        : computePrayerTimes(city.lat, city.lng, city.tz, date, this.school, city.method);
+
       const applied = {};
       for (const [p, h] of Object.entries(raw)) {
         const offsetMins = (this.offsets[p] || 0) / 60.0;
         applied[p] = h + offsetMins;
       }
 
-      // Calculate Cutoff / End times
       return {
         Fajr: { start: applied.Fajr, end: applied.Sunrise, label: "Fajr" },
         Sunrise: { start: applied.Sunrise, end: applied.Sunrise, label: "Sunrise" },
@@ -139,14 +346,16 @@
         Asr: { start: applied.Asr, end: applied.Maghrib, label: "Asr" },
         Maghrib: { start: applied.Maghrib, end: applied.Isha, label: "Maghrib" },
         Isha: { start: applied.Isha, end: applied.Fajr + 24, label: "Isha" },
-        cityName: city.name
+        cityName: city.name,
+        timezone: cachedApi ? cachedApi.timezone : null,
+        source: cachedApi ? "AlAdhan" : "Calculated"
       };
     },
 
-    getNextPrayer: function() {
+    getNextPrayer: function () {
       const now = new Date();
-      const nowHours = now.getHours() + now.getMinutes() / 60.0 + now.getSeconds() / 3600.0;
       const times = this.getTimes(now);
+      const nowHours = getCityCurrentHours(times.timezone, now);
 
       const sequence = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
       for (const p of sequence) {
@@ -156,34 +365,50 @@
         }
       }
 
-      // Next day Fajr
       const nextFajr = times.Fajr.start + 24;
       const diffSeconds = Math.round((nextFajr - nowHours) * 3600);
       return { name: "Fajr (Tomorrow)", diffSeconds, startTime: times.Fajr.start };
     },
 
-    render: function() {
+    syncSelectControls: function () {
+      const citySelect = document.getElementById("prayerCitySelect");
+      if (citySelect) {
+        if (this.currentCityKey === "gps" && !citySelect.querySelector('option[value="gps"]')) {
+          const opt = document.createElement("option");
+          opt.value = "gps";
+          opt.textContent = "📍 Current GPS Location";
+          citySelect.appendChild(opt);
+        }
+        citySelect.value = this.currentCityKey;
+      }
+
+      const schoolSelect = document.getElementById("prayerSchoolSelect");
+      if (schoolSelect) {
+        schoolSelect.value = String(this.school);
+      }
+    },
+
+    render: function () {
       const container = document.getElementById("altaqwaPrayerWidget");
       if (!container) return;
 
       const times = this.getTimes();
       const next = this.getNextPrayer();
 
-      const citySelect = document.getElementById("prayerCitySelect");
-      if (citySelect) citySelect.value = this.currentCityKey;
+      this.syncSelectControls();
 
       const cityNameEl = document.getElementById("prayerCityLabel");
       if (cityNameEl) cityNameEl.textContent = times.cityName;
 
       const prayers = [
-        { id: "fajr", key: "Fajr", icon: "🌅" },
-        { id: "dhuhr", key: "Dhuhr", icon: "☀️" },
-        { id: "asr", key: "Asr", icon: "🌤️" },
-        { id: "maghrib", key: "Maghrib", icon: "🌇" },
-        { id: "isha", key: "Isha", icon: "🌙" }
+        { id: "fajr", key: "Fajr" },
+        { id: "dhuhr", key: "Dhuhr" },
+        { id: "asr", key: "Asr" },
+        { id: "maghrib", key: "Maghrib" },
+        { id: "isha", key: "Isha" }
       ];
 
-      prayers.forEach(p => {
+      prayers.forEach((p) => {
         const startEl = document.getElementById(`prayer-${p.id}-start`);
         const endEl = document.getElementById(`prayer-${p.id}-end`);
         const cardEl = document.getElementById(`prayer-card-${p.id}`);
@@ -196,14 +421,13 @@
         }
       });
 
-      // Sunrise display
       const sunriseEl = document.getElementById("prayer-sunrise-time");
       if (sunriseEl) sunriseEl.textContent = formatTime(times.Sunrise.start);
 
       this.updateCountdown(next);
     },
 
-    updateCountdown: function(next) {
+    updateCountdown: function (next) {
       const el = document.getElementById("prayerCountdown");
       if (!el) return;
 
@@ -215,16 +439,15 @@
       el.innerHTML = `<strong>${next.name}</strong> in <span class="countdown-badge">${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}</span>`;
     },
 
-    init: function() {
+    init: function () {
       this.render();
+      this.fetchAlAdhanTimes(this.currentCityKey);
 
-      // Countdown loop
       setInterval(() => {
         const next = this.getNextPrayer();
         this.updateCountdown(next);
       }, 1000);
 
-      // Event Listeners
       const select = document.getElementById("prayerCitySelect");
       if (select) {
         select.addEventListener("change", (e) => {
@@ -232,8 +455,18 @@
         });
       }
 
+      const schoolSelect = document.getElementById("prayerSchoolSelect");
+      if (schoolSelect) {
+        schoolSelect.addEventListener("change", (e) => {
+          this.setSchool(e.target.value);
+        });
+      }
+
       const gpsBtn = document.getElementById("prayerGpsBtn");
       if (gpsBtn && navigator.geolocation) {
+        if (this.currentCityKey === "gps") {
+          gpsBtn.textContent = "📍 GPS Active";
+        }
         gpsBtn.addEventListener("click", () => {
           gpsBtn.textContent = "Detecting...";
           navigator.geolocation.getCurrentPosition(
@@ -241,7 +474,7 @@
               this.setGpsLocation(pos.coords.latitude, pos.coords.longitude);
               gpsBtn.textContent = "📍 GPS Active";
             },
-            (err) => {
+            () => {
               alert("Location access denied or unavailable.");
               gpsBtn.textContent = "📍 Auto Detect";
             }
@@ -253,7 +486,7 @@
 
   global.AltaqwaPrayer = AltaqwaPrayer;
 
-  document.addEventListener("DOMContentLoaded", function() {
+  document.addEventListener("DOMContentLoaded", function () {
     AltaqwaPrayer.init();
   });
 })(window);
