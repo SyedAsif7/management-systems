@@ -1,6 +1,6 @@
 /**
  * AL-TAQWA INSTITUTE — PRAYER TIMING ENGINE
- * Primary: AlAdhan REST API (https://api.aladhan.com/v1) with daily localStorage caching.
+ * Primary: Auto-detected visitor location (GeoJS IP + optional GPS) & AlAdhan REST API.
  * Fallback: Offline astronomical calculations when network is unavailable.
  */
 
@@ -9,9 +9,12 @@
 
   const ALADHAN_BASE = "https://api.aladhan.com/v1";
   const CACHE_PREFIX = "altaqwa_aladhan_";
+  const AUTO_CACHE_KEY = "altaqwa_auto_loc";
+  const AUTO_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
   // Pre-configured Global Hubs (AlAdhan method IDs: 1=Karachi, 2=ISNA, 3=MWL, 4=UmmAlQura, 8=Gulf)
   const CITIES = {
+    auto: { name: "Detecting location...", lat: 19.2608, lng: 76.7744, tz: 5.5, method: 1, resolved: false },
     parbhani: { name: "Parbhani, IN", city: "Parbhani", country: "IN", lat: 19.2608, lng: 76.7744, tz: 5.5, method: 1 },
     mumbai: { name: "Mumbai, IN", city: "Mumbai", country: "IN", lat: 19.0760, lng: 72.8777, tz: 5.5, method: 1 },
     pune: { name: "Pune, IN", city: "Pune", country: "IN", lat: 18.5204, lng: 73.8567, tz: 5.5, method: 1 },
@@ -31,6 +34,15 @@
     3: { fajr: 18.0, isha: 17.0 },
     4: { fajr: 18.5, isha: 18.5 },
     8: { fajr: 19.5, isha: 19.5 }
+  };
+
+  const COUNTRY_METHOD_MAP = {
+    IN: 1, PK: 1, BD: 1, AF: 1,
+    US: 2, CA: 2,
+    SA: 4,
+    AE: 8, KW: 9, QA: 10, BH: 8, OM: 8,
+    TR: 13,
+    GB: 3, FR: 12, DE: 3, AU: 3
   };
 
   // Astronomical helpers (offline fallback)
@@ -172,32 +184,103 @@
     }
   }
 
-  function restoreSavedGps() {
+  function restoreSavedCoords(storageKey, targetCityKey, fallbackLabel) {
     try {
-      const raw = localStorage.getItem("altaqwa_gps");
-      if (!raw) return;
-      const coords = JSON.parse(raw);
-      if (typeof coords.lat === "number" && typeof coords.lng === "number") {
-        CITIES.gps = {
-          name: "Current GPS Location",
-          lat: coords.lat,
-          lng: coords.lng,
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (data.savedAt && (Date.now() - data.savedAt) > AUTO_CACHE_TTL_MS && targetCityKey === "auto") {
+        return false;
+      }
+      if (typeof data.lat === "number" && typeof data.lng === "number") {
+        CITIES[targetCityKey] = {
+          name: data.name || fallbackLabel,
+          lat: data.lat,
+          lng: data.lng,
           tz: -(new Date().getTimezoneOffset() / 60),
-          method: 1
+          method: data.method || null,
+          timezone: data.timezone || null,
+          resolved: true
         };
+        return true;
       }
     } catch (e) {
       // Ignore invalid JSON
     }
+    return false;
   }
 
-  restoreSavedGps();
+  function buildAutoLocationEntry(city, countryCode, lat, lng, timezone) {
+    const code = countryCode ? countryCode.toUpperCase() : "";
+    const label = city && code ? `${city}, ${code}` : (city || code || "Current Location");
+    return {
+      name: label,
+      lat: lat,
+      lng: lng,
+      tz: -(new Date().getTimezoneOffset() / 60),
+      method: COUNTRY_METHOD_MAP[code] || null,
+      timezone: timezone || null,
+      resolved: true,
+      savedAt: Date.now()
+    };
+  }
+
+  async function reverseGeocodeCity(lat, lng) {
+    try {
+      const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&localityLanguage=en`;
+      const resp = await fetch(url, { headers: { Accept: "application/json" } });
+      if (resp.ok) {
+        const d = await resp.json();
+        const city = d.city || d.locality || "";
+        return buildAutoLocationEntry(city, d.countryCode || "", lat, lng, null);
+      }
+    } catch (e) {
+      // Fallback to coordinate-only label
+    }
+    return null;
+  }
+
+  async function detectIpLocation() {
+    // Primary: GeoJS (HTTPS, CORS, no API key)
+    try {
+      const resp = await fetch("https://get.geojs.io/v1/ip/geo.json", { headers: { Accept: "application/json" } });
+      if (resp.ok) {
+        const d = await resp.json();
+        const lat = parseFloat(d.latitude);
+        const lng = parseFloat(d.longitude);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          return buildAutoLocationEntry(d.city, d.country_code, lat, lng, d.timezone);
+        }
+      }
+    } catch (e) {
+      // Try secondary IP geolocation provider
+    }
+
+    // Secondary: IPWhois (HTTPS, CORS, no API key)
+    try {
+      const resp = await fetch("https://ipwho.is/", { headers: { Accept: "application/json" } });
+      if (resp.ok) {
+        const d = await resp.json();
+        if (d.success !== false && typeof d.latitude === "number" && typeof d.longitude === "number") {
+          const tzId = d.timezone && d.timezone.id ? d.timezone.id : null;
+          return buildAutoLocationEntry(d.city, d.country_code, d.latitude, d.longitude, tzId);
+        }
+      }
+    } catch (e) {
+      // Fallback below
+    }
+
+    return null;
+  }
+
+  restoreSavedCoords(AUTO_CACHE_KEY, "auto", "Auto Location");
+  restoreSavedCoords("altaqwa_gps", "gps", "Current GPS Location");
 
   const savedCity = localStorage.getItem("altaqwa_city");
   const savedSchool = parseInt(localStorage.getItem("altaqwa_school") || "1", 10);
 
   const AltaqwaPrayer = {
-    currentCityKey: savedCity && CITIES[savedCity] ? savedCity : "parbhani",
+    currentCityKey: savedCity && CITIES[savedCity] ? savedCity : "auto",
     school: savedSchool === 0 ? 0 : 1, // 1 = Hanafi (default), 0 = Shafi/Standard
     offsets: JSON.parse(localStorage.getItem("altaqwa_offsets") || '{"Fajr":0,"Dhuhr":0,"Asr":0,"Maghrib":0,"Isha":0}'),
     apiDataByKey: {},
@@ -207,13 +290,16 @@
 
     getCacheKey: function (cityKey, dateStr) {
       const city = CITIES[cityKey] || CITIES.parbhani;
-      const locPart = cityKey === "gps"
-        ? `gps_${city.lat.toFixed(3)}_${city.lng.toFixed(3)}`
+      const locPart = (cityKey === "gps" || cityKey === "auto")
+        ? `${cityKey}_${city.lat.toFixed(2)}_${city.lng.toFixed(2)}`
         : cityKey;
       return `${CACHE_PREFIX}${dateStr}_${locPart}_s${this.school}`;
     },
 
     getCachedApiEntry: function (cityKey, dateStr) {
+      if (cityKey === "auto" && !CITIES.auto.resolved) {
+        return null;
+      }
       const cacheKey = this.getCacheKey(cityKey, dateStr);
       if (this.apiDataByKey[cacheKey]) {
         return this.apiDataByKey[cacheKey];
@@ -233,6 +319,10 @@
     },
 
     fetchAlAdhanTimes: async function (cityKey) {
+      if (cityKey === "auto" && !CITIES.auto.resolved) {
+        return;
+      }
+
       const dateStr = formatDateDDMMYYYY(new Date());
       const cacheKey = this.getCacheKey(cityKey, dateStr);
 
@@ -242,8 +332,9 @@
 
       const city = CITIES[cityKey] || CITIES.parbhani;
       let url;
-      if (cityKey === "gps") {
-        url = `${ALADHAN_BASE}/timings/${dateStr}?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lng)}&school=${this.school}`;
+      if (cityKey === "gps" || cityKey === "auto") {
+        const methodParam = city.method ? `&method=${city.method}` : "";
+        url = `${ALADHAN_BASE}/timings/${dateStr}?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lng)}&school=${this.school}${methodParam}`;
       } else {
         url = `${ALADHAN_BASE}/timingsByCity/${dateStr}?city=${encodeURIComponent(city.city)}&country=${encodeURIComponent(city.country)}&method=${city.method}&school=${this.school}`;
       }
@@ -267,7 +358,7 @@
             Maghrib: parseTimeStringToHours(t.Maghrib),
             Isha: parseTimeStringToHours(t.Isha)
           },
-          timezone: json.data.meta && json.data.meta.timezone ? json.data.meta.timezone : null,
+          timezone: json.data.meta && json.data.meta.timezone ? json.data.meta.timezone : (city.timezone || null),
           methodName: json.data.meta && json.data.meta.method ? json.data.meta.method.name : null
         };
 
@@ -293,12 +384,94 @@
       }
     },
 
+    applyGpsCoords: async function (cityKey, lat, lng, storageKey) {
+      const fallbackName = CITIES[cityKey] && CITIES[cityKey].resolved && CITIES[cityKey].name !== "Detecting location..."
+        ? CITIES[cityKey].name
+        : "Current GPS Location";
+      CITIES[cityKey] = {
+        name: fallbackName,
+        lat: lat,
+        lng: lng,
+        tz: -(new Date().getTimezoneOffset() / 60),
+        method: (CITIES[cityKey] && CITIES[cityKey].method) || null,
+        resolved: true,
+        gpsLocked: true,
+        savedAt: Date.now()
+      };
+      if (this.currentCityKey === cityKey) {
+        this.render();
+        this.fetchAlAdhanTimes(cityKey);
+      }
+
+      const geoEntry = await reverseGeocodeCity(lat, lng);
+      if (geoEntry) {
+        CITIES[cityKey] = { ...geoEntry, gpsLocked: true };
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(CITIES[cityKey]));
+        } catch (e) {
+          // Ignore storage errors
+        }
+        if (this.currentCityKey === cityKey) {
+          this.render();
+          this.fetchAlAdhanTimes(cityKey);
+        }
+      }
+    },
+
+    resolveAutoLocation: async function (forceRefresh = false) {
+      if (!forceRefresh && CITIES.auto.resolved) {
+        this.fetchAlAdhanTimes("auto");
+        return;
+      }
+
+      // Silently refine with browser GPS only if permission was already granted
+      if (navigator.permissions && navigator.geolocation) {
+        try {
+          const status = await navigator.permissions.query({ name: "geolocation" });
+          if (status.state === "granted") {
+            navigator.geolocation.getCurrentPosition((pos) => {
+              if (this.currentCityKey === "auto") {
+                this.applyGpsCoords("auto", pos.coords.latitude, pos.coords.longitude, AUTO_CACHE_KEY);
+              }
+            });
+          }
+        } catch (e) {
+          // Permissions API unsupported; continue with IP detection
+        }
+      }
+
+      const detected = await detectIpLocation();
+      if (detected && !CITIES.auto.gpsLocked) {
+        CITIES.auto = detected;
+        try {
+          localStorage.setItem(AUTO_CACHE_KEY, JSON.stringify(CITIES.auto));
+        } catch (e) {
+          // Ignore storage errors
+        }
+        if (this.currentCityKey === "auto") {
+          this.render();
+          this.fetchAlAdhanTimes("auto");
+        }
+      } else if (!detected && !CITIES.auto.resolved) {
+        // Fallback cleanly to Parbhani, IN if both IP services fail
+        CITIES.auto = { ...CITIES.parbhani, resolved: true };
+        if (this.currentCityKey === "auto") {
+          this.render();
+          this.fetchAlAdhanTimes("auto");
+        }
+      }
+    },
+
     setCity: function (key) {
       if (CITIES[key]) {
         this.currentCityKey = key;
         localStorage.setItem("altaqwa_city", key);
         this.render();
-        this.fetchAlAdhanTimes(key);
+        if (key === "auto") {
+          this.resolveAutoLocation();
+        } else {
+          this.fetchAlAdhanTimes(key);
+        }
       }
     },
 
@@ -310,18 +483,9 @@
     },
 
     setGpsLocation: function (lat, lng) {
-      CITIES.gps = {
-        name: "Current GPS Location",
-        lat: lat,
-        lng: lng,
-        tz: -(new Date().getTimezoneOffset() / 60),
-        method: 1
-      };
       this.currentCityKey = "gps";
       localStorage.setItem("altaqwa_city", "gps");
-      localStorage.setItem("altaqwa_gps", JSON.stringify({ lat: lat, lng: lng }));
-      this.render();
-      this.fetchAlAdhanTimes("gps");
+      this.applyGpsCoords("gps", lat, lng, "altaqwa_gps");
     },
 
     getTimes: function (date = new Date()) {
@@ -331,7 +495,7 @@
 
       const raw = cachedApi
         ? cachedApi.timings
-        : computePrayerTimes(city.lat, city.lng, city.tz, date, this.school, city.method);
+        : computePrayerTimes(city.lat, city.lng, city.tz, date, this.school, city.method || 1);
 
       const applied = {};
       for (const [p, h] of Object.entries(raw)) {
@@ -347,7 +511,7 @@
         Maghrib: { start: applied.Maghrib, end: applied.Isha, label: "Maghrib" },
         Isha: { start: applied.Isha, end: applied.Fajr + 24, label: "Isha" },
         cityName: city.name,
-        timezone: cachedApi ? cachedApi.timezone : null,
+        timezone: cachedApi ? cachedApi.timezone : (city.timezone || null),
         source: cachedApi ? "AlAdhan" : "Calculated"
       };
     },
@@ -373,11 +537,20 @@
     syncSelectControls: function () {
       const citySelect = document.getElementById("prayerCitySelect");
       if (citySelect) {
-        if (this.currentCityKey === "gps" && !citySelect.querySelector('option[value="gps"]')) {
-          const opt = document.createElement("option");
-          opt.value = "gps";
-          opt.textContent = "📍 Current GPS Location";
-          citySelect.appendChild(opt);
+        const autoOpt = citySelect.querySelector('option[value="auto"]');
+        if (autoOpt) {
+          autoOpt.textContent = CITIES.auto.resolved
+            ? `📍 Auto (${CITIES.auto.name})`
+            : "📍 Auto Location";
+        }
+        if (this.currentCityKey === "gps") {
+          let gpsOpt = citySelect.querySelector('option[value="gps"]');
+          if (!gpsOpt) {
+            gpsOpt = document.createElement("option");
+            gpsOpt.value = "gps";
+            citySelect.appendChild(gpsOpt);
+          }
+          gpsOpt.textContent = `📍 GPS (${CITIES.gps.name})`;
         }
         citySelect.value = this.currentCityKey;
       }
@@ -441,7 +614,11 @@
 
     init: function () {
       this.render();
-      this.fetchAlAdhanTimes(this.currentCityKey);
+      if (this.currentCityKey === "auto") {
+        this.resolveAutoLocation();
+      } else {
+        this.fetchAlAdhanTimes(this.currentCityKey);
+      }
 
       setInterval(() => {
         const next = this.getNextPrayer();

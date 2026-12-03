@@ -1,10 +1,10 @@
 /**
  * AL-TAQWA Institute of Islamic Studies — Progressive Web App (PWA) Service Worker
- * Version: 1.0.0
+ * Version: 1.0.4
  * Theme: Royal Emerald (#063D2E) & Gold (#C9A35A)
  */
 
-const CACHE_NAME = 'altaqwa-pwa-v1.0.0';
+const CACHE_NAME = 'altaqwa-pwa-v1.0.4';
 
 // Core assets to pre-cache on service worker install
 const PRECACHE_ASSETS = [
@@ -52,8 +52,8 @@ self.addEventListener('fetch', (event) => {
     const request = event.request;
     const url = new URL(request.url);
 
-    // Only handle GET requests; never intercept POST, PUT, DELETE (e.g. auth, marks, logins)
-    if (request.method !== 'GET') {
+    // Only handle GET requests on the same origin; never intercept external APIs or mutations
+    if (request.method !== 'GET' || url.origin !== self.location.origin) {
         return;
     }
 

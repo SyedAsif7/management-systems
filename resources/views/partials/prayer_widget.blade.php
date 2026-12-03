@@ -14,6 +14,7 @@
       <div class="prayer-controls">
         <div class="prayer-select-wrap">
           <select id="prayerCitySelect" class="prayer-select" aria-label="Select City for Prayer Times">
+            <option value="auto">📍 Auto Location</option>
             <option value="parbhani">📍 Parbhani (India)</option>
             <option value="mumbai">📍 Mumbai (India)</option>
             <option value="pune">📍 Pune (India)</option>
@@ -299,4 +300,4 @@
   }
 }
 </style>
-<script src="{{ asset('assets/js/altaqwa-prayer.js') }}?v=2"></script>
+<script src="{{ asset('assets/js/altaqwa-prayer.js') }}?v=4"></script>
