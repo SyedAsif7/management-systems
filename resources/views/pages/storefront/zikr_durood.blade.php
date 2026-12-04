@@ -142,7 +142,7 @@
                             Faculty Recitations &bull; <strong>May Allah reward your devotion</strong>
                         </span>
                     @else
-                        <span style="font-size: 1.3rem;">🪙</span>
+                        @include('partials.coin_icon', ['size' => 20])
                         <span style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;">
                             Earn <strong>+10 Taqwa Coins</strong> per 100 recitations
                         </span>
@@ -151,7 +151,7 @@
                 <div style="font-size: 0.82rem; color: var(--gold-dark); font-weight: 700;" id="userCoinStatus">
                     @auth
                         @if(Auth::user()->user_type === 'student')
-                            Your Balance: 🪙 {{ Auth::user()->coins_balance }} Coins
+                            Your Balance: @include('partials.coin_icon', ['size' => 15]) {{ Auth::user()->coins_balance }} Coins
                         @elseif(Auth::user()->user_type === 'teacher')
                             <span>Ustadh Account</span>
                         @else
@@ -362,7 +362,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (data.coins_earned > 0) {
           const coinStatus = document.getElementById("userCoinStatus");
           if (coinStatus && data.coins_balance) {
-            coinStatus.innerHTML = `🪙 ${data.coins_balance} Coins (+${data.coins_earned} earned!)`;
+            coinStatus.innerHTML = `<svg class="taqwa-coin-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;"><circle cx="12" cy="12" r="11" fill="#F59E0B"/><circle cx="12" cy="12" r="9.8" fill="#FFA600"/><path d="M13.4 4.8L7.4 13.1H11.5L10.6 19.2L16.6 10.9H12.5L13.4 4.8Z" fill="#FFFFFF"/></svg> ${data.coins_balance} Coins (+${data.coins_earned} earned!)`;
           }
         }
       }

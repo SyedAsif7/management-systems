@@ -98,7 +98,7 @@
                                     {{ $student->name }}
                                 </a>
                                 <small class="text-muted d-block font-size-xs">
-                                    🪙 {{ $student->coins_balance ?? 0 }} Taqwa Coins
+                                    @include('partials.coin_icon', ['size' => 13]) {{ $student->coins_balance ?? 0 }} Taqwa Coins
                                 </small>
                             </div>
                         </div>

@@ -25,7 +25,7 @@
                             <!-- Welcome Bonus Ribbon -->
                             <div class="p-2 mb-3 text-center" style="background: #FAF8F2; border: 1.5px solid #C9A35A; border-radius: 10px;">
                                 <span style="font-size: 13px; font-weight: 700; color: #063D2E;">
-                                    🪙 +50 Welcome Taqwa Coins
+                                    @include('partials.coin_icon', ['size' => 15]) +50 Welcome Taqwa Coins
                                 </span>
                                 <div class="small text-muted" style="font-size: 11px;">Credited to your wallet instantly upon registration</div>
                             </div>

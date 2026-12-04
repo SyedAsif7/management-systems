@@ -1,9 +1,9 @@
 {{-- Talib-ul-Ilm / Student Dashboard --}}
 
-{{-- Row 1: Two Interactive Primary Metric Cards --}}
+{{-- Row 1: Three Interactive Primary Metric Cards --}}
 <div class="row mx-n2 mx-md-n3 dash-fade-up dash-delay-1">
     {{-- Card 1: My Courses --}}
-    <div class="col-6 mb-3 px-2 px-md-3">
+    <div class="col-6 col-md-4 mb-3 px-2 px-md-3">
         <a href="{{ route('enrollments.my_courses') }}" class="card card-body text-white p-3 h-100 text-decoration-none d-block dash-card-interactive" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border-radius: 14px; border: 1px solid rgba(201, 163, 90, 0.45); box-shadow: 0 6px 18px rgba(6, 61, 46, 0.14);">
             <div class="media align-items-center">
                 <div class="media-body" style="min-width: 0;">
@@ -11,7 +11,7 @@
                     <h2 class="mb-0 font-weight-bold mt-1 text-white dash-countup" data-target="{{ $my_enrollments->count() }}" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ $my_enrollments->count() }}</h2>
                     <div class="mt-1 text-truncate" style="color: rgba(255, 255, 255, 0.88); font-size: 0.74rem;">
                         <span><i class="icon-checkmark-circle mr-1 text-success"></i> <b>{{ $active_courses_count }}</b> Active</span>
-                        <span class="d-none d-md-inline text-white-50"> &middot; Open Classroom →</span>
+                        <span class="d-none d-xl-inline text-white-50"> &middot; Open Classroom →</span>
                     </div>
                 </div>
                 <div class="ml-2 ml-sm-3 align-self-center d-none d-sm-block">
@@ -24,21 +24,46 @@
     </div>
 
     {{-- Card 2: Live Classes --}}
-    <div class="col-6 mb-3 px-2 px-md-3">
+    <div class="col-6 col-md-4 mb-3 px-2 px-md-3">
         <a href="{{ route('live_sessions.index') }}" class="card card-body text-white p-3 h-100 text-decoration-none d-block dash-card-interactive" style="background: linear-gradient(135deg, #1B4D3E 0%, #285E4D 100%); border-radius: 14px; border: 1px solid rgba(201, 163, 90, 0.45); box-shadow: 0 6px 18px rgba(6, 61, 46, 0.14);">
             <div class="media align-items-center">
-                <div class="media-body min-w-0">
+                <div class="media-body" style="min-width: 0;">
                     <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">Live Classes</span>
                     <h2 class="mb-0 font-weight-bold mt-1 text-white dash-countup" data-target="{{ $upcoming_sessions->count() }}" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ $upcoming_sessions->count() }}</h2>
                     <div class="mt-1 text-truncate" style="color: rgba(255, 255, 255, 0.88); font-size: 0.74rem;">
                         <span class="dash-pulse-dot mr-1"></span>
                         <span>{{ $upcoming_sessions->count() > 0 ? 'Upcoming' : 'View Hub' }}</span>
-                        <span class="d-none d-md-inline text-white-50"> &middot; Join Live →</span>
+                        <span class="d-none d-xl-inline text-white-50"> &middot; Join Live →</span>
                     </div>
                 </div>
                 <div class="ml-2 ml-sm-3 align-self-center d-none d-sm-block">
                     <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(201, 163, 90, 0.2); display: grid; place-items: center; border: 1px solid #C9A35A;">
                         <i class="icon-video-camera" style="color: #F4EFE6; font-size: 1.35rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    {{-- Card 3: Sabaq / Hifz Progress --}}
+    @php
+        $sabaqCount = $total_sabaq_count ?? $my_hifz_logs->count();
+        $latestSabaq = $my_hifz_logs->first();
+    @endphp
+    <div class="col-12 col-md-4 mb-3 px-2 px-md-3">
+        <a href="{{ route('hifz.index') }}" class="card card-body text-white p-3 h-100 text-decoration-none d-block dash-card-interactive" style="background: linear-gradient(135deg, #134E3E 0%, #1D6F59 100%); border-radius: 14px; border: 1px solid rgba(201, 163, 90, 0.45); box-shadow: 0 6px 18px rgba(6, 61, 46, 0.14);">
+            <div class="media align-items-center">
+                <div class="media-body" style="min-width: 0;">
+                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">Daily Sabaq</span>
+                    <h2 class="mb-0 font-weight-bold mt-1 text-white dash-countup" data-target="{{ $sabaqCount }}" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ $sabaqCount }}</h2>
+                    <div class="mt-1 text-truncate" style="color: rgba(255, 255, 255, 0.88); font-size: 0.74rem;">
+                        <span><i class="icon-book mr-1 text-warning"></i> {{ $latestSabaq && $latestSabaq->sabaq_surah_ayah ? \Illuminate\Support\Str::limit($latestSabaq->sabaq_surah_ayah, 18) : 'Hifz Tracker' }}</span>
+                        <span class="d-none d-xl-inline text-white-50"> &middot; View Sabaq →</span>
+                    </div>
+                </div>
+                <div class="ml-2 ml-sm-3 align-self-center">
+                    <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(201, 163, 90, 0.2); display: grid; place-items: center; border: 1px solid #C9A35A;">
+                        <i class="icon-book2" style="color: #F4EFE6; font-size: 1.35rem;"></i>
                     </div>
                 </div>
             </div>

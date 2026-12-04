@@ -57,7 +57,7 @@
                     </div>
                     <div class="d-flex align-items-center mb-2">
                         <i class="icon-coins mr-2" style="color: #DFBA6B; font-size: 16px;"></i>
-                        <span class="text-dark font-weight-bold">🪙 {{ $learner->coins_balance ?? 0 }} Taqwa Coins</span>
+                        <span class="text-dark font-weight-bold">@include('partials.coin_icon', ['size' => 15]) {{ $learner->coins_balance ?? 0 }} Taqwa Coins</span>
                     </div>
                     <div class="d-flex align-items-center">
                         <i class="icon-calendar52 text-muted mr-2" style="font-size: 16px;"></i>
@@ -281,7 +281,7 @@
                             <div class="col-md-6">
                                 <div class="p-3 rounded border" style="background: #FAF8F2; border-color: #DFBA6B !important;">
                                     <small class="text-muted font-weight-bold text-uppercase d-block">Taqwa Coins Earned</small>
-                                    <h4 class="font-weight-bold mb-0 text-warning">🪙 {{ $referralCoins }} Coins</h4>
+                                    <h4 class="font-weight-bold mb-0 text-warning">@include('partials.coin_icon', ['size' => 20]) {{ $referralCoins }} Coins</h4>
                                 </div>
                             </div>
                         </div>

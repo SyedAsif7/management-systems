@@ -43,7 +43,7 @@
                 <div class="card p-3 mb-4" style="background: linear-gradient(135deg, #FAF9F5 0%, #F3EFE6 100%); border: 1.5px solid var(--gold); border-radius: 12px;">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center">
-                            <span style="font-size: 1.5rem; margin-right: 10px;">🪙</span>
+                            <span style="margin-right: 10px; display: inline-flex; align-items: center;">@include('partials.coin_icon', ['size' => 24])</span>
                             <div>
                                 <strong class="d-block text-dark" style="font-size: 0.92rem;">Redeem Taqwa Coins</strong>
                                 <small class="text-muted">You have <strong>{{ $coinsBalance }} Coins</strong>. (10 Coins = ₹1, up to 20% off)</small>
@@ -86,7 +86,7 @@
                     @if(isset($coinDiscount) && $coinDiscount['discount_amount'] > 0)
                     <div class="d-flex justify-content-between mb-2" id="coinDiscountRow">
                         <span class="text-success font-weight-bold">
-                            <span style="font-size: 0.9rem;">🪙</span> Taqwa Coin Discount ({{ $coinDiscount['coins_used'] }} Coins):
+                            @include('partials.coin_icon', ['size' => 15]) Taqwa Coin Discount ({{ $coinDiscount['coins_used'] }} Coins):
                         </span>
                         <span class="text-success font-weight-bold" id="coinDiscountAmountDisplay">-₹{{ number_format($coinDiscount['discount_amount'], 2) }}</span>
                     </div>

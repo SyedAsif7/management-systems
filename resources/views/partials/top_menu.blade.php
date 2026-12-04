@@ -58,8 +58,8 @@
 
     <div class="d-md-none d-flex align-items-center flex-shrink-0">
         @if(Auth::check() && Qs::userIsStudent())
-        <a href="{{ route('storefront.leaderboard') }}" class="badge px-2 py-1 mr-1 text-warning d-inline-flex align-items-center text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.74rem; font-weight: 700; border-radius: 9999px;">
-            🪙 {{ Auth::user()->coins_balance ?? 0 }}
+        <a href="{{ route('storefront.leaderboard') }}" class="badge px-2 py-1 mr-1 text-warning d-inline-flex align-items-center text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.76rem; font-weight: 700; border-radius: 9999px; gap: 5px;">
+            @include('partials.coin_icon', ['size' => 15]) <span>{{ Auth::user()->coins_balance ?? 0 }}</span>
         </a>
         @endif
         <button class="navbar-toggler sidebar-mobile-main-toggle" type="button" aria-label="Toggle Sidebar Navigation" style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(201,163,90,0.45); border-radius: 7px; color: #DFBA6B;">
@@ -90,8 +90,8 @@
 
             @if(Auth::check() && Qs::userIsStudent())
             <li class="nav-item d-flex align-items-center mr-lg-3">
-                <a href="{{ route('storefront.leaderboard') }}" class="badge px-3 py-1 text-warning text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.82rem; font-weight: 700; border-radius: 9999px;">
-                    🪙 {{ Auth::user()->coins_balance ?? 0 }} Coins
+                <a href="{{ route('storefront.leaderboard') }}" class="badge px-3 py-1 text-warning d-inline-flex align-items-center text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.84rem; font-weight: 700; border-radius: 9999px; gap: 6px;">
+                    @include('partials.coin_icon', ['size' => 16]) <span>{{ Auth::user()->coins_balance ?? 0 }} Coins</span>
                 </a>
             </li>
             @endif

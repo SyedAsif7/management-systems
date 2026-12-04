@@ -405,7 +405,7 @@
 
         <!-- Roster Badge -->
         <div class="d-inline-flex align-items-center mt-3 px-3 py-1 rounded-pill" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; color: #FAF9F5; font-size: 0.85rem; font-weight: 600;">
-            <span>📖 Seekers of Knowledge (Talib-ul-Ilm) Roster &bull; Total Coins: 🪙 {{ number_format($stats['total_coins']) }}</span>
+            <span>📖 Seekers of Knowledge (Talib-ul-Ilm) Roster &bull; Total Coins: @include('partials.coin_icon', ['size' => 15]) {{ number_format($stats['total_coins']) }}</span>
         </div>
     </div>
 </section>
@@ -427,7 +427,7 @@
                 <span class="podium-role-badge role-student">
                     Talib-ul-Ilm
                 </span>
-                <div class="podium-coins">🪙 {{ number_format($p2->coins_balance) }}</div>
+                <div class="podium-coins">@include('partials.coin_icon', ['size' => 18]) {{ number_format($p2->coins_balance) }}</div>
                 <div class="podium-tier">{{ $p2->tier['icon'] }} {{ $p2->tier['name'] }}</div>
             </div>
         @endif
@@ -444,7 +444,7 @@
                 Talib-ul-Ilm
             </span>
             <div class="podium-coins" style="font-size: 1.6rem; color: #9F7E3A;">
-                🪙 {{ number_format($p1->coins_balance) }}
+                @include('partials.coin_icon', ['size' => 24]) {{ number_format($p1->coins_balance) }}
             </div>
             <div class="podium-tier" style="font-size: 0.85rem; font-weight: 800; color: #9F7E3A;">
                 {{ $p1->tier['icon'] }} {{ $p1->tier['name'] }} ({{ $p1->tier['arabic'] }})
@@ -463,7 +463,7 @@
                 <span class="podium-role-badge role-student">
                     Talib-ul-Ilm
                 </span>
-                <div class="podium-coins">🪙 {{ number_format($p3->coins_balance) }}</div>
+                <div class="podium-coins">@include('partials.coin_icon', ['size' => 18]) {{ number_format($p3->coins_balance) }}</div>
                 <div class="podium-tier">{{ $p3->tier['icon'] }} {{ $p3->tier['name'] }}</div>
             </div>
         @endif
@@ -510,7 +510,7 @@
                         </span>
                     </td>
                     <td style="text-align: right;">
-                        <span class="coin-val">🪙 {{ number_format($user->coins_balance) }}</span>
+                        <span class="coin-val">@include('partials.coin_icon', ['size' => 16]) {{ number_format($user->coins_balance) }}</span>
                     </td>
                 </tr>
                 @empty
@@ -531,7 +531,7 @@
     <div class="my-rank-banner">
         <div class="my-rank-card">
             <div class="d-flex align-items-center" style="gap: 12px;">
-                <span style="font-size: 1.4rem;">🪙</span>
+                @include('partials.coin_icon', ['size' => 24])
                 <div>
                     <strong style="display: block; font-size: 1rem; color: #FFFFFF;">{{ $myRankInfo['user']->name }}</strong>
                     <small style="color: var(--gold-light);">Role: Talib-ul-Ilm</small>
@@ -544,7 +544,7 @@
                 </div>
                 <div>
                     <small style="display: block; font-size: 0.72rem; text-transform: uppercase; color: #C3DDD2; letter-spacing: 0.08em;">Coins Balance</small>
-                    <strong style="color: #FFFFFF; font-size: 1.15rem;">🪙 {{ number_format($myRankInfo['balance']) }}</strong>
+                    <strong style="color: #FFFFFF; font-size: 1.15rem;">@include('partials.coin_icon', ['size' => 18]) {{ number_format($myRankInfo['balance']) }}</strong>
                 </div>
                 <div>
                     <small style="display: block; font-size: 0.72rem; text-transform: uppercase; color: #C3DDD2; letter-spacing: 0.08em;">Honorific Tier</small>

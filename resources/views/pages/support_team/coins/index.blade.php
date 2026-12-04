@@ -105,7 +105,7 @@
         <div class="row mb-4">
             <div class="col-md-3 col-sm-6 mb-3">
                 <div class="coin-kpi-card">
-                    <div class="coin-kpi-icon">🪙</div>
+                    <div class="coin-kpi-icon">@include('partials.coin_icon', ['size' => 26])</div>
                     <div>
                         <div class="coin-kpi-val">{{ number_format($overview['total_circulation']) }}</div>
                         <div class="coin-kpi-lbl">Total Circulation</div>
@@ -203,7 +203,7 @@
                         </td>
                         <td>
                             <span class="coin-pill-gold">
-                                🪙 {{ number_format($u->coins_balance) }} Coins
+                                @include('partials.coin_icon', ['size' => 15]) {{ number_format($u->coins_balance) }} Coins
                             </span>
                         </td>
                         <td class="text-center">
@@ -258,7 +258,7 @@
                             <option value="">-- Choose Student --</option>
                             @foreach($allUsersList as $userItem)
                                 <option value="{{ $userItem->id }}" data-balance="{{ $userItem->coins_balance }}" data-name="{{ $userItem->name }}" data-role="{{ $userItem->user_type }}">
-                                    {{ $userItem->name }} (Current: 🪙 {{ $userItem->coins_balance }})
+                                    {{ $userItem->name }} ({{ $userItem->coins_balance }} Coins)
                                 </option>
                             @endforeach
                         </select>
@@ -294,7 +294,7 @@
                         <label class="font-weight-bold" id="amountLabel">Coin Amount to Award:</label>
                         <div class="input-group">
                             <div class="input-group-prepend">
-                                <span class="input-group-text font-weight-bold text-warning" style="background: #03251C;">🪙</span>
+                                <span class="input-group-text font-weight-bold text-warning" style="background: #03251C;">@include('partials.coin_icon', ['size' => 18])</span>
                             </div>
                             <input type="number" name="amount" id="modalAmount" class="form-control font-weight-bold" style="font-size: 1.1rem;" placeholder="e.g. 50" min="1" required>
                         </div>

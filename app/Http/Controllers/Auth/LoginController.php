@@ -96,7 +96,8 @@ class LoginController extends Controller
 
         $displayName = $user->name ?: 'Learner';
         $roleName = $user->user_type ? ucwords(str_replace('_', ' ', $user->user_type)) : 'Student';
-        $coinsText = isset($user->coins_balance) && $user->coins_balance > 0 ? " · 🪙 {$user->coins_balance} Taqwa Coins" : '';
+        $coinSvg = trim(view('partials.coin_icon', ['size' => 14])->render());
+        $coinsText = isset($user->coins_balance) && $user->coins_balance > 0 ? " · {$coinSvg} {$user->coins_balance} Taqwa Coins" : '';
 
         session()->flash('notify_type', 'login_success');
         session()->flash('notify_title', "Assalamu Alaikum, {$displayName}!");

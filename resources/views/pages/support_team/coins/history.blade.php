@@ -85,7 +85,7 @@
                 <div class="text-right">
                     <div class="small text-muted font-weight-bold text-uppercase">Current Balance</div>
                     <div style="font-size: 1.4rem; font-weight: 800; color: #063D2E;">
-                        🪙 {{ number_format($selectedUser->coins_balance) }} <span style="font-size: 0.9rem; color: #C9A35A;">Coins</span>
+                        @include('partials.coin_icon', ['size' => 22]) {{ number_format($selectedUser->coins_balance) }} <span style="font-size: 0.9rem; color: #C9A35A;">Coins</span>
                     </div>
                 </div>
             </div>
@@ -130,9 +130,9 @@
                             </td>
                             <td>
                                 @if($t->type === 'earn')
-                                    <span class="coin-badge-earn">+{{ number_format($t->amount) }} 🪙</span>
+                                    <span class="coin-badge-earn">+{{ number_format($t->amount) }} @include('partials.coin_icon', ['size' => 14])</span>
                                 @else
-                                    <span class="coin-badge-redeem">-{{ number_format($t->amount) }} 🪙</span>
+                                    <span class="coin-badge-redeem">-{{ number_format($t->amount) }} @include('partials.coin_icon', ['size' => 14])</span>
                                 @endif
                             </td>
                             <td>

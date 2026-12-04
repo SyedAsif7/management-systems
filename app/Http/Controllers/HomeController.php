@@ -117,6 +117,7 @@ class HomeController extends Controller
                 }
 
                 $d['my_hifz_logs'] = HifzLog::where('student_id', $user->id)->with('teacher')->latest()->take(6)->get();
+                $d['total_sabaq_count'] = HifzLog::where('student_id', $user->id)->count();
                 $d['total_courses'] = MyClass::where('is_published', true)->count();
                 $enrolledCourseIds = $d['my_enrollments']->pluck('my_class_id')->filter()->unique()->toArray();
                 $d['featured_courses'] = MyClass::where('is_published', true)

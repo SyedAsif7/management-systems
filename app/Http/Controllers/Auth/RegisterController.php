@@ -110,7 +110,8 @@ class RegisterController extends Controller
         $displayName = $user->name ?: 'Learner';
         session()->flash('notify_type', 'signup_success');
         session()->flash('notify_title', "Marhaban & Welcome, {$displayName}!");
-        session()->flash('notify_msg', "Your AL-TAQWA student account is active! We have credited 🪙 <b>50 Taqwa Coins</b> to your wallet as a welcome gift.");
+        $coinSvg = trim(view('partials.coin_icon', ['size' => 14])->render());
+        session()->flash('notify_msg', "Your AL-TAQWA student account is active! We have credited {$coinSvg} <b>50 Taqwa Coins</b> to your wallet as a welcome gift.");
 
         if ($request->filled('return_to')) {
             return redirect($request->return_to);
