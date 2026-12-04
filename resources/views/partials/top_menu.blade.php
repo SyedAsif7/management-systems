@@ -1,24 +1,71 @@
-<div class="navbar navbar-expand-md navbar-dark px-2 px-md-3">
-    <div class="mt-1 mr-2 mr-md-4 d-flex align-items-center flex-grow-1 flex-md-grow-0" style="min-width: 0;">
-        <a href="{{ route('dashboard') }}" class="d-flex align-items-center text-decoration-none" style="min-width: 0;">
-            <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Logo" style="height: 36px; width: 36px; border-radius: 6px; margin-right: 8px; border: 1.5px solid #C9A35A; background: #000000; object-fit: cover; flex-shrink: 0;">
+<style>
+    .top-brand-logo {
+        height: 44px;
+        width: 44px;
+        border-radius: 8px;
+        margin-right: 10px;
+        border: 1.5px solid #C9A35A;
+        background: #000000;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+    .top-brand-title {
+        letter-spacing: 0.6px;
+        font-size: 1.16rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .top-brand-motto {
+        font-size: 0.65rem;
+        letter-spacing: 0.9px;
+        line-height: 1.1;
+        margin-top: 2px;
+        white-space: nowrap;
+    }
+    @media (max-width: 767.98px) {
+        .top-main-navbar {
+            min-height: 62px !important;
+            padding-top: 10px !important;
+            padding-bottom: 10px !important;
+        }
+        .top-brand-logo {
+            height: 38px;
+            width: 38px;
+            margin-right: 8px;
+        }
+        .top-brand-title {
+            font-size: 0.94rem;
+            letter-spacing: 0.4px;
+        }
+        .top-brand-motto {
+            font-size: 0.56rem;
+            letter-spacing: 0.6px;
+        }
+    }
+</style>
+<div class="navbar navbar-expand-md navbar-dark px-2 px-md-3 py-2 top-main-navbar" style="min-height: 68px;">
+    <div class="mr-1 mr-md-4 d-flex align-items-center flex-grow-1 flex-md-grow-0" style="min-width: 0; overflow: hidden;">
+        <a href="{{ route('dashboard') }}" class="d-flex align-items-center text-decoration-none" style="min-width: 0; max-width: 100%;">
+            <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Logo" class="top-brand-logo">
             <div style="min-width: 0;">
-                <h5 class="text-bold text-white mb-0" style="letter-spacing: 0.5px; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">AL-TAQWA INSTITUTE</h5>
-                <small class="text-warning text-uppercase d-block" style="font-size: 0.6rem; letter-spacing: 0.8px; line-height: 1; white-space: nowrap;">Taleem • Tarbiyah • Tazkiyah</small>
+                <h5 class="text-bold text-white mb-0 top-brand-title">AL-TAQWA INSTITUTE</h5>
+                <small class="text-warning text-uppercase d-block top-brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
             </div>
         </a>
     </div>
 
-    <div class="d-md-none d-flex align-items-center">
+    <div class="d-md-none d-flex align-items-center flex-shrink-0">
         @if(Auth::check() && Qs::userIsStudent())
-        <a href="{{ route('storefront.leaderboard') }}" class="badge px-2 py-1 mr-2 text-warning d-inline-flex align-items-center text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.75rem; font-weight: 700; border-radius: 9999px;">
+        <a href="{{ route('storefront.leaderboard') }}" class="badge px-2 py-1 mr-1 text-warning d-inline-flex align-items-center text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.74rem; font-weight: 700; border-radius: 9999px;">
             🪙 {{ Auth::user()->coins_balance ?? 0 }}
         </a>
         @endif
-        <button class="navbar-toggler sidebar-mobile-main-toggle p-2" type="button" aria-label="Toggle Sidebar Navigation" style="border: 1px solid rgba(201,163,90,0.4); border-radius: 6px; color: #DFBA6B;">
+        <button class="navbar-toggler sidebar-mobile-main-toggle" type="button" aria-label="Toggle Sidebar Navigation" style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(201,163,90,0.45); border-radius: 7px; color: #DFBA6B;">
             <i class="icon-paragraph-justify3"></i>
         </button>
-        <button class="navbar-toggler p-2 ml-1" type="button" data-toggle="collapse" data-target="#navbar-mobile" aria-label="Toggle User Navigation" style="border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #FFFFFF;">
+        <button class="navbar-toggler ml-1" type="button" data-toggle="collapse" data-target="#navbar-mobile" aria-label="Toggle User Navigation" style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; color: #FFFFFF;">
             <i class="icon-user"></i>
         </button>
     </div>
