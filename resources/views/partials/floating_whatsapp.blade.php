@@ -11,7 +11,7 @@
 @endphp
 
 <!-- Animated Floating WhatsApp Support & Admissions Pill -->
-<div class="floating-whatsapp-container {{ Auth::check() ? 'has-mobile-nav' : '' }}" id="admissionsWhatsAppWidget">
+<div class="floating-whatsapp-container" id="admissionsWhatsAppWidget">
     <a href="https://wa.me/{{ $admissionsPhone }}?text={{ $waMessage }}" 
        class="floating-whatsapp-btn" 
        target="_blank" 

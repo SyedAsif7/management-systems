@@ -380,7 +380,7 @@
     </style>
     @yield('styles')
 </head>
-<body class="{{ Auth::check() ? 'has-mobile-bottom-nav' : '' }}">
+<body>
 
     <!-- Main 3-Zone Navigation Header -->
     <header class="nav-header">
@@ -554,9 +554,6 @@
             }
         });
     </script>
-    @auth
-        @include('partials.mobile_bottom_nav')
-    @endauth
     @guest
         @include('partials.quick_auth_modal')
     @endguest
