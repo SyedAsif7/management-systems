@@ -648,7 +648,9 @@
                     <div class="text-center py-5 text-muted" id="emptyChatPlaceholder">
                         <i class="icon-bubbles4 icon-3x mb-2 text-muted"></i>
                         <h6 class="font-weight-bold text-dark">Welcome to {{ $activeCommunity->name }}</h6>
-                        <p class="small mb-0">Start the conversation with your batchmates and Ustadh below.</p>
+                        <p class="small mb-0">
+                            {{ $canPostActive ? 'Post an update, note, or announcement below.' : 'Messages and announcements from your Ustadhs and Admins will appear here.' }}
+                        </p>
                     </div>
                 @endforelse
             </div>
@@ -659,10 +661,10 @@
                 <button type="button" class="btn btn-xs btn-link text-danger p-0" onclick="clearChatAttachment()">Remove</button>
             </div>
 
-            <!-- Bottom Input Bar -->
-            @if($activeCommunity->is_announcement_only && !$canModerateActive)
-                <div class="chat-readonly-bar">
-                    <i class="icon-megaphone mr-1"></i> This channel is in Announcement-Only mode. Only Ustadhs &amp; Admins can post here.
+            <!-- Bottom Input Bar (Only Admin & Teacher can send; Students see read-only notice) -->
+            @if(!$canPostActive || ($activeCommunity->is_announcement_only && !$canModerateActive))
+                <div class="chat-readonly-bar" id="chatReadOnlyBanner">
+                    <i class="icon-megaphone mr-1"></i> Read-only feed &mdash; only Admins &amp; Ustadhs can send messages here.
                 </div>
             @else
                 <form method="POST" action="{{ route($baseRoutePrefix . '.send', $activeCommunity->id) }}" enctype="multipart/form-data" class="community-input-bar" id="chatMessageForm">

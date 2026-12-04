@@ -258,7 +258,7 @@ class CommunityBatchChatTest extends TestCase
             ->assertStatus(403);
     }
 
-    public function test_student_auto_creates_missing_batch_channel_and_can_send_messages()
+    public function test_student_auto_creates_missing_batch_channel_and_is_read_only_for_all_chats()
     {
         $batchThree = Section::create([
             'name' => 'Auto Batch C',
@@ -273,43 +273,52 @@ class CommunityBatchChatTest extends TestCase
             'status' => 'active',
         ]);
 
-        $res = $this->actingAs($this->studentOne)->get(route('chat.index'));
+        // Seed messages from Admin & Teacher for student to read
+        CommunityMessage::create([
+            'community_id' => $this->batchOneChannel->id,
+            'sender_id' => $this->teacher->id,
+            'message' => 'Ustadh welcome note',
+        ]);
+
+        $res = $this->actingAs($this->studentOne)->get(route('chat.index', ['community_id' => $this->batchOneChannel->id]));
         $res->assertOk();
         $res->assertSee('Auto Batch C');
+        $res->assertSee('Ustadh welcome note');
+        $res->assertSee('chatReadOnlyBanner');
+        $res->assertDontSee('id="chatMessageForm"', false);
 
         $autoChannel = Community::where('slug', 'batch-' . $batchThree->id)->first();
         $this->assertNotNull($autoChannel);
 
-        $sendRes = $this->actingAs($this->studentOne)
-            ->postJson(route('chat.send', $autoChannel->id), [
-                'message' => 'Assalamu Alaikum batchmates!',
-                'is_announcement' => 1, // Students must not be allowed to forge announcement flags
-            ]);
+        // Students cannot send messages in their own batch OR open community
+        $this->actingAs($this->studentOne)
+            ->postJson(route('chat.send', $autoChannel->id), ['message' => 'Student attempt'])
+            ->assertStatus(403);
 
-        $sendRes->assertOk()->assertJsonPath('success', true);
-        $this->assertDatabaseHas('community_messages', [
-            'community_id' => $autoChannel->id,
-            'sender_id' => $this->studentOne->id,
-            'message' => 'Assalamu Alaikum batchmates!',
-            'is_announcement' => 0,
-        ]);
+        $this->actingAs($this->studentOne)
+            ->postJson(route('chat.send', $this->openCommunity->id), ['message' => 'Student community attempt'])
+            ->assertStatus(403);
+
+        $this->assertDatabaseMissing('community_messages', ['sender_id' => $this->studentOne->id]);
     }
 
-    public function test_teacher_can_moderate_assigned_batch_and_blocks_student_replies_when_announcement_only()
+    public function test_teacher_and_admin_can_send_messages_and_see_composer()
     {
-        // Teacher assigned to Batch One toggles announcement mode
+        $teacherPage = $this->actingAs($this->teacher)->get(route('chat.index', ['community_id' => $this->batchOneChannel->id]));
+        $teacherPage->assertOk();
+        $teacherPage->assertSee('id="chatMessageForm"', false);
+
+        $adminPage = $this->actingAs($this->admin)->get(route('chat.index', ['community_id' => $this->openCommunity->id]));
+        $adminPage->assertOk();
+        $adminPage->assertSee('id="chatMessageForm"', false);
+
+        // Teacher can moderate and post in assigned batch
         $this->actingAs($this->teacher)
             ->post(route('chat.toggle_announcement', $this->batchOneChannel->id))
             ->assertRedirect();
 
         $this->assertTrue((bool) $this->batchOneChannel->fresh()->is_announcement_only);
 
-        // Student cannot post while announcement-only is enabled
-        $this->actingAs($this->studentOne)
-            ->postJson(route('chat.send', $this->batchOneChannel->id), ['message' => 'Hello'])
-            ->assertStatus(403);
-
-        // Teacher can still post official announcement
         $this->actingAs($this->teacher)
             ->postJson(route('chat.send', $this->batchOneChannel->id), [
                 'message' => 'Class starts in 15 mins.',
@@ -318,6 +327,14 @@ class CommunityBatchChatTest extends TestCase
             ->assertOk()
             ->assertJsonPath('message.is_announcement', true)
             ->assertJsonPath('message.sender_role', 'Ustadh');
+
+        // Admin can post in any channel
+        $this->actingAs($this->admin)
+            ->postJson(route('chat.send', $this->openCommunity->id), [
+                'message' => 'Admin community update.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('message.sender_role', 'Admin');
 
         // Student cannot toggle announcement mode
         $this->actingAs($this->studentOne)

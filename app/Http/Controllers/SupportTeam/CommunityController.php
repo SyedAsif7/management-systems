@@ -71,6 +71,7 @@ class CommunityController extends Controller
 
         $isAdmin = $scope['is_admin'];
         $isTeacher = $scope['is_teacher'];
+        $canPostActive = ($isAdmin || $isTeacher);
         $baseRoutePrefix = $request->route() && Str::startsWith((string) $request->route()->getName(), 'admin.community.')
             ? 'admin.community'
             : 'chat';
@@ -84,6 +85,7 @@ class CommunityController extends Controller
             'activeCommunity',
             'hasExplicitSelection',
             'canModerateActive',
+            'canPostActive',
             'courses',
             'sections',
             'isAdmin',
@@ -181,6 +183,7 @@ class CommunityController extends Controller
             'community_name' => $community->name,
             'is_announcement_only' => (bool) $community->is_announcement_only,
             'can_moderate' => $this->userCanModerateChannel($user, $community, $scope),
+            'can_post' => ($scope['is_admin'] || $scope['is_teacher']),
             'messages' => $messages,
         ]);
     }
@@ -199,6 +202,15 @@ class CommunityController extends Controller
                 return response()->json(['success' => false, 'message' => 'You do not have permission to post in this channel.'], 403);
             }
             abort(403);
+        }
+
+        $canPost = ($scope['is_admin'] || $scope['is_teacher']);
+        if (!$canPost) {
+            $blockedMsg = 'Only administrators and teachers can send messages. Students can view messages only.';
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $blockedMsg], 403);
+            }
+            return back()->with('flash_danger', $blockedMsg);
         }
 
         $canModerate = $this->userCanModerateChannel($user, $community, $scope);
