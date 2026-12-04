@@ -401,7 +401,6 @@
                 <a href="{{ route('home') }}" class="navlink-item {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
                 <a href="{{ route('storefront.courses') }}" class="navlink-item {{ request()->routeIs('storefront.courses*') ? 'active' : '' }}">Courses</a>
                 <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item {{ request()->routeIs('storefront.zikr_durood*') ? 'active' : '' }}">Zikr &amp; Durood</a>
-                <a href="{{ route('storefront.leaderboard') }}" class="navlink-item {{ request()->routeIs('storefront.leaderboard*') ? 'active' : '' }}">Leaderboard</a>
                 <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item {{ request()->routeIs('storefront.verify_certificate*') ? 'active' : '' }}">Verify Sanad&nbsp;↗</a>
                 <a href="{{ route('home') }}#teachers" class="navlink-item">Scholars</a>
                 <a href="{{ route('home') }}#about" class="navlink-item">About &amp; Admissions</a>
@@ -410,9 +409,6 @@
             <!-- ZONE 3: ACTIONS & UTILITIES -->
             <div class="nav-actions">
                 @auth
-                    @if(\App\Helpers\Qs::userIsStudent())
-                    <span class="taqwa-coin-badge" title="Taqwa Coins Balance">🪙 {{ Auth::user()->coins_balance }} Coins</span>
-                    @endif
                     <a href="{{ route('dashboard') }}" class="btn btn-gold nav-btn">
                         {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
                     </a>
@@ -443,9 +439,6 @@
                     <a href="{{ route('storefront.zikr_durood') }}" class="mobile-navlink {{ request()->routeIs('storefront.zikr_durood*') ? 'active' : '' }}">
                         <span class="nav-bullet">✦</span> Zikr &amp; Durood Sanctuary
                     </a>
-                    <a href="{{ route('storefront.leaderboard') }}" class="mobile-navlink {{ request()->routeIs('storefront.leaderboard*') ? 'active' : '' }}">
-                        <span class="nav-bullet">✦</span> Taqwa Coins Leaderboard
-                    </a>
                     <a href="{{ route('storefront.verify_certificate') }}" class="mobile-navlink {{ request()->routeIs('storefront.verify_certificate*') ? 'active' : '' }}">
                         <span class="nav-bullet">✦</span> Verify Sanad Certificate&nbsp;↗
                     </a>
@@ -458,11 +451,6 @@
                 </div>
                 <div class="mobile-drawer-footer">
                     @auth
-                        @if(\App\Helpers\Qs::userIsStudent())
-                        <div class="mobile-coin-box">
-                            <span>🪙 <strong>{{ Auth::user()->coins_balance }}</strong> Taqwa Coins Balance</span>
-                        </div>
-                        @endif
                         <a class="btn btn-gold" href="{{ route('dashboard') }}" style="width: 100%; justify-content: center;">
                             {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
                         </a>
@@ -511,7 +499,6 @@
                     <a href="{{ route('home') }}">Home</a>
                     <a href="{{ route('storefront.courses') }}">All 12 Programs</a>
                     <a href="{{ route('storefront.zikr_durood') }}">Zikr &amp; Durood Sanctuary</a>
-                    <a href="{{ route('storefront.leaderboard') }}">Taqwa Coins Leaderboard</a>
                     <a href="{{ route('home') }}#teachers">Faculty &amp; Scholars</a>
                     <a href="{{ route('home') }}#about">About &amp; Admissions</a>
                     <a href="{{ route('storefront.verify_certificate') }}">Verify Certificate Online ↗</a>

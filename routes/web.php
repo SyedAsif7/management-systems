@@ -31,109 +31,6 @@ Route::post('/api/enquiry/submit', 'SupportTeam\CustomerController@submitPublicE
 Route::post('/api/leads/log', 'SupportTeam\CustomerController@logPublicLead')->name('public.leads.log');
 Route::post('/api/coupons/apply', 'SupportTeam\CouponController@applyCheckout')->name('public.coupons.apply');
 
-// Emergency Secure Production Database Maintenance Endpoint (For Serverless Environments)
-Route::get('/system/migrate-db', function (\Illuminate\Http\Request $request) {
-    $secret = $request->query('key');
-    $validKey = env('SYSTEM_MIGRATION_KEY', 'altaqwa_migrate_prod_2026');
-    if ($secret !== $validKey) {
-        return response()->json(['error' => 'Unauthorized: Invalid migration key.'], 403);
-    }
-
-    $action = $request->query('action', 'migrate');
-    $results = [];
-
-    if ($action === 'diagnostics') {
-        $candStatus = [];
-        $candidates = [
-            __DIR__ . '/../database/production.db',
-            base_path('database/production.db'),
-            '/var/task/database/production.db',
-            '/var/task/user/database/production.db',
-        ];
-        foreach ($candidates as $c) {
-            $candStatus[$c] = file_exists($c) ? filesize($c) : 'not_found';
-        }
-
-        return response()->json([
-            'php_version' => PHP_VERSION,
-            'pdo_sqlite' => extension_loaded('pdo_sqlite'),
-            'pdo_mysql' => extension_loaded('pdo_mysql'),
-            'sqlite3' => extension_loaded('sqlite3'),
-            'db_connection' => config('database.default'),
-            'db_database' => config('database.connections.sqlite.database'),
-            'tmp_db_exists' => file_exists('/tmp/database.sqlite'),
-            'tmp_db_size' => file_exists('/tmp/database.sqlite') ? filesize('/tmp/database.sqlite') : 0,
-            'candidates' => $candStatus,
-            'is_tmp_writable' => is_writable('/tmp'),
-        ]);
-    }
-
-    try {
-        if ($action === 'cache-clear' || $action === 'all') {
-            \Illuminate\Support\Facades\Artisan::call('view:clear');
-            \Illuminate\Support\Facades\Artisan::call('config:clear');
-            $results['cache_cleared'] = true;
-        }
-
-        if ($action === 'migrate' || $action === 'all') {
-            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-            $results['artisan_output'] = \Illuminate\Support\Facades\Artisan::output();
-
-            // Seed initial announcements if empty
-            if (\Illuminate\Support\Facades\Schema::hasTable('announcements')) {
-                if (\App\Models\Announcement::count() === 0) {
-                    \App\Models\Announcement::create([
-                        'title' => 'Spring 1448 / 2026 Admissions Open — Join 12 Classical Halqas',
-                        'subtitle' => 'Live interactive classes with certified scholars, 1-on-1 recitation correction & authentic sanad certification.',
-                        'badge_text' => 'ADMISSIONS OPEN',
-                        'cta_text' => 'Explore 12 Programs ↗',
-                        'cta_link' => '/courses',
-                        'sort_order' => 1,
-                        'is_active' => true,
-                    ]);
-
-                    \App\Models\Announcement::create([
-                        'title' => 'Community Durood & Zikr Sanctuary is Now Live',
-                        'subtitle' => 'Contribute your daily Durood Sharif with our real-time interactive digital tasbeeh counter and earn Taqwa blessings.',
-                        'badge_text' => 'ZIKR SANCTUARY',
-                        'cta_text' => 'Join Tasbeeh ↗',
-                        'cta_link' => '/zikr-durood',
-                        'sort_order' => 2,
-                        'is_active' => true,
-                    ]);
-
-                    \App\Models\Announcement::create([
-                        'title' => 'Taqwa Coins Rewards & Global Leaderboard Activated',
-                        'subtitle' => 'Earn coins through daily attendance, Hifz consistency, and academic excellence. Climb the ranks to Murabit & Siddiq!',
-                        'badge_text' => 'TAQWA COINS',
-                        'cta_text' => 'View Leaderboard ↗',
-                        'cta_link' => '/leaderboard',
-                        'sort_order' => 3,
-                        'is_active' => true,
-                    ]);
-                    $results['announcements_seeded'] = 3;
-                }
-            }
-        }
-
-        $results['status'] = 'success';
-        $results['schema_status'] = [
-            'announcements' => \Illuminate\Support\Facades\Schema::hasTable('announcements'),
-            'coin_transactions' => \Illuminate\Support\Facades\Schema::hasTable('coin_transactions'),
-            'zikr_logs' => \Illuminate\Support\Facades\Schema::hasTable('zikr_logs'),
-            'users_coins_balance' => \Illuminate\Support\Facades\Schema::hasColumn('users', 'coins_balance'),
-        ];
-
-        return response()->json($results);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage(),
-            'file' => $e->getFile() . ':' . $e->getLine(),
-        ], 500);
-    }
-});
-
 // Simple Zikr & Durood Community Sanctuary
 Route::get('/zikr-durood', 'ZikrController@index')->name('storefront.zikr_durood');
 Route::post('/zikr-durood/submit', 'ZikrController@submit')->name('storefront.zikr_submit');
@@ -199,6 +96,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/', 'EnrollmentController@index')->name('enrollments.index');
             Route::get('my_courses', 'EnrollmentController@index')->name('enrollments.my_courses');
             Route::get('checkout/{slug}', 'EnrollmentController@checkout')->name('enrollments.checkout');
+            Route::post('create_order', 'EnrollmentController@createOrder')->name('enrollments.create_order');
             Route::post('capture_razorpay', 'EnrollmentController@captureRazorpay')->name('enrollments.capture_razorpay');
             Route::get('refund_queue', 'EnrollmentController@refundQueue')->name('enrollments.refund_queue')->middleware('teamAccount');
             Route::post('process_refund/{id}', 'EnrollmentController@processRefund')->name('enrollments.process_refund')->middleware('teamAccount');
@@ -349,35 +247,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::put('{coupon_id}', 'CouponController@update')->name('admin.coupons.update');
             Route::post('{coupon_id}/toggle', 'CouponController@toggleStatus')->name('admin.coupons.toggle');
             Route::delete('{coupon_id}', 'CouponController@destroy')->name('admin.coupons.destroy');
-        });
-
-        /*************** Analytics Suite (Matching Images 6, 7, 8) *****************/
-        Route::group(['prefix' => 'admin/analytics', 'middleware' => 'teamSA'], function(){
-            Route::get('/', 'AnalyticsController@signupUsers')->name('admin.analytics.index');
-            Route::get('signup-users', 'AnalyticsController@signupUsers')->name('admin.analytics.signup_users');
-            Route::get('active-users', 'AnalyticsController@activeUsers')->name('admin.analytics.active_users');
-            Route::get('enrollments', 'AnalyticsController@enrollments')->name('admin.analytics.enrollments');
-            Route::get('revenue', 'AnalyticsController@revenue')->name('admin.analytics.revenue');
-            Route::get('digital-products', 'AnalyticsController@digitalProducts')->name('admin.analytics.digital_products');
-            Route::get('transactions', 'AnalyticsController@transactions')->name('admin.analytics.transactions');
-            Route::get('reports-download', 'AnalyticsController@reportsDownload')->name('admin.analytics.reports_download');
-            Route::get('affiliate', 'AnalyticsController@affiliate')->name('admin.analytics.affiliate');
-        });
-
-        /*************** Certificate Management & Templates (Matching Image 9) *****************/
-        Route::group(['prefix' => 'admin/certificates', 'middleware' => 'teamSA'], function(){
-            Route::get('/', 'CertificateController@index')->name('admin.certificates.index');
-            Route::post('set-default/{template_id}', 'CertificateController@setDefault')->name('admin.certificates.set_default');
-            Route::get('preview/{code}', 'CertificateController@preview')->name('admin.certificates.preview');
-        });
-
-        /*************** Products Management (Matching Image 10) *****************/
-        Route::group(['prefix' => 'admin/products', 'middleware' => 'teamSA'], function(){
-            Route::get('courses', 'ProductController@courses')->name('admin.products.courses');
-            Route::get('test-series', 'ProductController@testSeries')->name('admin.products.test_series');
-            Route::post('test-series', 'ProductController@storeTestSeries')->name('admin.products.test_series.store');
-            Route::get('digital-products', 'ProductController@digitalProducts')->name('admin.products.digital_products');
-            Route::post('digital-products', 'ProductController@storeDigitalProduct')->name('admin.products.digital_products.store');
         });
 
         Route::group(['prefix' => 'admin/faculty', 'middleware' => 'teamSA'], function(){

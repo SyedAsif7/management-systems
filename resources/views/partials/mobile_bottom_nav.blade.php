@@ -136,12 +136,19 @@
             </div>
             <span>Sabaq</span>
         </a>
-    @else
-        <a href="{{ route('storefront.leaderboard') }}" class="mobile-nav-item {{ Route::is('storefront.leaderboard') ? 'active' : '' }}">
+    @elseif(Qs::userIsStudent())
+        <a href="{{ route('live_sessions.index') }}" class="mobile-nav-item {{ Route::is('live_sessions.*') ? 'active' : '' }}">
             <div class="nav-icon-wrap">
-                <i class="icon-trophy3"></i>
+                <i class="icon-video-camera"></i>
             </div>
-            <span>Ranks</span>
+            <span>Live</span>
+        </a>
+    @else
+        <a href="{{ route('storefront.verify_certificate') }}" target="_blank" class="mobile-nav-item {{ Route::is('storefront.verify_certificate') ? 'active' : '' }}">
+            <div class="nav-icon-wrap">
+                <i class="icon-certificate"></i>
+            </div>
+            <span>Sanads</span>
         </a>
     @endif
 

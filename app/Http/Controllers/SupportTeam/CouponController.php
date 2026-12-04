@@ -127,11 +127,13 @@ class CouponController extends Controller
             return response()->json(['success' => false, 'message' => 'Please enter a coupon code.'], 422);
         }
 
-        if ($slug && $amount <= 0) {
+        if ($slug) {
             $course = MyClass::where('slug', $slug)->first();
-            if ($course) {
-                $amount = (float)$course->selling_price;
+            if (!$course) {
+                return response()->json(['success' => false, 'message' => 'Course not found.'], 404);
             }
+            // Always derive course amount from authoritative DB record when course_slug is supplied
+            $amount = (float) $course->selling_price;
         }
 
         $coupon = Coupon::where('code', $code)->first();

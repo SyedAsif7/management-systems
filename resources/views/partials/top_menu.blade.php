@@ -11,9 +11,9 @@
 
     <div class="d-md-none d-flex align-items-center">
         @if(Auth::check() && Qs::userIsStudent())
-        <span class="badge px-2 py-1 mr-2 text-warning d-inline-flex align-items-center" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.75rem; font-weight: 700; border-radius: 9999px;">
-            🪙 {{ Auth::user()->coins_balance }}
-        </span>
+        <a href="{{ route('storefront.leaderboard') }}" class="badge px-2 py-1 mr-2 text-warning d-inline-flex align-items-center text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.75rem; font-weight: 700; border-radius: 9999px;">
+            🪙 {{ Auth::user()->coins_balance ?? 0 }}
+        </a>
         @endif
         <button class="navbar-toggler sidebar-mobile-main-toggle p-2" type="button" aria-label="Toggle Sidebar Navigation" style="border: 1px solid rgba(201,163,90,0.4); border-radius: 6px; color: #DFBA6B;">
             <i class="icon-paragraph-justify3"></i>
@@ -43,15 +43,15 @@
 
             @if(Auth::check() && Qs::userIsStudent())
             <li class="nav-item d-flex align-items-center mr-lg-3">
-                <span class="badge px-3 py-1 text-warning" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.82rem; font-weight: 700; border-radius: 9999px;">
-                    🪙 {{ Auth::user()->coins_balance }} Coins
-                </span>
+                <a href="{{ route('storefront.leaderboard') }}" class="badge px-3 py-1 text-warning text-decoration-none" title="View Coins Leaderboard" style="background: rgba(201, 163, 90, 0.2); border: 1px solid #C9A35A; font-size: 0.82rem; font-weight: 700; border-radius: 9999px;">
+                    🪙 {{ Auth::user()->coins_balance ?? 0 }} Coins
+                </a>
             </li>
             @endif
 
             <li class="nav-item dropdown dropdown-user">
                 <a href="#" class="navbar-nav-link dropdown-toggle" data-toggle="dropdown">
-                    <img style="width: 38px; height:38px;" src="{{ Auth::user()->photo }}" class="rounded-circle" alt="photo">
+                    <img style="width: 38px; height:38px; object-fit: cover;" src="{{ Auth::user()->photo }}" onerror="this.src='{{ asset('global_assets/images/user.png') }}'" class="rounded-circle" alt="photo">
                     <span>{{ Auth::user()->name }}</span>
                 </a>
 

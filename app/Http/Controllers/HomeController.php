@@ -69,19 +69,6 @@ class HomeController extends Controller
                 $d['upcoming_sessions'] = LiveSession::with('section.my_class')->orderBy('session_date', 'asc')->take(5)->get();
                 $d['recent_hifz'] = HifzLog::with(['student', 'teacher'])->latest()->take(5)->get();
                 $d['top_courses'] = MyClass::where('is_published', true)->withCount('enrollments')->orderBy('enrollments_count', 'desc')->take(4)->get();
-
-                // Main Taqwa Coins Overview & Student Leaderboard for Admin Dashboard
-                try {
-                    $d['coin_overview'] = CoinService::getAdminOverview();
-                    $d['coin_leaderboard'] = CoinService::getLeaderboard('student', 5);
-                    foreach ($d['coin_leaderboard'] as $idx => $u) {
-                        $u->rank = $idx + 1;
-                        $u->tier = CoinService::getUserTier($u->coins_balance ?? 0);
-                    }
-                } catch (\Throwable $e) {
-                    $d['coin_overview'] = [];
-                    $d['coin_leaderboard'] = collect();
-                }
             } elseif (Qs::userIsTeacher()) {
                 // Ustadh / Teacher Dashboard Data
                 $d['my_sections'] = Section::where('teacher_id', $user->id)->with(['my_class', 'live_sessions'])->get();
@@ -130,24 +117,13 @@ class HomeController extends Controller
                 }
 
                 $d['my_hifz_logs'] = HifzLog::where('student_id', $user->id)->with('teacher')->latest()->take(6)->get();
-                $d['featured_courses'] = MyClass::where('is_published', true)->take(4)->get();
-
-                // Student Coins Leaderboard & Personal Rank for Student Dashboard
-                try {
-                    $d['my_coins'] = $user->coins_balance ?? 0;
-                    $d['my_tier'] = CoinService::getUserTier($d['my_coins']);
-                    $d['my_coin_rank'] = CoinService::getUserRank($user, 'student');
-                    $d['student_leaderboard'] = CoinService::getLeaderboard('student', 5);
-                    foreach ($d['student_leaderboard'] as $idx => $u) {
-                        $u->rank = $idx + 1;
-                        $u->tier = CoinService::getUserTier($u->coins_balance ?? 0);
-                    }
-                } catch (\Throwable $e) {
-                    $d['my_coins'] = 0;
-                    $d['my_tier'] = CoinService::getUserTier(0);
-                    $d['my_coin_rank'] = 1;
-                    $d['student_leaderboard'] = collect();
-                }
+                $enrolledCourseIds = $d['my_enrollments']->pluck('my_class_id')->filter()->unique()->toArray();
+                $d['featured_courses'] = MyClass::where('is_published', true)
+                    ->when(!empty($enrolledCourseIds), function ($q) use ($enrolledCourseIds) {
+                        $q->whereNotIn('id', $enrolledCourseIds);
+                    })
+                    ->take(4)
+                    ->get();
             } else {
                 // General fallback
                 if (Qs::userIsTeamSAT()) {

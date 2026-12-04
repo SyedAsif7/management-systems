@@ -88,7 +88,7 @@
                         <span class="text-success font-weight-bold">
                             <span style="font-size: 0.9rem;">🪙</span> Taqwa Coin Discount ({{ $coinDiscount['coins_used'] }} Coins):
                         </span>
-                        <span class="text-success font-weight-bold">-₹{{ number_format($coinDiscount['discount_amount'], 2) }}</span>
+                        <span class="text-success font-weight-bold" id="coinDiscountAmountDisplay">-₹{{ number_format($coinDiscount['discount_amount'], 2) }}</span>
                     </div>
                     @endif
 
@@ -112,8 +112,17 @@
                     </div>
                 </div>
 
+                @if(empty($razorpayConfigured) && (float) $course->selling_price > 0)
+                <div class="alert alert-warning small mb-3" id="razorpayConfigAlert">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    Online card/UPI payments are currently unavailable because payment gateway credentials are not configured. Paid checkouts are disabled until configured (100% free coupons still work).
+                </div>
+                @endif
+
+                <div id="checkoutErrorAlert" class="alert alert-danger small d-none mb-3" role="alert"></div>
+
                 <!-- Razorpay Checkout Trigger -->
-                <button id="rzp-button" class="btn btn-gold btn-lg btn-block font-weight-bold shadow mb-3">
+                <button id="rzp-button" class="btn btn-gold btn-lg btn-block font-weight-bold shadow mb-3" {{ (empty($razorpayConfigured) && (float) (isset($coinDiscount) && $coinDiscount['discount_amount'] > 0 ? $coinDiscount['final_price'] : $course->selling_price) > 0) ? 'disabled' : '' }}>
                     <i class="fas fa-lock mr-2"></i> <span id="payButtonText">Pay ₹{{ number_format(isset($coinDiscount) && $coinDiscount['discount_amount'] > 0 ? $coinDiscount['final_price'] : $course->selling_price, 2) }} via Razorpay</span>
                 </button>
 
@@ -138,33 +147,89 @@
 <script>
     const basePrice = {{ (float) $course->selling_price }};
     const coinDiscountAmount = {{ isset($coinDiscount) ? (float) $coinDiscount['discount_amount'] : 0 }};
-    const coinsUsedTotal = {{ isset($coinDiscount) ? (int) $coinDiscount['coins_used'] : 0 }};
+    const razorpayConfigured = {{ !empty($razorpayConfigured) ? 'true' : 'false' }};
+    const courseId = {{ (int) $course->id }};
 
     let isCoinRedeemed = {{ (isset($coinDiscount) && $coinDiscount['discount_amount'] > 0) ? 'true' : 'false' }};
     let couponDiscount = 0;
     let appliedCouponCode = '';
-    let currentPayable = calculateTotal();
-    let coinsApplied = isCoinRedeemed ? coinsUsedTotal : 0;
+    let currentPayable = 0;
+    let isProcessingCheckout = false;
 
-    function calculateTotal() {
-        let total = basePrice;
-        if (isCoinRedeemed) total -= coinDiscountAmount;
-        total -= couponDiscount;
-        return Math.max(0, total);
+    function calculatePricing() {
+        const effectiveCoupon = Math.min(basePrice, Math.max(0, couponDiscount));
+        const afterCoupon = Math.max(0, basePrice - effectiveCoupon);
+        const effectiveCoin = isCoinRedeemed ? Math.min(coinDiscountAmount, afterCoupon) : 0;
+        const payable = Math.max(0, afterCoupon - effectiveCoin);
+
+        return {
+            effectiveCoin: effectiveCoin,
+            payable: payable
+        };
+    }
+
+    function showCheckoutError(message, type = 'danger') {
+        const alertEl = document.getElementById('checkoutErrorAlert');
+        if (!alertEl) return;
+        alertEl.className = 'alert alert-' + type + ' small mb-3';
+        alertEl.textContent = message;
+    }
+
+    function clearCheckoutError() {
+        const alertEl = document.getElementById('checkoutErrorAlert');
+        if (!alertEl) return;
+        alertEl.className = 'alert alert-danger small d-none mb-3';
+        alertEl.textContent = '';
+    }
+
+    function setPayButtonLoading(loading, label) {
+        isProcessingCheckout = loading;
+        const btn = document.getElementById('rzp-button');
+        const payText = document.getElementById('payButtonText');
+        if (!btn || !payText) return;
+
+        if (loading) {
+            btn.disabled = true;
+            payText.textContent = label || 'Processing secure checkout...';
+        } else {
+            updateTotalUI();
+        }
     }
 
     function updateTotalUI() {
-        currentPayable = calculateTotal();
-        document.getElementById('totalPayableDisplay').textContent = '₹' + currentPayable.toFixed(2);
-        document.getElementById('payButtonText').textContent = 'Pay ₹' + currentPayable.toFixed(2) + ' via Razorpay';
+        const pricing = calculatePricing();
+        currentPayable = pricing.payable;
+
+        const totalDisplay = document.getElementById('totalPayableDisplay');
+        if (totalDisplay) {
+            totalDisplay.textContent = '₹' + currentPayable.toFixed(2);
+        }
+
+        const coinDisplay = document.getElementById('coinDiscountAmountDisplay');
+        if (coinDisplay) {
+            coinDisplay.textContent = '-₹' + pricing.effectiveCoin.toFixed(2);
+        }
+
+        const btn = document.getElementById('rzp-button');
+        const payText = document.getElementById('payButtonText');
+        if (payText) {
+            payText.textContent = currentPayable <= 0
+                ? 'Complete Free Enrollment (₹0.00)'
+                : 'Pay ₹' + currentPayable.toFixed(2) + ' via Razorpay';
+        }
+
+        if (btn && !isProcessingCheckout) {
+            btn.disabled = (currentPayable > 0 && !razorpayConfigured);
+        }
     }
+
+    updateTotalUI();
 
     const coinSwitch = document.getElementById('redeemCoinsSwitch');
     if (coinSwitch) {
         coinSwitch.addEventListener('change', function() {
             isCoinRedeemed = this.checked;
             const discountRow = document.getElementById('coinDiscountRow');
-            coinsApplied = isCoinRedeemed ? coinsUsedTotal : 0;
             if (discountRow) discountRow.style.display = isCoinRedeemed ? 'flex' : 'none';
             updateTotalUI();
         });
@@ -186,12 +251,12 @@
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'Accept': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
             body: JSON.stringify({
                 code: code,
-                course_slug: "{{ $course->slug }}",
-                amount: basePrice
+                course_slug: "{{ $course->slug }}"
             })
         })
         .then(res => res.json())
@@ -210,94 +275,138 @@
                 document.getElementById('couponDiscountRow').classList.remove('d-none');
                 document.getElementById('couponDiscountRow').style.display = 'flex';
 
+                clearCheckoutError();
                 updateTotalUI();
             } else {
+                couponDiscount = 0;
+                appliedCouponCode = '';
+                badgeEl.classList.add('d-none');
+                document.getElementById('couponDiscountRow').classList.add('d-none');
                 msgEl.textContent = data.message || 'Invalid coupon code.';
                 msgEl.className = 'small mt-1 text-danger font-weight-semibold d-block';
+                updateTotalUI();
             }
         })
-        .catch(err => {
+        .catch(() => {
             msgEl.textContent = 'Failed to validate coupon. Please try again.';
             msgEl.className = 'small mt-1 text-danger font-weight-semibold d-block';
         });
     }
 
-    document.getElementById('rzp-button').onclick = function(e){
-        e.preventDefault();
+    function submitEnrollmentVerification(payload) {
+        setPayButtonLoading(true, 'Verifying payment & enrolling...');
 
-        // If discounted to 0
-        if (currentPayable <= 0) {
-            fetch("{{ route('enrollments.capture_razorpay') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({
-                    course_id: "{{ $course->id }}",
-                    razorpay_payment_id: 'FREE-' + (appliedCouponCode ? appliedCouponCode + '-' : '') + Math.random().toString(36).substring(7).toUpperCase(),
-                    amount: 0,
-                    coins_used: coinsApplied,
-                    coupon_code: appliedCouponCode
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                window.location.href = data.redirect_url;
-            });
-            return;
-        }
-
-        var options = {
-            "key": "{{ env('RAZORPAY_KEY', 'rzp_test_ALTAQWA') }}",
-            "amount": Math.round(currentPayable * 100), // in paise
-            "currency": "INR",
-            "name": "AL-TAQWA Institute",
-            "description": "{{ $course->name }}",
-            "image": "{{ asset('assets/images/altaqwa-logo.png') }}",
-            "handler": function (response){
-                fetch("{{ route('enrollments.capture_razorpay') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        course_id: "{{ $course->id }}",
-                        razorpay_payment_id: response.razorpay_payment_id,
-                        amount: currentPayable,
-                        coins_used: coinsApplied,
-                        coupon_code: appliedCouponCode
-                    })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'success') {
-                        window.location.href = data.redirect_url;
-                    } else {
-                        alert('Payment processed, but enrollment encountered an issue: ' + data.message);
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    window.location.href = "{{ route('enrollments.my_courses') }}";
-                });
+        fetch("{{ route('enrollments.capture_razorpay') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            "prefill": {
-                "name": "{{ Auth::user()->name }}",
-                "email": "{{ Auth::user()->email }}",
-                "contact": "{{ Auth::user()->phone }}"
-            },
-            "theme": {
-                "color": "#063D2E"
+            body: JSON.stringify(payload)
+        })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status !== 'success') {
+                throw new Error(data.message || 'Payment verification failed.');
             }
-        };
-
-        var rzp1 = new Razorpay(options);
-        rzp1.on('payment.failed', function (response){
-            alert("Payment failed: " + response.error.description);
+            window.location.href = data.redirect_url;
+        })
+        .catch(err => {
+            setPayButtonLoading(false);
+            showCheckoutError(err.message || 'Unable to verify payment. Please contact support if amount was debited.');
         });
-        rzp1.open();
     }
+
+    document.getElementById('rzp-button').onclick = function(e) {
+        e.preventDefault();
+        if (isProcessingCheckout) return;
+
+        clearCheckoutError();
+        setPayButtonLoading(true, 'Initializing secure order...');
+
+        fetch("{{ route('enrollments.create_order') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                course_id: courseId,
+                use_coins: isCoinRedeemed,
+                coupon_code: appliedCouponCode
+            })
+        })
+        .then(async res => {
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status === 'error') {
+                throw new Error(data.message || 'Could not initialize payment order.');
+            }
+            return data;
+        })
+        .then(orderData => {
+            if (orderData.status === 'free_checkout') {
+                submitEnrollmentVerification({
+                    course_id: courseId,
+                    use_coins: isCoinRedeemed,
+                    coupon_code: appliedCouponCode
+                });
+                return;
+            }
+
+            if (typeof Razorpay === 'undefined') {
+                throw new Error('Razorpay payment script could not be loaded. Please disable blockers and refresh.');
+            }
+
+            const options = {
+                key: orderData.key,
+                amount: orderData.amount,
+                currency: orderData.currency,
+                order_id: orderData.order_id,
+                name: "AL-TAQWA Institute",
+                description: "{{ addslashes($course->name) }}",
+                image: "{{ asset('assets/images/altaqwa-logo.png') }}",
+                handler: function(response) {
+                    submitEnrollmentVerification({
+                        course_id: courseId,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                        use_coins: isCoinRedeemed,
+                        coupon_code: appliedCouponCode
+                    });
+                },
+                modal: {
+                    ondismiss: function() {
+                        setPayButtonLoading(false);
+                        showCheckoutError('Payment cancelled. You have not been charged.', 'warning');
+                    }
+                },
+                prefill: {
+                    name: "{{ addslashes(Auth::user()->name) }}",
+                    email: "{{ addslashes(Auth::user()->email) }}",
+                    contact: "{{ addslashes(Auth::user()->phone ?? '') }}"
+                },
+                theme: {
+                    color: "#063D2E"
+                }
+            };
+
+            const rzp1 = new Razorpay(options);
+            rzp1.on('payment.failed', function(response) {
+                setPayButtonLoading(false);
+                const reason = (response && response.error && response.error.description)
+                    ? response.error.description
+                    : 'Payment failed or was declined.';
+                showCheckoutError('Payment failed: ' + reason);
+            });
+            rzp1.open();
+        })
+        .catch(err => {
+            setPayButtonLoading(false);
+            showCheckoutError(err.message || 'Unable to start checkout. Please try again.');
+        });
+    };
 </script>
 @endsection

@@ -3,13 +3,14 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class UserUpdate extends FormRequest
 {
-
     public function authorize()
     {
-        return true;
+        return Auth::check();
     }
 
     /**
@@ -19,23 +20,47 @@ class UserUpdate extends FormRequest
      */
     public function rules()
     {
+        $userId = Auth::id();
+
         return [
+            'name' => 'required|string|min:2|max:100',
+            'username' => [
+                'sometimes',
+                'nullable',
+                'alpha_dash',
+                'min:3',
+                'max:100',
+                Rule::unique('users', 'username')->ignore($userId),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:100',
+                Rule::unique('users', 'email')->ignore($userId),
+            ],
             'phone' => 'sometimes|nullable|string|min:6|max:20',
             'phone2' => 'sometimes|nullable|string|min:6|max:20',
-            'email' => 'sometimes|nullable|email|max:100|unique:users,id',
-            'username' => 'sometimes|nullable|alpha_dash|min:8|max:100|unique:users',
-            'photo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg|max:2048',
-            'address' => 'required|string|min:6|max:120'
+            'gender' => 'sometimes|nullable|in:Male,Female,Prefer not to say',
+            'dob' => 'sometimes|nullable|date|before_or_equal:today',
+            'address' => 'sometimes|nullable|string|max:255',
+            'nal_id' => 'sometimes|nullable|integer',
+            'state_id' => 'sometimes|nullable|integer',
+            'bg_id' => 'sometimes|nullable|integer',
+            'photo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg,webp|max:2048',
         ];
     }
 
     public function attributes()
     {
-        return  [
+        return [
+            'name' => 'Full Name',
             'nal_id' => 'Nationality',
             'state_id' => 'State',
             'lga_id' => 'LGA',
-            'phone2' => 'Telephone',
+            'bg_id' => 'Blood Group',
+            'phone' => 'Mobile Number',
+            'phone2' => 'Alternate Phone',
+            'dob' => 'Date of Birth',
         ];
     }
 }

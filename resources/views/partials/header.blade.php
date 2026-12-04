@@ -1,16 +1,15 @@
 <div id="page-header" class="page-header page-header-light">
     <div class="page-header-content header-elements-md-inline">
-        <div class="page-title d-flex">
-            <h4><i class="icon-plus-circle2 mr-2"></i> <span class="font-weight-semibold">@yield('page_title')</span></h4>
+        <div class="page-title d-flex align-items-center">
+            <h4 class="mb-0"><i class="icon-home4 mr-2" style="color: #0A5C45;"></i> <span class="font-weight-semibold">@yield('page_title')</span></h4>
             <a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
         </div>
 
         <div class="header-elements d-none">
-            <div class="d-flex justify-content-center">
-   {{--             <a href="#" class="btn btn-link btn-float text-default"><i class="icon-bars-alt text-primary"></i><span>Statistics</span></a>
-                <a href="#" class="btn btn-link btn-float text-default"><i class="icon-calculator text-primary"></i> <span>Invoices</span></a>
-                <a href="#" class="btn btn-link btn-float text-default"><i class="icon-calendar5 text-primary"></i> <span>Schedule</span></a>--}}
-                <a href="{{ Qs::userIsSuperAdmin() ? route('settings') : '' }}" class="btn btn-link btn-float text-default"><i class="icon-arrow-down7 text-primary"></i> <span class="font-weight-semibold">Current Session: {{ Qs::getSetting('current_session') }}</span></a>
+            <div class="d-flex justify-content-center align-items-center">
+                <a href="{{ Qs::userIsSuperAdmin() ? route('settings') : '#' }}" class="badge px-3 py-2 text-decoration-none" style="background: rgba(6, 61, 46, 0.08); color: #063D2E; border: 1px solid rgba(201, 163, 90, 0.45); border-radius: 9999px; font-size: 0.78rem; font-weight: 600;">
+                    <i class="icon-calendar2 mr-1" style="color: #C9A35A;"></i> Academic Session: {{ Qs::getSetting('current_session') }}
+                </a>
             </div>
         </div>
     </div>

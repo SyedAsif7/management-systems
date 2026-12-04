@@ -152,27 +152,37 @@
         const items = document.querySelectorAll('.course-grid-item');
         const noSearch = document.getElementById('noSearchCourses');
 
-        if (searchInput) {
-            searchInput.addEventListener('input', function() {
-                const term = this.value.trim().toLowerCase();
-                let visibleCount = 0;
+        function applyCourseSearch() {
+            if (!searchInput) return;
+            const term = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
 
-                items.forEach(item => {
-                    const title = item.getAttribute('data-title') || '';
-                    if (!term || title.includes(term)) {
-                        item.classList.remove('d-none');
-                        visibleCount++;
-                    } else {
-                        item.classList.add('d-none');
-                    }
-                });
+            items.forEach(item => {
+                const title = item.getAttribute('data-title') || '';
+                const matches = !term || title.includes(term);
 
-                if (visibleCount === 0 && items.length > 0) {
-                    noSearch.classList.remove('d-none');
-                } else {
-                    noSearch.classList.add('d-none');
+                // Toggle both d-none and d-flex because Bootstrap's .d-flex (!important) overrides .d-none
+                item.classList.toggle('d-none', !matches);
+                item.classList.toggle('d-flex', matches);
+
+                if (matches) {
+                    visibleCount++;
                 }
             });
+
+            if (noSearch) {
+                noSearch.classList.toggle('d-none', !(visibleCount === 0 && items.length > 0));
+            }
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyCourseSearch);
+
+            const initialSearch = new URLSearchParams(window.location.search).get('search');
+            if (initialSearch) {
+                searchInput.value = initialSearch;
+                applyCourseSearch();
+            }
         }
     });
 

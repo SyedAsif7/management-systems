@@ -49,10 +49,27 @@ class User extends Authenticatable
 
     public function getPhotoAttribute($value)
     {
-        if (empty($value) || strpos($value, '127.0.0.1') !== false || strpos($value, 'localhost') !== false) {
+        if (empty($value)) {
             return asset('global_assets/images/user.png');
         }
-        return $value;
+
+        // Legacy seeded URLs or localhost/127.0.0.1 storage paths that don't exist locally fall back cleanly
+        if (strpos($value, 'http://') === 0 || strpos($value, 'https://') === 0 || strpos($value, 'data:') === 0) {
+            if ((strpos($value, '127.0.0.1') !== false || strpos($value, 'localhost') !== false)
+                && strpos($value, '/storage/') !== false) {
+                $relative = ltrim((string) parse_url($value, PHP_URL_PATH), '/');
+                if (!file_exists(public_path($relative))) {
+                    return asset('global_assets/images/user.png');
+                }
+            }
+            return $value;
+        }
+
+        $relative = ltrim($value, '/');
+        if (!file_exists(public_path($relative))) {
+            return asset('global_assets/images/user.png');
+        }
+        return asset($relative);
     }
 
     public function student_record()

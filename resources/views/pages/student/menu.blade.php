@@ -21,13 +21,6 @@
     </a>
 </li>
 
-{{-- Student Coins Leaderboard --}}
-<li class="nav-item">
-    <a href="{{ route('storefront.leaderboard', ['role' => 'student']) }}" target="_blank" class="nav-link">
-        <i class="icon-trophy3"></i> <span>Coins Leaderboard ↗</span>
-    </a>
-</li>
-
 {{-- Verify Certificate --}}
 <li class="nav-item">
     <a href="{{ route('storefront.verify_certificate') }}" target="_blank" class="nav-link">

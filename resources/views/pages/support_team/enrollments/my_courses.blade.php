@@ -47,8 +47,13 @@
                             </div>
 
                             <div class="pt-3 border-top mt-2">
+                                @if($enr->course && $enr->course->slug)
+                                    <a href="{{ route('storefront.course_detail', $enr->course->slug) }}" class="btn btn-sm btn-primary btn-block font-weight-bold shadow-sm mb-1">
+                                        <i class="icon-book3 mr-1"></i> Enter Course
+                                    </a>
+                                @endif
                                 <a href="{{ route('live_sessions.index') }}" class="btn btn-sm btn-success btn-block font-weight-bold shadow-sm mb-1">
-                                    <i class="icon-video-camera mr-1"></i> Enter Live Class
+                                    <i class="icon-video-camera mr-1"></i> Live Classes
                                 </a>
                                 @if($enr->order_id)
                                     <a href="{{ route('storefront.verify_certificate', $enr->order_id) }}" class="btn btn-sm btn-outline-dark btn-block" target="_blank">

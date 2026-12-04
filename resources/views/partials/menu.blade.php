@@ -17,11 +17,11 @@
     <div class="sidebar-content">
 
         <!-- Academy Brand Header in Sidebar -->
-        <div class="text-center py-3 border-bottom" style="border-color: rgba(212, 175, 55, 0.25) !important; background: rgba(0,0,0,0.15);">
+        <div class="sidebar-academy-brand text-center py-3 px-2 border-bottom" style="border-color: rgba(212, 175, 55, 0.25) !important; background: rgba(0,0,0,0.15); overflow: hidden;">
             <a href="{{ route('dashboard') }}" class="d-inline-block text-decoration-none">
-                <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-Taqwa Logo" style="height: 52px; width: 52px; border-radius: 10px; border: 2px solid #D4AF37; box-shadow: 0 4px 10px rgba(0,0,0,0.3); background: #000000; object-fit: cover;">
-                <div class="mt-2 text-white font-weight-bold" style="letter-spacing: 1px; font-size: 0.95rem;">AL-TAQWA INSTITUTE</div>
-                <div class="text-warning small text-uppercase" style="font-size: 0.65rem; letter-spacing: 1.5px;">Taleem &bull; Tarbiyah &bull; Tazkiyah</div>
+                <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-Taqwa Logo" class="sidebar-brand-logo" style="height: 52px; width: 52px; border-radius: 10px; border: 2px solid #D4AF37; box-shadow: 0 4px 10px rgba(0,0,0,0.3); background: #000000; object-fit: cover;">
+                <div class="sidebar-brand-title mt-2 text-white font-weight-bold" style="letter-spacing: 1px; font-size: 0.95rem;">AL-TAQWA INSTITUTE</div>
+                <div class="sidebar-brand-motto text-warning small text-uppercase" style="font-size: 0.65rem; letter-spacing: 1.5px;">Taleem &bull; Tarbiyah &bull; Tazkiyah</div>
             </a>
         </div>
 
@@ -30,16 +30,13 @@
             <div class="card-body">
                 <div class="media">
                     <div class="mr-3">
-                        <a href="{{ route('my_account') }}"><img src="{{ Auth::user()->photo }}" width="38" height="38" class="rounded-circle" alt="photo"></a>
+                        <a href="{{ route('my_account') }}"><img src="{{ Auth::user()->photo }}" onerror="this.src='{{ asset('global_assets/images/user.png') }}'" width="38" height="38" class="rounded-circle" alt="photo" style="object-fit: cover;"></a>
                     </div>
 
                     <div class="media-body">
                         <div class="media-title font-weight-semibold">{{ Auth::user()->name }}</div>
                         <div class="font-size-xs opacity-75 d-flex align-items-center justify-content-between">
                             <span><i class="icon-user font-size-sm"></i> {{ ucwords(str_replace('_', ' ', Auth::user()->user_type)) }}</span>
-                            @if(Qs::userIsStudent())
-                            <span class="badge" style="background: rgba(201,163,90,0.2); color: #DFBA6B; border: 1px solid #C9A35A; font-weight: 700; padding: 2px 6px;">🪙 {{ Auth::user()->coins_balance ?? 0 }}</span>
-                            @endif
                         </div>
                     </div>
 
@@ -132,32 +129,6 @@
                     </a>
                 </li>
 
-                {{-- Analytics Module (Matching Images 6, 7, 8 & 10) --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.analytics.signup_users') }}" class="nav-link {{ Route::is('admin.analytics.*') ? 'active' : '' }}">
-                        <i class="icon-stats-growth"></i>
-                        <span>Analytics</span>
-                    </a>
-                </li>
-
-                {{-- Certificate Templates & Sanad Management (Matching Images 9 & 10) --}}
-                <li class="nav-item">
-                    <a href="{{ route('admin.certificates.index') }}" class="nav-link {{ Route::is('admin.certificates.*') ? 'active' : '' }}">
-                        <i class="icon-certificate"></i>
-                        <span>Certificate</span>
-                    </a>
-                </li>
-
-                {{-- Products Dropdown (Matching Image 10: Courses, Test Series, Digital Product) --}}
-                <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['admin.products.courses', 'admin.products.test_series', 'admin.products.digital_products']) ? 'nav-item-expanded nav-item-open' : '' }}">
-                    <a href="#" class="nav-link"><i class="icon-grid"></i> <span>Products</span></a>
-                    <ul class="nav nav-group-sub">
-                        <li class="nav-item"><a href="{{ route('admin.products.courses') }}" class="nav-link {{ Route::is('admin.products.courses') ? 'active' : '' }}"><span class="mr-1">&mdash;</span> Courses</a></li>
-                        <li class="nav-item"><a href="{{ route('admin.products.test_series') }}" class="nav-link {{ Route::is('admin.products.test_series') ? 'active' : '' }}"><span class="mr-1">&mdash;</span> Test Series</a></li>
-                        <li class="nav-item"><a href="{{ route('admin.products.digital_products') }}" class="nav-link {{ Route::is('admin.products.digital_products') ? 'active' : '' }}"><span class="mr-1">&mdash;</span> Digital Product</a></li>
-                    </ul>
-                </li>
-
                 {{-- Faculty & Scholars Management --}}
                 @if(Qs::userIsTeamSA())
                 <li class="nav-item">
@@ -173,27 +144,6 @@
                     <a href="{{ route('announcements.index') }}" class="nav-link {{ Route::is('announcements.*') ? 'active' : '' }}">
                         <i class="icon-megaphone"></i>
                         <span>Announcement Banners</span>
-                    </a>
-                </li>
-
-                {{-- Taqwa Coins Management & Award --}}
-                <li class="nav-item nav-item-submenu {{ in_array(Route::currentRouteName(), ['coins.admin_index', 'coins.admin_history']) ? 'nav-item-expanded nav-item-open' : '' }}">
-                    <a href="#" class="nav-link"><i class="icon-coins" style="color: #DFBA6B;"></i> <span>Taqwa Coins &amp; Tasks</span></a>
-                    <ul class="nav nav-group-sub">
-                        <li class="nav-item"><a href="{{ route('coins.admin_index') }}" class="nav-link {{ Route::is('coins.admin_index') ? 'active' : '' }}">Manage &amp; Award Coins</a></li>
-                        <li class="nav-item"><a href="{{ route('coins.admin_history') }}" class="nav-link {{ Route::is('coins.admin_history') ? 'active' : '' }}">Transaction Ledger</a></li>
-                        <li class="nav-item"><a href="{{ route('storefront.leaderboard') }}" target="_blank" class="nav-link">Live Leaderboard ↗</a></li>
-                    </ul>
-                </li>
-                @endif
-
-                {{-- Taqwa Coins Leaderboard for Students Only --}}
-                @if(Qs::userIsStudent())
-                <li class="nav-item">
-                    <a href="{{ route('storefront.leaderboard') }}" class="nav-link">
-                        <i class="icon-trophy3" style="color: #DFBA6B;"></i>
-                        <span>Coins Leaderboard</span>
-                        <span class="badge ml-auto" style="background: rgba(201,163,90,0.25); color: #DFBA6B; border: 1px solid #C9A35A;">🪙 {{ Auth::user()->coins_balance ?? 0 }}</span>
                     </a>
                 </li>
                 @endif

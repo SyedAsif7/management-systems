@@ -67,6 +67,26 @@
     .text-gold {
         color: #D4AF37 !important;
     }
+
+    /* Cleanly adapt Sidebar Academy Branding when collapsed (.sidebar-xs) on desktop */
+    @media (min-width: 768px) {
+        .sidebar-xs .sidebar-main:not(:hover) .sidebar-academy-brand {
+            padding: 0.65rem 0.25rem !important;
+        }
+        .sidebar-xs .sidebar-main:not(:hover) .sidebar-brand-logo {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 8px !important;
+            border-width: 1.5px !important;
+        }
+        .sidebar-xs .sidebar-main:not(:hover) .sidebar-brand-title,
+        .sidebar-xs .sidebar-main:not(:hover) .sidebar-brand-motto {
+            display: none !important;
+        }
+        .sidebar-xs .sidebar-main:not(:hover) {
+            overflow-x: hidden !important;
+        }
+    }
 </style>
 
 {{--   Core JS files --}}
