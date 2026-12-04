@@ -67,6 +67,9 @@
     .text-gold {
         color: #D4AF37 !important;
     }
+    .page-title {
+        padding: 10px;
+    }
 
     /* Cleanly adapt Sidebar Academy Branding when collapsed (.sidebar-xs) on desktop */
     @media (min-width: 768px) {
