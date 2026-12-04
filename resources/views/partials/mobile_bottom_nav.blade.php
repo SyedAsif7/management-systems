@@ -189,36 +189,30 @@
         </a>
     @endif
 
-    <button type="button" class="mobile-nav-item sidebar-mobile-main-toggle" id="mobileBottomMenuBtn" aria-label="Open Navigation Menu">
+    @php
+        $rawChatPhone = env('ADMISSIONS_WHATSAPP', Qs::getSetting('phone') ?? '919076999639');
+        $chatPhone = preg_replace('/[^0-9]/', '', (string) $rawChatPhone);
+        if (strlen($chatPhone) === 10) {
+            $chatPhone = '91' . $chatPhone;
+        }
+        if (empty($chatPhone)) {
+            $chatPhone = '919076999639';
+        }
+        $chatWaMessage = rawurlencode('Assalamu Alaikum, I would like to enquire about admissions at AL-TAQWA');
+    @endphp
+
+    <a href="https://wa.me/{{ $chatPhone }}?text={{ $chatWaMessage }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="mobile-nav-item"
+       id="mobileBottomChatBtn"
+       aria-label="Chat with Admissions on WhatsApp">
         <div class="nav-icon-wrap" aria-hidden="true">
             <svg class="nav-svg" viewBox="0 0 24 24">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
             </svg>
         </div>
-        <span>Menu</span>
-    </button>
+        <span>Chat</span>
+    </a>
 </nav>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var menuBtn = document.getElementById('mobileBottomMenuBtn');
-    if (!menuBtn) return;
-    menuBtn.addEventListener('click', function (e) {
-        if (document.querySelector('.sidebar-main')) {
-            return;
-        }
-        var navToggle = document.getElementById('navToggleBtn');
-        var navDrawer = document.getElementById('navMobileDrawer');
-        if (navToggle) {
-            navToggle.click();
-        } else if (navDrawer) {
-            navDrawer.classList.toggle('open');
-        } else {
-            window.location.href = "{{ route('my_account') }}";
-        }
-        e.preventDefault();
-    });
-});
-</script>
 @endauth

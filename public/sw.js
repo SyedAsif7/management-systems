@@ -1,10 +1,10 @@
 /**
  * AL-TAQWA Institute of Islamic Studies — Progressive Web App (PWA) Service Worker
- * Version: 1.0.6
+ * Version: 1.0.7
  * Theme: Royal Emerald (#063D2E) & Gold (#C9A35A)
  */
 
-const CACHE_NAME = 'altaqwa-pwa-v1.0.6';
+const CACHE_NAME = 'altaqwa-pwa-v1.0.7';
 
 // Core assets to pre-cache on service worker install
 const PRECACHE_ASSETS = [

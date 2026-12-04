@@ -44,6 +44,9 @@
 }
 
 @media (max-width: 768px) {
+    body.has-mobile-bottom-nav .floating-whatsapp-container {
+        display: none !important;
+    }
     .floating-whatsapp-container {
         bottom: calc(20px + env(safe-area-inset-bottom, 0px));
         right: 14px;

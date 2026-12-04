@@ -1639,7 +1639,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 </style>
 </head>
-<body>
+<body class="{{ Auth::check() ? 'has-mobile-bottom-nav' : '' }}">
 
 <!-- ==========================================
      PRIMARY 3-ZONE NAVIGATION HEADER
@@ -3472,6 +3472,9 @@ if (location.hash && ["#courses", "#teachers", "#about", "#admissions", "#contac
   showPage("home");
 }
 </script>
+@auth
+  @include('partials.mobile_bottom_nav')
+@endauth
 @guest
   @include('partials.quick_auth_modal')
 @endguest

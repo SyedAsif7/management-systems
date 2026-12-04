@@ -14,7 +14,7 @@
     @include('partials.pwa_head')
 </head>
 
-<body class="{{ in_array(Route::currentRouteName(), ['payments.invoice', 'marks.tabulation', 'marks.show', 'ttr.manage', 'ttr.show']) ? 'sidebar-xs' : '' }}">
+<body class="{{ in_array(Route::currentRouteName(), ['payments.invoice', 'marks.tabulation', 'marks.show', 'ttr.manage', 'ttr.show']) ? 'sidebar-xs' : '' }} {{ Auth::check() ? 'has-mobile-bottom-nav' : '' }}">
 
 @include('partials.top_menu')
 <div class="page-content">
@@ -45,6 +45,7 @@
 
 @include('partials.inc_bottom')
 @include('partials.personalized_notification')
+@include('partials.mobile_bottom_nav')
 @include('partials.floating_whatsapp')
 @include('partials.pwa_scripts')
 @yield('scripts')
