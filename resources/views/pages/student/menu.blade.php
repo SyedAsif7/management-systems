@@ -14,6 +14,13 @@
 </li>
 @endif
 
+{{--Test Series & Assessments--}}
+<li class="nav-item">
+    <a href="{{ route('storefront.test_series') }}" class="nav-link {{ Route::is('storefront.test_series*') ? 'active' : '' }}">
+        <i class="icon-clipboard2"></i> <span>Test Series</span>
+    </a>
+</li>
+
 {{--Marksheet & Certificates--}}
 <li class="nav-item">
     <a href="{{ route('marks.year_select', Qs::hash(Auth::user()->id)) }}" class="nav-link {{ in_array(Route::currentRouteName(), ['marks.show', 'marks.year_selector']) ? 'active' : '' }}">
