@@ -1,33 +1,328 @@
 @extends('layouts.storefront')
 
-@section('title', 'Official Certificate Verification — AL-TAQWA Institute')
+@section('title', 'Official Certificate & Sanad — AL-TAQWA Institute')
 
 @section('content')
+
+<style>
+    .sanad-action-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #FFFFFF;
+        border: 1.5px solid #C9A35A;
+        border-radius: 14px;
+        padding: 14px 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 6px 20px rgba(6, 61, 46, 0.08);
+    }
+    .sanad-frame-outer {
+        background: #FFFFFF;
+        border: 6px solid #C9A35A;
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 18px 45px rgba(6, 61, 46, 0.14);
+        margin-bottom: 28px;
+        position: relative;
+    }
+    .sanad-frame-inner {
+        border: 2px solid #063D2E;
+        background: radial-gradient(circle at top center, #FFFEFA 0%, #FFFFFF 65%, #FAF8F2 100%);
+        padding: clamp(22px, 4vw, 44px) clamp(16px, 4vw, 48px);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .sanad-watermark {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--font-arabic);
+        font-size: clamp(7rem, 20vw, 15rem);
+        color: rgba(6, 61, 46, 0.035);
+        pointer-events: none;
+        user-select: none;
+    }
+    .sanad-bismillah {
+        font-size: 0.78rem;
+        color: #063D2E;
+        font-weight: 800;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+    .sanad-title-banner {
+        display: inline-block;
+        border-top: 2px solid #C9A35A;
+        border-bottom: 2px solid #C9A35A;
+        background: #FAF8F2;
+        color: #063D2E;
+        font-size: clamp(0.8rem, 2vw, 1.02rem);
+        font-weight: 800;
+        letter-spacing: 2.6px;
+        text-transform: uppercase;
+        padding: 7px 28px;
+        margin: 16px 0;
+    }
+    .sanad-student-name {
+        font-family: var(--font-serif);
+        font-size: clamp(1.65rem, 4.5vw, 2.55rem);
+        font-weight: 700;
+        color: #063D2E;
+        display: inline-block;
+        border-bottom: 2.5px solid #C9A35A;
+        padding: 0 28px 6px;
+        margin: 6px 0 14px;
+    }
+    .sanad-course-name {
+        font-family: var(--font-serif);
+        font-size: clamp(1.15rem, 3vw, 1.55rem);
+        font-weight: 700;
+        color: #063D2E;
+        margin: 8px 0 18px;
+    }
+    .sanad-meta-strip {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 18px;
+        background: #FAF8F2;
+        border: 1px solid #E2D9C8;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-size: 0.85rem;
+        color: #2D3748;
+        margin: 0 auto 28px;
+        max-width: 760px;
+    }
+    .sanad-signatures {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: end;
+        gap: 20px;
+        margin-top: 12px;
+        padding-top: 8px;
+    }
+    .sanad-sig-line {
+        border-top: 1.5px solid #718096;
+        padding-top: 6px;
+        margin: 0 auto;
+        max-width: 210px;
+    }
+    .sanad-sig-script {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: #1B4D3E;
+        margin-bottom: 4px;
+    }
+    .sanad-footer-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        border-top: 1px solid #E2E8F0;
+        margin-top: 26px;
+        padding-top: 12px;
+        font-size: 0.78rem;
+        color: #64748B;
+        text-align: left;
+    }
+    @media (max-width: 640px) {
+        .sanad-signatures {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+    }
+    @media print {
+        .nav-header, .subhero, .sanad-action-bar, .sanad-search-box, footer, .mobile-app-bottom-bar, .floating-whatsapp-container {
+            display: none !important;
+        }
+        body {
+            background: #FFFFFF !important;
+            padding: 0 !important;
+        }
+        .sanad-frame-outer {
+            box-shadow: none !important;
+            margin: 0 !important;
+            border-width: 5px !important;
+        }
+    }
+</style>
 
 <!-- Subhero Header Banner -->
 <section class="subhero">
     <div class="container text-center">
-        <span class="subhero-eyebrow">Academic Integrity & Sanad</span>
-        <h1>Certificate & Credential Verification</h1>
-        <p class="mx-auto">Verify the authenticity of graduation credentials, Ijazah, and completion certificates issued by AL-TAQWA Institute of Islamic Studies.</p>
+        <span class="subhero-eyebrow">Academic Integrity &amp; Sanad</span>
+        <h1>Certificate &amp; Credential Verification</h1>
+        <p class="mx-auto">Verify and view official graduation credentials, Ijazah, and completion certificates issued by AL-TAQWA Institute of Islamic Studies.</p>
     </div>
 </section>
 
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-10">
+
+            @if($verifyCode && $enrollment)
+                @php
+                    $certCode = $enrollment->order_id ?: ('ALT-' . str_pad($enrollment->id, 4, '0', STR_PAD_LEFT));
+                    $issueDate = $enrollment->completed_at
+                        ? $enrollment->completed_at->format('F d, Y')
+                        : ($enrollment->updated_at ? $enrollment->updated_at->format('F d, Y') : date('F d, Y'));
+                    $studentName = $enrollment->student ? $enrollment->student->name : 'Registered Student';
+                    $courseName = $enrollment->course ? $enrollment->course->name : 'Islamic Studies Program';
+                    $categoryName = ($enrollment->course && $enrollment->course->category)
+                        ? $enrollment->course->category->name
+                        : 'Faculty of Islamic Sciences';
+                    $duration = $enrollment->course ? ($enrollment->course->duration_label ?: 'Certified Program') : 'Certified Program';
+                    $cohort = $enrollment->batch ? $enrollment->batch->name : 'General Community Batch';
+                @endphp
+
+                <!-- Verified Status & Actions Bar -->
+                <div class="sanad-action-bar">
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 8px 10px; min-width: 0;">
+                        <span class="badge badge-success px-3 py-2" style="font-size: 0.85rem; border-radius: 9999px;">
+                            <i class="fas fa-shield-alt mr-1"></i> Verified Authentic Sanad
+                        </span>
+                        <span class="small text-muted text-break">Ref: <strong class="text-dark">{{ $certCode }}</strong></span>
+                    </div>
+                    <div class="d-flex flex-wrap" style="gap: 8px;">
+                        <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-dark font-weight-bold px-3" style="border-radius: 8px;">
+                            <i class="fas fa-print mr-1"></i> Print Certificate
+                        </button>
+                        <a href="{{ route('storefront.download_certificate', $certCode) }}" class="btn btn-sm btn-gold font-weight-bold px-3" style="border-radius: 8px;">
+                            <i class="fas fa-file-pdf mr-1"></i> Download Official PDF
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Live Rendered Certificate Document -->
+                <div class="sanad-frame-outer" id="certificateDocumentCard">
+                    <div class="sanad-frame-inner">
+                        <div class="sanad-watermark" aria-hidden="true">تقوى</div>
+
+                        <div style="position: relative; z-index: 1;">
+                            <div class="sanad-bismillah">
+                                <span style="color: #C9A35A;">&#9670;</span> &nbsp; BISMILLAHIR RAHMANIR RAHEEM &nbsp; <span style="color: #C9A35A;">&#9670;</span>
+                            </div>
+
+                            <div class="mb-2">
+                                <img src="{{ asset('assets/images/altaqwa-logo.png') }}"
+                                     onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'"
+                                     alt="AL-TAQWA Institute Emblem"
+                                     style="width: 58px; height: 58px; border-radius: 10px; border: 2px solid #C9A35A; object-fit: cover; background: #000000;">
+                            </div>
+
+                            <h2 style="font-family: var(--font-serif); font-size: clamp(1.15rem, 3vw, 1.55rem); font-weight: 700; color: #063D2E; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px;">
+                                AL-TAQWA INSTITUTE OF ISLAMIC STUDIES
+                            </h2>
+                            <div style="font-size: 0.78rem; color: #9F7E3A; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase;">
+                                Taleem &bull; Tarbiyah &bull; Tazkiyah
+                            </div>
+                            <p style="font-size: 0.8rem; color: #5F7369; font-style: italic; margin: 6px auto 0; max-width: 620px;">
+                                &ldquo;Whoever travels a path in search of knowledge, Allah will make easy for him a path to Paradise.&rdquo; &mdash; Sahih Muslim
+                            </p>
+
+                            <div>
+                                <div class="sanad-title-banner">
+                                    Sanad &bull; Certificate of Completion
+                                </div>
+                            </div>
+
+                            <div style="font-size: 0.92rem; color: #4A5568; font-style: italic;">
+                                This is to solemnly attest and certify that
+                            </div>
+
+                            <div>
+                                <div class="sanad-student-name">{{ $studentName }}</div>
+                            </div>
+
+                            <p style="font-size: 0.92rem; color: #4A5568; max-width: 640px; margin: 0 auto 10px; line-height: 1.55;">
+                                has successfully fulfilled all prescribed academic coursework, live Halqa attendance requirements, and scholastic evaluations, and is hereby awarded recognition in
+                            </p>
+
+                            <div class="sanad-course-name">
+                                <span style="color: #C9A35A;">&#9670;</span> &nbsp; {{ $courseName }} &nbsp; <span style="color: #C9A35A;">&#9670;</span>
+                            </div>
+
+                            <div class="sanad-meta-strip">
+                                <span>Department: <strong style="color: #063D2E;">{{ $categoryName }}</strong></span>
+                                <span style="color: #C9A35A;">&bull;</span>
+                                <span>Duration: <strong style="color: #063D2E;">{{ $duration }}</strong></span>
+                                <span style="color: #C9A35A;">&bull;</span>
+                                <span>Cohort: <strong style="color: #063D2E;">{{ $cohort }}</strong></span>
+                                <span style="color: #C9A35A;">&bull;</span>
+                                <span>Status: <strong style="color: #14644A; text-transform: uppercase;">{{ $enrollment->status }}</strong></span>
+                            </div>
+
+                            <div class="sanad-signatures">
+                                <div>
+                                    <div class="sanad-sig-script">Shaykh Ahmed</div>
+                                    <div class="sanad-sig-line">
+                                        <div style="font-size: 0.85rem; font-weight: 700; color: #063D2E;">Ustadh &amp; Instructor</div>
+                                        <div style="font-size: 0.72rem; color: #5F7369;">Faculty of Sacred Sciences &bull; AL-TAQWA</div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <img src="{{ asset('assets/images/altaqwa-seal.png') }}"
+                                         onerror="this.style.display='none'"
+                                         alt="Official AL-TAQWA Seal"
+                                         style="width: 84px; height: 84px; object-fit: contain;">
+                                </div>
+
+                                <div>
+                                    <div class="sanad-sig-script">Dr. M. Qasim</div>
+                                    <div class="sanad-sig-line">
+                                        <div style="font-size: 0.85rem; font-weight: 700; color: #063D2E;">Academic Dean &amp; Chancellor</div>
+                                        <div style="font-size: 0.72rem; color: #5F7369;">AL-TAQWA Institute of Islamic Studies</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sanad-footer-bar">
+                                <div>
+                                    <span style="color: #C9A35A;">&#9670;</span>
+                                    Certificate Ref: <strong style="color: #063D2E;">{{ $certCode }}</strong> &bull; Issued: <strong>{{ $issueDate }}</strong>
+                                </div>
+                                <div>
+                                    Verified at: <strong style="color: #063D2E;">{{ url('/verify-certificate/' . $certCode) }}</strong>
+                                    <span style="color: #C9A35A;">&#9670;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @elseif($verifyCode)
+                <div style="background: #FFFFFF; border: 1.5px solid #E57373; border-radius: var(--radius-lg); padding: 32px 26px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05); text-align: center; margin-bottom: 28px;">
+                    <div style="color: #D32F2F; font-size: 2.5rem; margin-bottom: 12px;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h4 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--primary-dark); margin-bottom: 8px;">
+                        No Record Found for Code: "{{ $verifyCode }}"
+                    </h4>
+                    <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 0;">
+                        Please check the certificate code carefully and re-enter, or contact <a href="mailto:officialaltaqwa@gmail.com" style="color: var(--gold-dark); font-weight: 700;">officialaltaqwa@gmail.com</a> for manual transcript lookup.
+                    </p>
+                </div>
+            @endif
+
             <!-- Search Input Box -->
-            <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 34px 28px; box-shadow: 0 4px 18px rgba(6, 61, 46, 0.06); margin-bottom: 28px;">
+            <div class="sanad-search-box" style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px 24px; box-shadow: 0 4px 18px rgba(6, 61, 46, 0.06);">
                 <form action="{{ route('storefront.verify_certificate') }}" method="GET">
                     <label style="font-weight: 700; color: var(--primary-dark); font-size: 0.92rem; display: block; margin-bottom: 8px;">
-                        Enter Certificate Verification Code or Order ID:
+                        {{ ($verifyCode && $enrollment) ? 'Verify Another Certificate Code or Order ID:' : 'Enter Certificate Verification Code or Order ID:' }}
                     </label>
                     <div class="input-group mb-2">
-                        <input type="text" 
-                               name="code" 
-                               class="form-control form-control-lg text-uppercase" 
-                               placeholder="e.g. ALT-1001 or certificate order code" 
-                               value="{{ $verifyCode }}" 
+                        <input type="text"
+                               name="code"
+                               class="form-control form-control-lg text-uppercase"
+                               placeholder="e.g. ALT-1001 or certificate order code"
+                               value="{{ $verifyCode }}"
                                required
                                style="border: 1.5px solid var(--border); border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-size: 1rem; padding: 12px 16px;">
                         <div class="input-group-append">
@@ -42,63 +337,6 @@
                 </form>
             </div>
 
-            <!-- Verification Result -->
-            @if($verifyCode)
-                @if($enrollment)
-                    <div style="background: #FFFFFF; border: 2px solid var(--gold); border-radius: var(--radius-lg); padding: 36px 30px; box-shadow: 0 8px 30px rgba(6, 61, 46, 0.1); text-align: center;">
-                        <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--primary-surface); color: var(--primary); display: grid; place-items: center; margin: 0 auto 16px; font-size: 2.2rem; border: 2px solid var(--gold);">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                        <span class="course-pill pill-refundable" style="font-size: 0.82rem; padding: 6px 16px; margin-bottom: 16px; display: inline-block;">
-                            <i class="fas fa-shield-alt mr-1"></i> Verified & Authentic Sanad
-                        </span>
-                        <h3 style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--primary-dark); margin-bottom: 4px;">
-                            {{ $enrollment->student ? $enrollment->student->name : 'Registered Student' }}
-                        </h3>
-                        <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 20px;">
-                            has successfully enrolled, fulfilled course requirements, and completed
-                        </p>
-                        
-                        <div style="background: var(--cream-alt); border-radius: var(--radius-md); padding: 20px; margin-bottom: 22px; border: 1px solid var(--border);">
-                            <h4 style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--primary); margin-bottom: 6px;">
-                                {{ $enrollment->course ? $enrollment->course->name : 'Academic Course' }}
-                            </h4>
-                            <div style="font-size: 0.85rem; color: var(--muted);">
-                                Program Duration: <b>{{ $enrollment->course ? $enrollment->course->duration_label : 'Certified' }}</b> &middot; Status: <strong style="color: var(--primary); text-transform: uppercase;">{{ $enrollment->status }}</strong>
-                            </div>
-                        </div>
-
-                        <div class="row text-left border-top pt-3" style="border-color: var(--border) !important; font-size: 0.84rem; color: var(--muted);">
-                            <div class="col-6">
-                                <strong>Certificate Reference:</strong><br>
-                                <span style="color: var(--primary-dark); font-weight: 700;">{{ $verifyCode }}</span>
-                            </div>
-                            <div class="col-6 text-right">
-                                <strong>Issuing Institution:</strong><br>
-                                <span style="color: var(--primary-dark); font-weight: 700;">AL-TAQWA Institute</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 pt-2">
-                            <a href="{{ route('storefront.download_certificate', $verifyCode) }}" class="btn btn-gold btn-lg font-weight-bold px-4" style="border-radius: 8px; box-shadow: 0 4px 15px rgba(201, 163, 90, 0.35);">
-                                <i class="fas fa-file-pdf mr-2"></i> Download Official Sanad (PDF)
-                            </a>
-                        </div>
-                    </div>
-                @else
-                    <div style="background: #FFFFFF; border: 1.5px solid #E57373; border-radius: var(--radius-lg); padding: 32px 26px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05); text-align: center;">
-                        <div style="color: #D32F2F; font-size: 2.5rem; margin-bottom: 12px;">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
-                        <h4 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--primary-dark); margin-bottom: 8px;">
-                            No Record Found for Code: "{{ $verifyCode }}"
-                        </h4>
-                        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 0;">
-                            Please check the certificate code carefully and re-enter, or contact <a href="mailto:officialaltaqwa@gmail.com" style="color: var(--gold-dark); font-weight: 700;">officialaltaqwa@gmail.com</a> for manual transcript lookup.
-                        </p>
-                    </div>
-                @endif
-            @endif
         </div>
     </div>
 </div>

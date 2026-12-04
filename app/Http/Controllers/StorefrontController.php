@@ -127,14 +127,14 @@ class StorefrontController extends Controller
      */
     public function verifyCertificate(Request $request, $code = null)
     {
-        $verifyCode = $code ?: $request->query('code');
+        $verifyCode = trim((string) ($code ?: $request->query('code')));
         $enrollment = null;
 
-        if ($verifyCode) {
+        if ($verifyCode !== '') {
             try {
                 $enrollment = Enrollment::where('order_id', $verifyCode)
                     ->orWhere('id', Qs::decodeHash($verifyCode) ?: 0)
-                    ->with(['student', 'course', 'batch'])
+                    ->with(['student', 'course.category', 'batch'])
                     ->first();
             } catch (\Throwable $e) {
                 $enrollment = null;
