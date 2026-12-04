@@ -46,33 +46,8 @@
     </div>
 </div>
 
-{{-- Row 2: Clean Quick Action Toolbar --}}
-<div class="card mb-4 dash-fade-up dash-delay-2" style="border-radius: 12px; border: 1px solid #E6E0D3; background: #FFFFFF; box-shadow: 0 3px 12px rgba(6, 61, 46, 0.04);">
-    <div class="card-body py-2 px-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 10px;">
-            <span class="text-uppercase font-weight-bold d-none d-md-inline" style="color: #063D2E; font-size: 0.74rem; letter-spacing: 0.06em;">
-                <i class="icon-compass mr-1" style="color: #C9A35A;"></i> Quick Shortcuts
-            </span>
-            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
-                <a href="{{ route('live_sessions.index') }}" class="btn btn-sm btn-success font-weight-semibold dash-quick-btn" style="border-radius: 8px;">
-                    <i class="icon-video-camera mr-1"></i> Live Classes
-                </a>
-                <a href="{{ route('enrollments.my_courses') }}" class="btn btn-sm btn-outline-primary font-weight-semibold dash-quick-btn" style="border-radius: 8px;">
-                    <i class="icon-graduation2 mr-1"></i> My Courses
-                </a>
-                <a href="{{ route('storefront.courses') }}" class="btn btn-sm btn-outline-dark font-weight-semibold dash-quick-btn" style="border-radius: 8px;">
-                    <i class="icon-grid6 mr-1"></i> Browse Catalog
-                </a>
-                <a href="{{ route('my_account') }}" class="btn btn-sm font-weight-semibold dash-quick-btn" style="border-radius: 8px; background: #FAF9F5; color: #063D2E; border: 1px solid #C9A35A;">
-                    <i class="icon-user mr-1"></i> My Profile
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-{{-- Row 3: Two-Column Structured Workspace --}}
-<div class="row">
+{{-- Row 2: Two-Column Structured Workspace --}}
+<div class="row mt-1">
     {{-- Left Column: Enrolled Courses + Live Classroom Schedule --}}
     <div class="col-lg-8">
 
