@@ -231,6 +231,15 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('{learner_id}', 'LearnerController@destroy')->name('admin.learners.destroy');
         });
 
+        /*************** Unified Community & Batch Chat Panel (All Roles) *****************/
+        Route::group(['prefix' => 'chat'], function(){
+            Route::get('/', 'CommunityController@index')->name('chat.index');
+            Route::post('channel', 'CommunityController@storeCommunity')->name('chat.store_channel');
+            Route::get('{community_id}/messages', 'CommunityController@getMessages')->name('chat.messages');
+            Route::post('{community_id}/send', 'CommunityController@sendMessage')->name('chat.send');
+            Route::post('{community_id}/toggle-announcement', 'CommunityController@toggleAnnouncementOnly')->name('chat.toggle_announcement');
+        });
+
         /*************** Community & Batch Messaging Hub *****************/
         Route::group(['prefix' => 'admin/community', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'CommunityController@index')->name('admin.community.index');

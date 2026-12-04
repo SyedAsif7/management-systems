@@ -68,6 +68,16 @@
                     </a>
                 </li>
 
+                {{-- Unified Community & Batch Chat (Students & Faculty) --}}
+                @if(!Qs::userIsTeamSA())
+                <li class="nav-item">
+                    <a href="{{ route('chat.index') }}" class="nav-link {{ Route::is('chat.*') ? 'active' : '' }}">
+                        <i class="icon-bubbles4"></i>
+                        <span>Community &amp; Chat</span>
+                    </a>
+                </li>
+                @endif
+
                 {{-- Hifz Memorization Tracker --}}
                 @if(Qs::userIsTeamSAT())
                 <li class="nav-item">
@@ -115,9 +125,9 @@
 
                 {{-- Community & Batch Chat Hub --}}
                 <li class="nav-item">
-                    <a href="{{ route('admin.community.index') }}" class="nav-link {{ Route::is('admin.community.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.community.index') }}" class="nav-link {{ (Route::is('admin.community.*') || Route::is('chat.*')) ? 'active' : '' }}">
                         <i class="icon-bubbles4"></i>
-                        <span>Community</span>
+                        <span>Community &amp; Chat</span>
                     </a>
                 </li>
 
