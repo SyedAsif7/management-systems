@@ -37,12 +37,15 @@ class StorefrontController extends Controller
             $featuredCourses = MyClass::where('is_published', true)
                 ->whereNotNull('slug')
                 ->with(['category', 'sections'])
-                ->orderBy('id', 'desc')
-                ->take(6)
+                ->orderBy('name', 'asc')
                 ->get();
         } catch (\Throwable $e) {
             $featuredCourses = collect();
         }
+
+        $userEnrolledCourseIds = \Illuminate\Support\Facades\Auth::check()
+            ? Enrollment::where('student_id', \Illuminate\Support\Facades\Auth::id())->pluck('my_class_id')->toArray()
+            : [];
 
         try {
             $announcements = \Illuminate\Support\Facades\Schema::hasTable('announcements')
@@ -60,7 +63,7 @@ class StorefrontController extends Controller
             $faculties = collect();
         }
 
-        return view('pages.storefront.index', compact('categories', 'featuredCourses', 'announcements', 'faculties'));
+        return view('pages.storefront.index', compact('categories', 'featuredCourses', 'userEnrolledCourseIds', 'announcements', 'faculties'));
     }
 
     /**

@@ -59,6 +59,51 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
     outline: none !important;
 }
+/* Scoped fallbacks when rendered on storefront index without Bootstrap CSS */
+#quickAuthModal .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #E5E7EB;
+}
+#quickAuthModal .modal-body {
+    padding: 20px 24px;
+}
+#quickAuthModal .form-group {
+    margin-bottom: 14px;
+}
+#quickAuthModal .form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #1F2937;
+}
+#quickAuthModal input.form-control {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: #FFFFFF;
+}
+#quickAuthModal .btn-block {
+    display: block;
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    padding: 10px 16px;
+}
+#quickAuthModal .text-center { text-align: center; }
+#quickAuthModal .mt-3 { margin-top: 14px; }
+#quickAuthModal .pt-2 { padding-top: 10px; }
+#quickAuthModal .border-top { border-top: 1px solid #E5E7EB; }
+#quickAuthModal .border-bottom { border-bottom: 1px solid #E5E7EB; }
+#quickAuthModal .px-4 { padding-left: 24px; padding-right: 24px; }
+#quickAuthModal .py-2 { padding-top: 8px; padding-bottom: 8px; }
+#quickAuthModal .d-flex { display: flex; }
+#quickAuthModal .align-items-center { align-items: center; }
+#quickAuthModal .justify-content-between { justify-content: space-between; }
+#quickAuthModal .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; }
+#quickAuthModal .alert-danger { background: #FEE2E2; color: #991B1B; }
+#quickAuthModal .alert-success { background: #DCFCE7; color: #166534; }
 </style>
 
 <div class="modal fade" id="quickAuthModal" tabindex="-1" role="dialog" aria-labelledby="quickAuthModalLabel" aria-hidden="true" style="display: none !important;">

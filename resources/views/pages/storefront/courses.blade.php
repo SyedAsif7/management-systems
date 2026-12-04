@@ -47,78 +47,8 @@
     <!-- Courses Grid (Matching Image 2) -->
     <div class="row" id="coursesGridContainer">
         @forelse($courses as $course)
-            @php
-                $isEnrolled = in_array($course->id, $userEnrolledCourseIds ?? []);
-                $sellingPrice = (float) $course->selling_price;
-                $effectiveMrp = $course->effective_mrp;
-                $discountPct = $course->discount_percentage;
-                $thumb = ltrim($course->thumbnail_url ?: 'assets/images/courses/tafseer-ul-quran.jpg', '/');
-            @endphp
             <div class="col-xl-3 col-lg-4 col-md-6 mb-4 d-flex course-grid-item" data-title="{{ strtolower($course->name) }}">
-                <div class="card w-100 shadow-sm border-0 d-flex flex-column justify-content-between" style="border-radius: 10px; border: 1.5px solid #E5E7EB !important; overflow: hidden; background: #FFFFFF; transition: transform 0.2s, box-shadow 0.2s;">
-                    
-                    <!-- Thumbnail Graphic -->
-                    <div>
-                        <div class="position-relative" style="aspect-ratio: 16 / 9; overflow: hidden; background: #063D2E;">
-                            <img src="{{ asset($thumb) }}" onerror="this.src='{{ asset('assets/images/courses/tafseer-ul-quran.jpg') }}'" alt="{{ $course->name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                            <span class="badge position-absolute text-white font-weight-bold" style="top: 8px; right: 8px; background: rgba(6, 61, 46, 0.85); backdrop-filter: blur(4px); font-size: 10px; padding: 4px 8px; border-radius: 4px; letter-spacing: 0.3px;">
-                                {{ $course->category ? $course->category->name : 'Online' }}
-                            </span>
-                        </div>
-
-                        <!-- Course Title -->
-                        <div class="p-3 pb-2">
-                            <h5 class="font-weight-bold mb-2 text-truncate" title="{{ $course->name }}" style="font-size: 14.5px; color: #1F2937; line-height: 1.35;">
-                                {{ $course->name }}
-                            </h5>
-
-                            <!-- Pricing Block (Matching Image 2) -->
-                            <div class="mb-1">
-                                <div class="d-flex align-items-center" style="gap: 8px;">
-                                    <span class="font-weight-bold" style="font-size: 17px; color: #28a745;">
-                                        ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
-                                    </span>
-                                    @if($discountPct > 0)
-                                        <span class="badge text-white font-weight-bold" style="background: #28a745; font-size: 11px; padding: 3px 6px; border-radius: 4px;">
-                                            {{ $discountPct }}% OFF
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="text-muted small" style="font-size: 12px; text-decoration: line-through; color: #6B7280 !important; margin-top: 1px;">
-                                    ₹{{ number_format($effectiveMrp, 0) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons (Matching Image 2: Explore + Buy Now side-by-side) -->
-                    <div class="p-3 pt-0">
-                        <div class="d-flex align-items-center" style="gap: 8px;">
-                            <!-- Explore Button -->
-                            <a href="{{ route('storefront.course_detail', $course->slug) }}" class="btn btn-outline-dark font-weight-bold flex-fill text-center" style="border: 1.5px solid #4B5563; color: #1F2937; font-size: 13px; border-radius: 6px; padding: 7px 0; transition: all 0.2s;">
-                                Explore
-                            </a>
-
-                            <!-- Buy Now / Enrolled Button -->
-                            @auth
-                                @if($isEnrolled)
-                                    <a href="{{ route('enrollments.my_courses') }}" class="btn text-white font-weight-bold flex-fill text-center" style="background: #166534; border: 1.5px solid #166534; font-size: 13px; border-radius: 6px; padding: 7px 0;">
-                                        Enrolled ✓
-                                    </a>
-                                @else
-                                    <a href="{{ route('enrollments.checkout', $course->slug) }}" class="btn text-white font-weight-bold flex-fill text-center" style="background: #28a745; border: 1.5px solid #28a745; font-size: 13px; border-radius: 6px; padding: 7px 0; transition: all 0.2s;">
-                                        Buy Now
-                                    </a>
-                                @endif
-                            @else
-                                <button type="button" class="btn text-white font-weight-bold flex-fill text-center" onclick="openQuickAuthModal('{{ $course->slug }}', '{{ addslashes($course->name) }}', '{{ $sellingPrice }}')" style="background: #28a745; border: 1.5px solid #28a745; font-size: 13px; border-radius: 6px; padding: 7px 0; transition: all 0.2s;">
-                                    Buy Now
-                                </button>
-                            @endauth
-                        </div>
-                    </div>
-
-                </div>
+                @include('partials.course_card', ['course' => $course, 'userEnrolledCourseIds' => $userEnrolledCourseIds ?? []])
             </div>
         @empty
             <div class="col-12 text-center py-5">

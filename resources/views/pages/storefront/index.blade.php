@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#063D2E">
 <link rel="icon" type="image/jpeg" href="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}">
 @include('partials.pwa_head')
@@ -873,6 +874,13 @@ img { max-width: 100%; height: auto; display: block; }
   scroll-snap-align: start;
   min-width: 0;
 }
+#homeCourses.slider-track > * {
+  flex: 0 0 calc((100% - 72px) / 4);
+}
+.unified-course-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
 .slider-btn {
   position: absolute;
   top: calc(50% - 24px);
@@ -1556,6 +1564,7 @@ img { max-width: 100%; height: auto; display: block; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .split-layout, .contact-grid { grid-template-columns: 1fr; }
   .slider-track > * { flex-basis: calc((100% - 24px) / 2); }
+  #homeCourses.slider-track > * { flex-basis: calc((100% - 24px) / 2); }
 }
 
 @media (max-width: 1240px) and (min-width: 1121px) {
@@ -1600,6 +1609,7 @@ img { max-width: 100%; height: auto; display: block; }
   .form-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
   .slider-track > * { flex-basis: 90%; }
+  #homeCourses.slider-track > * { flex-basis: 88%; }
   .slider-container { padding: 0; }
   .slider-btn { display: none; }
 }
@@ -1660,7 +1670,7 @@ img { max-width: 100%; height: auto; display: block; }
     <!-- ZONE 2: PRIMARY NAVIGATION LINKS -->
     <nav class="nav-menu" id="navMenu" aria-label="Main Navigation">
       <a href="#home" class="navlink-item active" data-page="home">Home</a>
-      <a href="#courses" class="navlink-item" data-page="courses">Courses</a>
+      <a href="{{ route('storefront.courses') }}" class="navlink-item">Courses</a>
       <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item">Zikr &amp; Durood</a>
       <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item">Verify Sanad&nbsp;↗</a>
       <a href="#teachers" class="navlink-item" data-page="teachers">Scholars</a>
@@ -1694,7 +1704,7 @@ img { max-width: 100%; height: auto; display: block; }
         <a href="#home" class="mobile-navlink active" data-page="home">
           <span class="nav-bullet">✦</span> Home
         </a>
-        <a href="#courses" class="mobile-navlink" data-page="courses">
+        <a href="{{ route('storefront.courses') }}" class="mobile-navlink">
           <span class="nav-bullet">✦</span> Courses &amp; Programs
         </a>
         <a href="{{ route('storefront.zikr_durood') }}" class="mobile-navlink">
@@ -1743,7 +1753,7 @@ img { max-width: 100%; height: auto; display: block; }
           <h1>Cultivate Sacred Knowledge.<br><em>Rooted in Sunnah, Designed for Life.</em></h1>
           <p>Connect your heart with the Noble Qur’an, Islamic jurisprudence, classical Arabic, and Prophetic character through structured live online programs under qualified scholars.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#courses" data-page="courses">Explore All 12 Courses ↗</a>
+            <a class="btn btn-gold" href="{{ route('storefront.courses') }}">Explore All 12 Courses ↗</a>
             <a class="btn btn-outline-gold" href="#admissions" data-page="admissions">Apply for Admission ↗</a>
           </div>
           <div class="hero-trust">
@@ -1807,28 +1817,28 @@ img { max-width: 100%; height: auto; display: block; }
         </div>
 
         <div class="pathway-grid">
-          <div class="pathway-card" data-cat-nav="Qur'an & Tajweed">
+          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'QT']) }}">
             <div class="pathway-icon">📖</div>
             <h3>Qur'an & Tajweed</h3>
             <p>Master verse-by-verse Tafseer, precise pronunciation rules (Makharij & Sifaat), and intensive 4-year Hifz memorization.</p>
             <div class="pathway-meta">3 Certified Programs →</div>
           </div>
 
-          <div class="pathway-card" data-cat-nav="Islamic Studies">
+          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'IS']) }}">
             <div class="pathway-icon">🕌</div>
             <h3>Islamic Studies</h3>
             <p>From the sublime Seerah of Prophet Muhammad ﷺ to Tawheed, Fiqh of Salah, and the comprehensive 4-Year Alima Course.</p>
             <div class="pathway-meta">4 Certified Programs →</div>
           </div>
 
-          <div class="pathway-card" data-cat-nav="Arabic & Urdu">
+          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'AU']) }}">
             <div class="pathway-icon">📜</div>
             <h3>Arabic & Urdu</h3>
             <p>Direct Quranic Arabic grammar (Nahw & Sarf), conversational Arabic, Noorani Qaida phonetics, and Urdu reading & writing.</p>
             <div class="pathway-meta">3 Certified Programs →</div>
           </div>
 
-          <div class="pathway-card" data-cat-nav="Workshops & Short Courses">
+          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'WS']) }}">
             <div class="pathway-icon">🎙️</div>
             <h3>Workshops & Short Courses</h3>
             <p>Practical intensive workshops including word-by-word Namaz translation for Khushoo and Islamic Public Speaking & Content Creation.</p>
@@ -1849,13 +1859,17 @@ img { max-width: 100%; height: auto; display: block; }
 
         <div class="slider-container" data-slider>
           <button class="slider-btn prev" aria-label="Previous Courses">‹</button>
-          <div class="slider-track" id="homeCourses"></div>
+          <div class="slider-track" id="homeCourses">
+            @foreach($featuredCourses as $course)
+              @include('partials.course_card', ['course' => $course, 'userEnrolledCourseIds' => $userEnrolledCourseIds ?? []])
+            @endforeach
+          </div>
           <button class="slider-btn next" aria-label="Next Courses">›</button>
           <div class="slider-dots"></div>
         </div>
 
         <div style="text-align: center; margin-top: 36px;">
-          <a class="btn btn-green" href="#courses" data-page="courses">Browse All 12 Courses & Schedules ↗</a>
+          <a class="btn btn-green" href="{{ route('storefront.courses') }}">Browse All 12 Courses & Schedules ↗</a>
         </div>
       </div>
     </section>
@@ -1976,39 +1990,7 @@ img { max-width: 100%; height: auto; display: block; }
   </div>
 
   <!-- ==========================================
-       PAGEVIEW 2: ALL COURSES CATALOG
-       ========================================== -->
-  <div id="courses" class="pageview">
-    <section class="subhero">
-      <div class="wrap">
-        <span class="subhero-eyebrow">Academic Curriculum</span>
-        <h1>Official Courses & Programs</h1>
-        <p>Explore all 12 authentic Islamic courses designed for spiritual growth and academic depth. Learn live online with dedicated scholars and structured progress tracking.</p>
-      </div>
-    </section>
-
-    <section class="page-content">
-      <div class="wrap">
-        <!-- Category Filter Tabs -->
-        <div class="filter-tabs" id="courseCatFilters"></div>
-
-        <!-- Search Field -->
-        <div class="search-field">
-          <input id="courseFilter" placeholder="Search by course name, topic, or keyword (e.g. Tafseer, Tajweed, Alima)...">
-        </div>
-
-        <!-- Course Cards Grid -->
-        <div class="cards" id="allCourses"></div>
-
-        <p style="margin-top: 36px; font-size: 0.86rem; color: var(--muted); text-align: center;">
-          ✦ All 12 programs include live interactive lectures, study notes, online progress tracking, and authenticated digital certification upon completion.
-        </p>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==========================================
-       PAGEVIEW 3: COURSE DETAIL VIEW
+       PAGEVIEW 2: COURSE DETAIL VIEW
        ========================================== -->
   <div id="courseDetail" class="pageview">
     <section class="subhero">
@@ -2025,7 +2007,7 @@ img { max-width: 100%; height: auto; display: block; }
           <div id="detailLong"></div>
           <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border);">
             <button class="btn btn-green" id="detailEnquire">Apply / Enquire for this Course ↗</button>
-            <button class="btn btn-outline-green" data-page="courses">Back to All Courses</button>
+            <a class="btn btn-outline-green" href="{{ route('storefront.courses') }}">Back to All Courses</a>
           </div>
         </div>
       </div>
@@ -2424,7 +2406,7 @@ img { max-width: 100%; height: auto; display: block; }
       <div class="footer-col">
         <h4>Explore</h4>
         <a href="#home" data-page="home">Home</a>
-        <a href="#courses" data-page="courses">All 12 Programs</a>
+        <a href="{{ route('storefront.courses') }}">All 12 Programs</a>
         <a href="#teachers" data-page="teachers">Faculty & Scholars</a>
         <a href="#about" data-page="about">About & Admissions</a>
         <a href="{{ route('storefront.verify_certificate') }}">Verify Certificate Online ↗</a>
@@ -2432,12 +2414,11 @@ img { max-width: 100%; height: auto; display: block; }
 
       <div class="footer-col">
         <h4>Academic Pathways</h4>
-        <a href="#courses" data-page="courses" data-course="Tafseer-ul-Qur’an — Weekend Program">Tafseer-ul-Qur’an (₹99/mo)</a>
-        <a href="#courses" data-page="courses" data-course="Alima Course (Advanced Diploma in Islamic Studies)">Alima Course — 4 Yrs</a>
-        <a href="#courses" data-page="courses" data-course="Hifz-ul-Qur’an Program (Advanced Diploma)">Hifz-ul-Qur’an Diploma</a>
-        <a href="#courses" data-page="courses" data-course="Diploma in Tajweed-e-Quran">Diploma in Tajweed</a>
-        <a href="#courses" data-page="courses" data-course="Diploma in Arabic Language">Diploma in Arabic</a>
-        <a href="#courses" data-page="courses" data-course="Seerat-un-Nabi ﷺ Program">Seerat-un-Nabi ﷺ (Free)</a>
+        @forelse($featuredCourses->take(6) as $fc)
+          <a href="{{ route('storefront.course_detail', $fc->slug) }}">{{ \Illuminate\Support\Str::limit($fc->name, 36) }}</a>
+        @empty
+          <a href="{{ route('storefront.courses') }}">Explore All Courses</a>
+        @endforelse
       </div>
 
       <div class="footer-col">
@@ -3002,33 +2983,9 @@ function teacherCard(t) {
   `;
 }
 
-/* 5. Render Filters & Catalogs */
-let courseCatFilter = "All";
-function renderCatFilters() {
-  const cats = ["All", "Qur'an & Tajweed", "Islamic Studies", "Arabic & Urdu", "Workshops & Short Courses"];
-  document.getElementById("courseCatFilters").innerHTML = cats.map(cat => {
-    const count = cat === "All" ? courses.length : courses.filter(c => c.category === cat).length;
-    return `<button class="filter-chip${cat === courseCatFilter ? ' on' : ''}" data-ccat="${cat}">${cat} (${count})</button>`;
-  }).join("");
-}
-
-function renderAllCourses() {
-  const q = (document.getElementById("courseFilter")?.value || "").toLowerCase();
-  const list = courses.filter(c => {
-    const matchCat = (courseCatFilter === "All" || c.category === courseCatFilter);
-    const matchQuery = (c.name + " " + c.short + " " + c.category + " " + c.eligibility + " " + c.fee).toLowerCase().includes(q);
-    return matchCat && matchQuery;
-  });
-
-  document.getElementById("allCourses").innerHTML = list.length
-    ? list.map(courseCard).join("")
-    : '<p style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--muted);">No matching courses found in this category. Try another keyword or filter.</p>';
-}
-
+/* 5. Course Cards now rendered server-side via partials.course_card matching /courses */
 function renderCourses() {
-  document.getElementById("homeCourses").innerHTML = courses.map(courseCard).join("");
-  renderCatFilters();
-  renderAllCourses();
+  // Handled by Blade partial partials.course_card for unified UI across / and /courses
 }
 
 let tFilter = "All";
@@ -3138,8 +3095,20 @@ document.addEventListener("keydown", function(e) {
   }
 });
 
-/* 6. Course Detail Modal View */
+/* 6. Course Detail Redirect / Modal View */
+const unifiedCourseUrls = @json($featuredCourses->mapWithKeys(function ($c) { return [strtolower(trim($c->name)) => route('storefront.course_detail', $c->slug)]; }));
+
 function detail(name) {
+  const target = (name || '').toLowerCase().trim();
+  if (unifiedCourseUrls[target]) {
+    window.location.href = unifiedCourseUrls[target];
+    return;
+  }
+  const fuzzyKey = Object.keys(unifiedCourseUrls).find(k => k.indexOf(target.split('—')[0].split('(')[0].trim()) !== -1);
+  if (fuzzyKey) {
+    window.location.href = unifiedCourseUrls[fuzzyKey];
+    return;
+  }
   const c = courses.find(x => x.name === name);
   if (!c) return;
   const isSisters = c.eligibility.toLowerCase().includes("sisters only");
@@ -3269,6 +3238,10 @@ function toast(msg) {
 
 /* 9. Pageview Navigation System */
 function showPage(id) {
+  if (id === "courses") {
+    window.location.href = "{{ route('storefront.courses') }}";
+    return;
+  }
   let targetId = id;
   const isEnquiryJump = (id === "admissions" || id === "contact");
   if (isEnquiryJump) {
@@ -3306,22 +3279,10 @@ function showPage(id) {
 
 /* 10. Global Event Handlers */
 document.addEventListener("click", e => {
-  // Category nav card click on home
-  const pway = e.target.closest("[data-cat-nav]");
-  if (pway) {
-    courseCatFilter = pway.dataset.catNav;
-    renderCatFilters();
-    renderAllCourses();
-    showPage("courses");
-    return;
-  }
-
-  // Category filter click
-  const ccat = e.target.closest("[data-ccat]");
-  if (ccat) {
-    courseCatFilter = ccat.dataset.ccat;
-    renderCatFilters();
-    renderAllCourses();
+  // Category nav card click on home -> unified /courses?category=
+  const pway = e.target.closest("[data-cat-url]");
+  if (pway && pway.dataset.catUrl) {
+    window.location.href = pway.dataset.catUrl;
     return;
   }
 
@@ -3338,10 +3299,6 @@ document.addEventListener("click", e => {
   if (p) {
     e.preventDefault();
     showPage(p.dataset.page);
-    if (p.dataset.course) {
-      document.getElementById("courseFilter").value = p.dataset.course;
-      renderAllCourses();
-    }
     return;
   }
 
@@ -3394,9 +3351,6 @@ if (navToggleBtn && navDrawer) {
     });
   });
 }
-
-// Course search filter input
-document.getElementById("courseFilter")?.addEventListener("input", renderAllCourses);
 
 // Admission & Enquiry Form Submit (Auto-saved to Enquiries & Leads database)
 document.getElementById("admissionForm")?.addEventListener("submit", function(e) {
@@ -3466,7 +3420,9 @@ renderTeachers();
 document.querySelectorAll("[data-slider]").forEach(initSlider);
 
 // Deep linking hash support
-if (location.hash && ["#courses", "#teachers", "#about", "#admissions", "#contact"].includes(location.hash)) {
+if (location.hash === "#courses") {
+  window.location.replace("{{ route('storefront.courses') }}");
+} else if (location.hash && ["#teachers", "#about", "#admissions", "#contact"].includes(location.hash)) {
   showPage(location.hash.slice(1));
 } else {
   showPage("home");
