@@ -5,6 +5,23 @@
 @section('content')
 
 <style>
+    .sanad-subhero {
+        padding: 34px 0 30px;
+    }
+    .sanad-subhero .subhero-eyebrow {
+        margin-bottom: 6px;
+    }
+    .sanad-subhero h1 {
+        font-size: clamp(1.45rem, 2.5vw, 2.2rem);
+        line-height: 1.2;
+        margin-bottom: 8px;
+    }
+    .sanad-subhero p {
+        font-size: 0.95rem;
+        line-height: 1.5;
+        max-width: 640px;
+        margin-bottom: 0;
+    }
     .sanad-action-bar {
         display: flex;
         flex-wrap: wrap;
@@ -155,15 +172,15 @@
 </style>
 
 <!-- Subhero Header Banner -->
-<section class="subhero">
+<section class="subhero sanad-subhero">
     <div class="container text-center">
         <span class="subhero-eyebrow">Academic Integrity &amp; Sanad</span>
-        <h1>Certificate &amp; Credential Verification</h1>
-        <p class="mx-auto">Verify and view official graduation credentials, Ijazah, and completion certificates issued by AL-TAQWA Institute of Islamic Studies.</p>
+        <h1>Certificate Verification</h1>
+        <p class="mx-auto">Verify official graduation credentials, Ijazah, and Sanad certificates from AL-TAQWA Institute.</p>
     </div>
 </section>
 
-<div class="container py-5">
+<div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-lg-10">
 
