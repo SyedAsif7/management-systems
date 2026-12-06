@@ -17,76 +17,60 @@ use Illuminate\Support\Str;
 
 class CoinStoreController extends Controller
 {
-    public function index(Request $request)
-    {
-        $user = Auth::user();
-        $isStaff = in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
-        $search = trim((string) $request->query('search', ''));
-        $tab = $request->query('tab', 'all');
-        if (!in_array($tab, ['all', 'unlocked'])) {
-            $tab = 'all';
-        }
-
-        $products = collect();
-        $purchasedIds = [];
-
-        if (Schema::hasTable('digital_products')) {
-            $query = DigitalProduct::with('creator')->orderBy('id', 'desc');
-            if (!$isStaff) {
-                $query->where('is_active', true);
-            }
-            if ($search !== '') {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%")
-                      ->orWhere('category', 'like', "%{$search}%");
-                });
-            }
-            $products = $query->get();
-        }
-
-        if (Schema::hasTable('digital_product_purchases')) {
-            $purchasedIds = DigitalProductPurchase::where('user_id', $user->id)
-                ->pluck('digital_product_id')
-                ->map(function ($v) { return (int) $v; })
-                ->all();
-        }
-
-        $unlockedProducts = $products->filter(function ($p) use ($purchasedIds) {
-            return in_array((int) $p->id, $purchasedIds, true);
-        })->values();
-
-        return view('pages.support_team.store.index', [
-            'products' => $products,
-            'unlockedProducts' => $unlockedProducts,
-            'purchasedIds' => $purchasedIds,
-            'userCoins' => CoinService::getBalance($user),
-            'isStaff' => $isStaff,
-            'search' => $search,
-            'activeTab' => $tab,
-        ]);
-    }
-
     public function store(Request $request)
     {
+        $validTypes = implode(',', array_keys(DigitalProduct::PRODUCT_TYPES));
+
         $validated = $request->validate([
             'name' => 'required|string|max:200',
+            'product_type' => "nullable|in:{$validTypes}",
             'category' => 'nullable|string|max:80',
+            'product_label' => 'nullable|string|max:60',
             'description' => 'nullable|string|max:2000',
             'coin_price' => 'required|integer|min:0|max:100000',
-            'pdf_file' => 'required|file|mimes:pdf|max:20480',
+            'price' => 'nullable|numeric|min:0|max:999999',
+            'is_active' => 'nullable|boolean',
+            'pdf_file' => 'nullable|file|max:51200',
+            'product_file' => 'nullable|file|max:51200',
+            'external_url' => 'nullable|url|max:500',
+            'text_content' => 'nullable|string|max:20000',
+            'stock_quantity' => 'nullable|integer|min:0|max:100000',
             'cover_image' => 'nullable|image|max:4096',
         ]);
 
-        $pdf = $request->file('pdf_file');
-        $pdfDir = storage_path('app/store_pdfs');
-        File::ensureDirectoryExists($pdfDir);
+        $productType = $validated['product_type'] ?? 'document';
+        $uploadedFile = $request->file('product_file') ?: $request->file('pdf_file');
 
-        $originalName = $pdf->getClientOriginalName() ?: ($validated['name'] . '.pdf');
-        $fileSize = (int) $pdf->getSize();
-        $safeFilename = time() . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '.pdf';
-        $pdf->move($pdfDir, $safeFilename);
-        $storedRelativePath = 'store_pdfs/' . $safeFilename;
+        if ($productType === 'document' && !$uploadedFile && empty($validated['external_url'])) {
+            return back()->withErrors(['product_file' => 'Please upload a document/PDF file for a Document product.'])->withInput();
+        }
+        if ($productType === 'image' && !$uploadedFile && !$request->hasFile('cover_image')) {
+            return back()->withErrors(['product_file' => 'Please upload an image file for an Image product.'])->withInput();
+        }
+        if ($productType === 'video' && !$uploadedFile && empty($validated['external_url'])) {
+            return back()->withErrors(['external_url' => 'Please upload a video file or provide a video URL.'])->withInput();
+        }
+        if ($productType === 'text' && empty(trim((string) ($validated['text_content'] ?? '')))) {
+            return back()->withErrors(['text_content' => 'Please provide the text content for a Text product.'])->withInput();
+        }
+        if ($productType === 'link' && empty($validated['external_url'])) {
+            return back()->withErrors(['external_url' => 'Please provide the protected URL for a Link product.'])->withInput();
+        }
+
+        $storedRelativePath = null;
+        $originalName = null;
+        $fileSize = null;
+
+        if ($uploadedFile) {
+            $storeDir = storage_path('app/store_pdfs');
+            File::ensureDirectoryExists($storeDir);
+            $originalName = $uploadedFile->getClientOriginalName() ?: ($validated['name'] . '.' . ($uploadedFile->getClientOriginalExtension() ?: 'pdf'));
+            $fileSize = (int) $uploadedFile->getSize();
+            $ext = strtolower($uploadedFile->getClientOriginalExtension() ?: 'pdf');
+            $safeFilename = time() . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '.' . $ext;
+            $uploadedFile->move($storeDir, $safeFilename);
+            $storedRelativePath = 'store_pdfs/' . $safeFilename;
+        }
 
         $coverPath = null;
         if ($request->hasFile('cover_image')) {
@@ -97,40 +81,114 @@ class CoinStoreController extends Controller
             $imgName = time() . '_' . Str::random(8) . '.' . $imgExt;
             $img->move($imgDir, $imgName);
             $coverPath = 'uploads/store_covers/' . $imgName;
+
+            if ($productType === 'image' && !$storedRelativePath) {
+                copy($imgDir . '/' . $imgName, storage_path('app/store_pdfs/' . $imgName));
+                File::ensureDirectoryExists(storage_path('app/store_pdfs'));
+                $storedRelativePath = 'store_pdfs/' . $imgName;
+                $originalName = $img->getClientOriginalName() ?: $imgName;
+            }
         }
 
-        DigitalProduct::create([
+        $payload = [
             'name' => $validated['name'],
             'slug' => Str::slug($validated['name']) . '-' . Str::random(5),
             'category' => $validated['category'] ?: 'PDF Study Pack',
+            'product_type' => $productType,
+            'product_label' => $validated['product_label'] ?? null,
             'description' => $validated['description'] ?? null,
             'coin_price' => (int) $validated['coin_price'],
-            'price' => 0,
+            'price' => isset($validated['price']) ? (float) $validated['price'] : 0,
             'file_path' => $storedRelativePath,
             'file_name' => $originalName,
             'file_size' => $fileSize,
+            'external_url' => $validated['external_url'] ?? null,
+            'text_content' => $validated['text_content'] ?? null,
+            'stock_quantity' => isset($validated['stock_quantity']) ? (int) $validated['stock_quantity'] : null,
             'image' => $coverPath,
             'created_by' => Auth::id(),
-            'is_active' => true,
-        ]);
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ];
+
+        DigitalProduct::create($this->filterColumns('digital_products', $payload));
 
         return redirect()
-            ->route('storefront.store')
-            ->with('flash_success', 'PDF added to Store successfully!');
+            ->route('storefront.store', ['tab' => 'manage'])
+            ->with('flash_success', 'Digital product created successfully!');
+    }
+
+    public function update(Request $request, $product_id)
+    {
+        $product = DigitalProduct::findOrFail($product_id);
+        $validated = $request->validate([
+            'name' => 'required|string|max:200',
+            'category' => 'nullable|string|max:80',
+            'product_label' => 'nullable|string|max:60',
+            'description' => 'nullable|string|max:2000',
+            'coin_price' => 'required|integer|min:0|max:100000',
+            'is_active' => 'nullable|boolean',
+            'external_url' => 'nullable|url|max:500',
+            'text_content' => 'nullable|string|max:20000',
+            'stock_quantity' => 'nullable|integer|min:0|max:100000',
+        ]);
+
+        $payload = [
+            'name' => $validated['name'],
+            'category' => $validated['category'] ?: $product->category,
+            'product_label' => $validated['product_label'] ?? $product->product_label,
+            'description' => $validated['description'] ?? $product->description,
+            'coin_price' => (int) $validated['coin_price'],
+            'external_url' => $validated['external_url'] ?? $product->external_url,
+            'text_content' => $validated['text_content'] ?? $product->text_content,
+            'stock_quantity' => array_key_exists('stock_quantity', $validated) ? $validated['stock_quantity'] : $product->stock_quantity,
+            'is_active' => $request->boolean('is_active'),
+        ];
+
+        $product->update($this->filterColumns('digital_products', $payload));
+
+        return redirect()
+            ->route('storefront.store', ['tab' => 'manage'])
+            ->with('flash_success', "Updated \"{$product->name}\" successfully!");
+    }
+
+    public function toggleStatus($product_id)
+    {
+        $product = DigitalProduct::findOrFail($product_id);
+        $product->is_active = !$product->is_active;
+        $product->save();
+
+        return redirect()
+            ->route('storefront.store', ['tab' => 'manage'])
+            ->with('flash_success', $product->is_active
+                ? "\"{$product->name}\" is now Published in the Store."
+                : "\"{$product->name}\" moved to Unpublished.");
     }
 
     public function buy(Request $request, $product_id)
     {
         $product = DigitalProduct::where('is_active', true)->findOrFail($product_id);
         $user = Auth::user();
+        $shippingDetails = trim((string) $request->input('shipping_details', ''));
 
-        $result = DB::transaction(function () use ($user, $product) {
+        if ($product->product_type === 'physical_goods' && $shippingDetails === '') {
+            $msg = 'Please provide your delivery address / phone number for physical goods.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->route('storefront.store', ['tab' => 'all'])->with('flash_danger', $msg);
+        }
+
+        $result = DB::transaction(function () use ($user, $product, $shippingDetails) {
             $alreadyOwned = DigitalProductPurchase::where('user_id', $user->id)
                 ->where('digital_product_id', $product->id)
                 ->exists();
 
             if ($alreadyOwned) {
                 return ['status' => 'already_owned', 'coins_balance' => CoinService::getBalance($user->fresh())];
+            }
+
+            if ($product->product_type === 'physical_goods' && $product->stock_quantity !== null && $product->stock_quantity <= 0) {
+                return ['status' => 'out_of_stock'];
             }
 
             $freshUser = User::where('id', $user->id)->lockForUpdate()->first() ?: $user;
@@ -150,7 +208,7 @@ class CoinStoreController extends Controller
                     $freshUser,
                     $cost,
                     'store_pdf_purchase',
-                    "Unlocked Store PDF: {$product->name}"
+                    "Unlocked Store Item: {$product->name}"
                 );
                 if (!$tx) {
                     return [
@@ -161,13 +219,19 @@ class CoinStoreController extends Controller
                 }
             }
 
-            DigitalProductPurchase::create([
+            $purchasePayload = [
                 'user_id' => $freshUser->id,
                 'digital_product_id' => $product->id,
                 'coins_spent' => $cost,
                 'coin_transaction_id' => $tx ? $tx->id : null,
+                'shipping_details' => $shippingDetails !== '' ? $shippingDetails : null,
                 'purchased_at' => Carbon::now(),
-            ]);
+            ];
+            DigitalProductPurchase::create($this->filterColumns('digital_product_purchases', $purchasePayload));
+
+            if ($product->product_type === 'physical_goods' && $product->stock_quantity !== null && $product->stock_quantity > 0) {
+                $product->decrement('stock_quantity');
+            }
 
             return [
                 'status' => 'purchased',
@@ -175,12 +239,20 @@ class CoinStoreController extends Controller
             ];
         });
 
-        if ($result['status'] === 'insufficient_coins') {
-            $msg = "Insufficient Coins! This PDF costs {$result['needed']} Coins and your balance is {$result['balance']} Coins.";
+        if ($result['status'] === 'out_of_stock') {
+            $msg = "\"{$product->name}\" is currently out of stock.";
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
-            return redirect()->route('storefront.store')->with('flash_danger', $msg);
+            return redirect()->route('storefront.store', ['tab' => 'all'])->with('flash_danger', $msg);
+        }
+
+        if ($result['status'] === 'insufficient_coins') {
+            $msg = "Insufficient Coins! This item costs {$result['needed']} Coins and your balance is {$result['balance']} Coins.";
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->route('storefront.store', ['tab' => 'all'])->with('flash_danger', $msg);
         }
 
         $successMsg = $result['status'] === 'already_owned'
@@ -215,24 +287,39 @@ class CoinStoreController extends Controller
                 ->exists();
 
         if (!$hasAccess) {
-            abort(403, 'Please unlock this PDF with Coins in the Store first.');
+            abort(403, 'Please unlock this product with Coins in the Store first.');
         }
 
         $fullPath = $product->file_path ? storage_path('app/' . $product->file_path) : null;
         if (!$fullPath || !file_exists($fullPath)) {
-            return back()->with('flash_danger', 'PDF file not found on server.');
+            if ($product->external_url) {
+                return redirect()->away($product->external_url);
+            }
+            return back()->with('flash_danger', 'Product file not found on server.');
         }
 
-        $downloadName = $product->file_name ?: (Str::slug($product->name) . '.pdf');
+        $downloadName = $product->file_name ?: (Str::slug($product->name) . '.' . pathinfo($fullPath, PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        $extMimeMap = [
+            'pdf' => 'application/pdf',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'mp4' => 'video/mp4',
+            'zip' => 'application/zip',
+        ];
+        $detectedMime = @mime_content_type($fullPath);
+        $mimeType = $extMimeMap[$ext] ?? (($detectedMime && $detectedMime !== 'application/x-empty') ? $detectedMime : 'application/octet-stream');
 
         if ($request->boolean('dl')) {
             return response()->download($fullPath, $downloadName, [
-                'Content-Type' => 'application/pdf',
+                'Content-Type' => $mimeType,
             ]);
         }
 
         return response()->file($fullPath, [
-            'Content-Type' => 'application/pdf',
+            'Content-Type' => $mimeType,
             'Content-Disposition' => 'inline; filename="' . addslashes($downloadName) . '"',
         ]);
     }
@@ -258,7 +345,19 @@ class CoinStoreController extends Controller
         $product->delete();
 
         return redirect()
-            ->route('storefront.store')
-            ->with('flash_success', 'Store PDF removed.');
+            ->route('storefront.store', ['tab' => 'manage'])
+            ->with('flash_success', 'Digital product deleted.');
+    }
+
+    protected function filterColumns($table, array $data)
+    {
+        try {
+            $cols = Schema::getColumnListing($table);
+            if (!empty($cols)) {
+                return array_intersect_key($data, array_flip($cols));
+            }
+        } catch (\Throwable $e) {
+        }
+        return $data;
     }
 }

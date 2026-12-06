@@ -12,6 +12,7 @@ class DigitalProductPurchase extends Model
         'digital_product_id',
         'coins_spent',
         'coin_transaction_id',
+        'shipping_details',
         'purchased_at',
     ];
 

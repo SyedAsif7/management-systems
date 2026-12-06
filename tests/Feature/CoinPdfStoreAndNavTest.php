@@ -92,18 +92,74 @@ class CoinPdfStoreAndNavTest extends TestCase
         $res->assertDontSee('icon-more');
     }
 
+    public function test_admin_digital_products_studio_and_all_six_product_types()
+    {
+        // Admin table view (manage)
+        $manage = $this->actingAs($this->admin)->get('/store');
+        $manage->assertStatus(200);
+        $manage->assertSee('Digital Products');
+        $manage->assertSee('+ Add Digital Product');
+        $manage->assertSee('Digital Product Name');
+        $manage->assertSee('Product Type');
+        $manage->assertSee('Sales');
+        $manage->assertSee('Status');
+        $manage->assertSee('Action');
+
+        // Admin creation screen ("What would you like to create?")
+        $create = $this->actingAs($this->admin)->get('/store?tab=create');
+        $create->assertStatus(200);
+        $create->assertSee('What would you like to create?');
+        $create->assertSee('document');
+        $create->assertSee('video');
+        $create->assertSee('image');
+        $create->assertSee('physical_goods');
+        $create->assertSee('text');
+        $create->assertSee('link');
+
+        // Create a protected Text product as Unpublished, then toggle Published
+        $this->actingAs($this->admin)->post('/store', [
+            'name' => 'Secret Tajweed Notes',
+            'product_type' => 'text',
+            'category' => 'Code, Keys & Notes',
+            'product_label' => 'Coin Exclusive',
+            'text_content' => 'Makharij Master Key 2026',
+            'coin_price' => 30,
+            'is_active' => 0,
+        ])->assertRedirect(route('storefront.store', ['tab' => 'manage']));
+
+        $textProduct = DigitalProduct::where('name', 'Secret Tajweed Notes')->first();
+        $this->assertNotNull($textProduct);
+        $this->assertEquals('text', $textProduct->product_type);
+        $this->assertFalse((bool) $textProduct->is_active);
+
+        // Toggle Unpublished -> Published
+        $this->actingAs($this->admin)
+            ->patch('/store/' . $textProduct->id . '/toggle-status')
+            ->assertRedirect(route('storefront.store', ['tab' => 'manage']));
+        $this->assertTrue((bool) $textProduct->fresh()->is_active);
+
+        // Student filters by type=text and unlocks with Coins
+        $filtered = $this->actingAs($this->studentRich)->get('/store?type=text');
+        $filtered->assertStatus(200);
+        $filtered->assertSee('Secret Tajweed Notes');
+
+        $buy = $this->actingAs($this->studentRich)->postJson('/store/' . $textProduct->id . '/buy');
+        $buy->assertStatus(200)->assertJson(['success' => true, 'coins_balance' => 70]);
+    }
+
     public function test_admin_uploads_pdf_on_main_store_and_student_purchases_with_coins_and_downloads()
     {
         $fakePdf = UploadedFile::fake()->create('tajweed-guide.pdf', 128, 'application/pdf');
 
         $upload = $this->actingAs($this->admin)->post('/store', [
             'name' => 'Complete Tajweed Guide PDF',
+            'product_type' => 'document',
             'category' => 'PDF Study Pack',
             'description' => 'Self-created Tajweed PDF notes.',
             'coin_price' => 50,
             'pdf_file' => $fakePdf,
         ]);
-        $upload->assertRedirect(route('storefront.store'));
+        $upload->assertRedirect(route('storefront.store', ['tab' => 'manage']));
 
         $product = DigitalProduct::first();
         $this->assertNotNull($product);
@@ -233,11 +289,16 @@ class CoinPdfStoreAndNavTest extends TestCase
             $table->string('slug')->nullable();
             $table->text('description')->nullable();
             $table->string('category')->default('PDF Study Pack');
+            $table->string('product_type', 40)->default('document');
+            $table->string('product_label', 60)->nullable();
             $table->unsignedInteger('coin_price')->default(0);
             $table->decimal('price', 10, 2)->default(0);
             $table->string('file_path')->nullable();
             $table->string('file_name')->nullable();
             $table->unsignedBigInteger('file_size')->nullable();
+            $table->string('external_url', 500)->nullable();
+            $table->text('text_content')->nullable();
+            $table->integer('stock_quantity')->nullable();
             $table->string('image')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->boolean('is_active')->default(true);
@@ -250,6 +311,7 @@ class CoinPdfStoreAndNavTest extends TestCase
             $table->unsignedBigInteger('digital_product_id');
             $table->unsignedInteger('coins_spent')->default(0);
             $table->unsignedBigInteger('coin_transaction_id')->nullable();
+            $table->text('shipping_details')->nullable();
             $table->timestamp('purchased_at')->nullable();
             $table->timestamps();
         });

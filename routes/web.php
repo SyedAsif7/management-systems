@@ -114,9 +114,11 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('{session_id}', 'LiveSessionController@destroy')->name('live_sessions.destroy')->middleware('teamSAT');
         });
 
-        /*************** Main Store PDF Upload, Coin Purchase & Download *****************/
+        /*************** Main Store Upload, Toggle, Coin Purchase & Access *****************/
         Route::group(['prefix' => 'store'], function () {
             Route::post('/', 'CoinStoreController@store')->name('storefront.store.upload')->middleware('teamSAT');
+            Route::put('{product_id}', 'CoinStoreController@update')->name('storefront.store.update')->middleware('teamSAT');
+            Route::patch('{product_id}/toggle-status', 'CoinStoreController@toggleStatus')->name('storefront.store.toggle_status')->middleware('teamSAT');
             Route::post('{product_id}/buy', 'CoinStoreController@buy')->name('storefront.store.buy');
             Route::get('{product_id}/download', 'CoinStoreController@download')->name('storefront.store.download');
             Route::delete('{product_id}', 'CoinStoreController@destroy')->name('storefront.store.destroy')->middleware('teamSAT');

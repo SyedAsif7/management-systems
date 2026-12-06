@@ -7,16 +7,30 @@ use Illuminate\Database\Eloquent\Model;
 
 class DigitalProduct extends Model
 {
+    const PRODUCT_TYPES = [
+        'document' => 'Document',
+        'video' => 'Video',
+        'image' => 'Image',
+        'physical_goods' => 'Physical Goods',
+        'text' => 'Text / Notes',
+        'link' => 'Protected Link',
+    ];
+
     protected $fillable = [
         'name',
         'slug',
         'description',
         'category',
+        'product_type',
+        'product_label',
         'coin_price',
         'price',
         'file_path',
         'file_name',
         'file_size',
+        'external_url',
+        'text_content',
+        'stock_quantity',
         'image',
         'created_by',
         'is_active',
@@ -26,6 +40,7 @@ class DigitalProduct extends Model
         'coin_price' => 'integer',
         'price' => 'decimal:2',
         'file_size' => 'integer',
+        'stock_quantity' => 'integer',
         'is_active' => 'boolean',
     ];
 

@@ -219,32 +219,55 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Store page (PDFs, Study Packs & Coin Store)
+     * Store page (Complete Multi-Type Store + Admin Digital Products Studio)
      */
     public function store(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
         $sortBy = $request->query('sort');
-        $tab = $request->query('tab', 'all');
-        if (!in_array($tab, ['all', 'unlocked'])) {
-            $tab = 'all';
+        $typeFilter = $request->query('type', 'all');
+        $validTypes = array_keys(\App\Models\DigitalProduct::PRODUCT_TYPES);
+        if ($typeFilter !== 'all' && !in_array($typeFilter, $validTypes, true)) {
+            $typeFilter = 'all';
         }
 
         $user = \Illuminate\Support\Facades\Auth::user();
         $isStaff = $user && in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
+
+        $defaultTab = $isStaff ? 'manage' : 'all';
+        $tab = $request->query('tab', $defaultTab);
+        $allowedTabs = $isStaff ? ['manage', 'create', 'all', 'unlocked'] : ['all', 'unlocked'];
+        if (!in_array($tab, $allowedTabs, true)) {
+            $tab = $defaultTab;
+        }
+
+        $perPage = (int) $request->query('per_page', 12);
+        if (!in_array($perPage, [12, 24, 50], true)) {
+            $perPage = 12;
+        }
+
         $userCoins = $user ? \App\Services\CoinService::getBalance($user) : 0;
         $products = collect();
+        $manageProducts = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
         $purchasedIds = [];
 
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('digital_products')) {
-                $query = \App\Models\DigitalProduct::query();
-                if (!$isStaff) {
-                    $query->where('is_active', true);
+                $baseQuery = \App\Models\DigitalProduct::query();
+                if (\Illuminate\Support\Facades\Schema::hasTable('digital_product_purchases')) {
+                    $baseQuery->withCount('purchases');
+                }
+
+                // Storefront catalog query (only published active items for browsing)
+                $storeQuery = clone $baseQuery;
+                $storeQuery->where('is_active', true);
+
+                if ($typeFilter !== 'all' && \Illuminate\Support\Facades\Schema::hasColumn('digital_products', 'product_type')) {
+                    $storeQuery->where('product_type', $typeFilter);
                 }
 
                 if ($search !== '') {
-                    $query->where(function ($q) use ($search) {
+                    $storeQuery->where(function ($q) use ($search) {
                         $q->where('name', 'like', "%{$search}%")
                           ->orWhere('description', 'like', "%{$search}%")
                           ->orWhere('category', 'like', "%{$search}%");
@@ -252,14 +275,25 @@ class StorefrontController extends Controller
                 }
 
                 if ($sortBy === 'price_low') {
-                    $query->orderBy('coin_price', 'asc');
+                    $storeQuery->orderBy('coin_price', 'asc');
                 } elseif ($sortBy === 'price_high') {
-                    $query->orderBy('coin_price', 'desc');
+                    $storeQuery->orderBy('coin_price', 'desc');
                 } else {
-                    $query->orderBy('id', 'desc');
+                    $storeQuery->orderBy('id', 'desc');
                 }
 
-                $products = $query->get();
+                $products = $storeQuery->get();
+
+                if ($isStaff) {
+                    $manageQuery = clone $baseQuery;
+                    if ($search !== '') {
+                        $manageQuery->where(function ($q) use ($search) {
+                            $q->where('name', 'like', "%{$search}%")
+                              ->orWhere('category', 'like', "%{$search}%");
+                        });
+                    }
+                    $manageProducts = $manageQuery->orderBy('id', 'desc')->paginate($perPage)->appends($request->query());
+                }
             }
 
             if ($user && \Illuminate\Support\Facades\Schema::hasTable('digital_product_purchases')) {
@@ -278,13 +312,16 @@ class StorefrontController extends Controller
 
         return view('pages.storefront.store', [
             'products' => $products,
+            'manageProducts' => $manageProducts,
             'unlockedProducts' => $unlockedProducts,
             'purchasedIds' => $purchasedIds,
             'userCoins' => $userCoins,
             'isStaff' => $isStaff,
             'search' => $search,
             'sortBy' => $sortBy,
+            'typeFilter' => $typeFilter,
             'activeTab' => $tab,
+            'perPage' => $perPage,
         ]);
     }
 
