@@ -168,7 +168,7 @@
             <span>Sabaq</span>
         </a>
     @elseif(Qs::userIsStudent())
-        <a href="{{ route('coin_store.index') }}" class="mobile-nav-item {{ (Route::is('coin_store.*') || Route::is('storefront.store*')) ? 'active' : '' }}">
+        <a href="{{ route('storefront.store') }}" class="mobile-nav-item {{ Route::is('storefront.store*') ? 'active' : '' }}">
             <div class="nav-icon-wrap" aria-hidden="true">
                 <svg class="nav-svg" viewBox="0 0 24 24">
                     <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>

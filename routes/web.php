@@ -114,13 +114,12 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('{session_id}', 'LiveSessionController@destroy')->name('live_sessions.destroy')->middleware('teamSAT');
         });
 
-        /*************** Coin PDF Store *****************/
-        Route::group(['prefix' => 'coin-store'], function () {
-            Route::get('/', 'CoinStoreController@index')->name('coin_store.index');
-            Route::post('/', 'CoinStoreController@store')->name('coin_store.store')->middleware('teamSAT');
-            Route::post('{product_id}/buy', 'CoinStoreController@buy')->name('coin_store.buy');
-            Route::get('{product_id}/download', 'CoinStoreController@download')->name('coin_store.download');
-            Route::delete('{product_id}', 'CoinStoreController@destroy')->name('coin_store.destroy')->middleware('teamSAT');
+        /*************** Main Store PDF Upload, Coin Purchase & Download *****************/
+        Route::group(['prefix' => 'store'], function () {
+            Route::post('/', 'CoinStoreController@store')->name('storefront.store.upload')->middleware('teamSAT');
+            Route::post('{product_id}/buy', 'CoinStoreController@buy')->name('storefront.store.buy');
+            Route::get('{product_id}/download', 'CoinStoreController@download')->name('storefront.store.download');
+            Route::delete('{product_id}', 'CoinStoreController@destroy')->name('storefront.store.destroy')->middleware('teamSAT');
         });
 
         /*************** Hifz-ul-Qur'an Daily Tracker *****************/

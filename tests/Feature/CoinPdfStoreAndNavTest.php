@@ -74,7 +74,7 @@ class CoinPdfStoreAndNavTest extends TestCase
 
     public function test_navigation_updates_remove_top_user_toggler_and_live_from_menus_and_add_store_and_logout()
     {
-        $res = $this->actingAs($this->studentRich)->get('/coin-store');
+        $res = $this->actingAs($this->studentRich)->get('/dashboard');
 
         $res->assertStatus(200);
         // Removed mobile top-right user profile toggle button
@@ -82,42 +82,47 @@ class CoinPdfStoreAndNavTest extends TestCase
         // Removed Live Classes from sidebar & Student bottom nav
         $res->assertDontSee('Live Classes & Hub');
         $res->assertDontSee('>Live<', false);
-        // Added Store & Logout in sidebar and Store in bottom nav
+        // Added Store & Logout in sidebar and Store in bottom nav pointing to main /store
         $res->assertSee('sidebar-logout-form');
         $res->assertSee('Logout');
         $res->assertSee('Store');
-        $res->assertSee(route('coin_store.index'), false);
+        $res->assertSee(route('storefront.store'), false);
     }
 
-    public function test_admin_uploads_pdf_and_student_purchases_with_coins_and_downloads()
+    public function test_admin_uploads_pdf_on_main_store_and_student_purchases_with_coins_and_downloads()
     {
         $fakePdf = UploadedFile::fake()->create('tajweed-guide.pdf', 128, 'application/pdf');
 
-        $upload = $this->actingAs($this->admin)->post('/coin-store', [
+        $upload = $this->actingAs($this->admin)->post('/store', [
             'name' => 'Complete Tajweed Guide PDF',
             'category' => 'PDF Study Pack',
             'description' => 'Self-created Tajweed PDF notes.',
             'coin_price' => 50,
             'pdf_file' => $fakePdf,
         ]);
-        $upload->assertRedirect(route('coin_store.index'));
+        $upload->assertRedirect(route('storefront.store'));
 
         $product = DigitalProduct::first();
         $this->assertNotNull($product);
         $this->assertEquals(50, $product->coin_price);
         $this->assertTrue(file_exists(storage_path('app/' . $product->file_path)));
 
+        $storePage = $this->actingAs($this->studentRich)->get('/store');
+        $storePage->assertStatus(200);
+        $storePage->assertSee('Complete Tajweed Guide PDF');
+        $storePage->assertSee('50 Coins');
+
         // Student without enough coins cannot buy or download
         $this->actingAs($this->studentPoor)
-            ->get('/coin-store/' . $product->id . '/download')
+            ->get('/store/' . $product->id . '/download')
             ->assertStatus(403);
 
-        $poorBuy = $this->actingAs($this->studentPoor)->postJson('/coin-store/' . $product->id . '/buy');
+        $poorBuy = $this->actingAs($this->studentPoor)->postJson('/store/' . $product->id . '/buy');
         $poorBuy->assertStatus(422);
         $this->assertEquals(20, $this->studentPoor->fresh()->coins_balance);
 
         // Student with enough coins buys once for 50 Coins
-        $richBuy = $this->actingAs($this->studentRich)->postJson('/coin-store/' . $product->id . '/buy');
+        $richBuy = $this->actingAs($this->studentRich)->postJson('/store/' . $product->id . '/buy');
         $richBuy->assertStatus(200)
             ->assertJson([
                 'success' => true,
@@ -130,7 +135,7 @@ class CoinPdfStoreAndNavTest extends TestCase
         $this->assertEquals(1, CoinTransaction::where('user_id', $this->studentRich->id)->where('type', 'redeem')->count());
 
         // Duplicate purchase does not deduct coins a second time
-        $dupBuy = $this->actingAs($this->studentRich)->postJson('/coin-store/' . $product->id . '/buy');
+        $dupBuy = $this->actingAs($this->studentRich)->postJson('/store/' . $product->id . '/buy');
         $dupBuy->assertStatus(200)
             ->assertJson([
                 'success' => true,
@@ -139,7 +144,7 @@ class CoinPdfStoreAndNavTest extends TestCase
             ]);
 
         // Download succeeds after purchase
-        $dl = $this->actingAs($this->studentRich)->get('/coin-store/' . $product->id . '/download');
+        $dl = $this->actingAs($this->studentRich)->get('/store/' . $product->id . '/download');
         $dl->assertStatus(200);
         $this->assertStringContainsString('application/pdf', (string) $dl->headers->get('content-type'));
     }
@@ -157,6 +162,57 @@ class CoinPdfStoreAndNavTest extends TestCase
             $table->boolean('is_active')->default(true);
             $table->integer('coins_balance')->default(0);
             $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('enrollments', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('student_id');
+            $table->unsignedInteger('my_class_id');
+            $table->unsignedInteger('section_id')->nullable();
+            $table->string('status')->default('active');
+            $table->timestamps();
+        });
+
+        Schema::create('my_classes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->nullable();
+            $table->boolean('is_published')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('sections', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->unsignedInteger('my_class_id');
+            $table->unsignedBigInteger('teacher_id')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('live_sessions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedInteger('section_id');
+            $table->string('title');
+            $table->date('session_date');
+            $table->string('start_time')->nullable();
+            $table->string('status')->default('scheduled');
+            $table->timestamps();
+        });
+
+        Schema::create('hifz_logs', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('student_id');
+            $table->date('date');
+            $table->string('sabaq_surah_ayah')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('announcements', function (Blueprint $table) {
+            $table->id();
+            $table->string('title')->nullable();
+            $table->text('content')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
 

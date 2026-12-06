@@ -115,8 +115,8 @@ class CoinStoreController extends Controller
         ]);
 
         return redirect()
-            ->route('coin_store.index')
-            ->with('flash_success', 'PDF added to Coin Store successfully!');
+            ->route('storefront.store')
+            ->with('flash_success', 'PDF added to Store successfully!');
     }
 
     public function buy(Request $request, $product_id)
@@ -180,7 +180,7 @@ class CoinStoreController extends Controller
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
-            return redirect()->route('coin_store.index')->with('flash_danger', $msg);
+            return redirect()->route('storefront.store')->with('flash_danger', $msg);
         }
 
         $successMsg = $result['status'] === 'already_owned'
@@ -192,13 +192,13 @@ class CoinStoreController extends Controller
                 'success' => true,
                 'status' => $result['status'],
                 'coins_balance' => $result['coins_balance'],
-                'download_url' => route('coin_store.download', $product->id),
+                'download_url' => route('storefront.store.download', $product->id),
                 'message' => $successMsg,
             ]);
         }
 
         return redirect()
-            ->route('coin_store.index', ['tab' => 'unlocked'])
+            ->route('storefront.store', ['tab' => 'unlocked'])
             ->with('flash_success', $successMsg);
     }
 
@@ -258,7 +258,7 @@ class CoinStoreController extends Controller
         $product->delete();
 
         return redirect()
-            ->route('coin_store.index')
+            ->route('storefront.store')
             ->with('flash_success', 'Store PDF removed.');
     }
 }

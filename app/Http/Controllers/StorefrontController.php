@@ -219,37 +219,73 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Store page (Books, Kits & Merch) - Matching Image 1
+     * Store page (PDFs, Study Packs & Coin Store)
      */
     public function store(Request $request)
     {
-        $search = $request->query('search');
+        $search = trim((string) $request->query('search', ''));
         $sortBy = $request->query('sort');
+        $tab = $request->query('tab', 'all');
+        if (!in_array($tab, ['all', 'unlocked'])) {
+            $tab = 'all';
+        }
+
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $isStaff = $user && in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
+        $userCoins = $user ? \App\Services\CoinService::getBalance($user) : 0;
         $products = collect();
+        $purchasedIds = [];
 
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('digital_products')) {
-                $query = \App\Models\DigitalProduct::where('is_active', true);
+                $query = \App\Models\DigitalProduct::query();
+                if (!$isStaff) {
+                    $query->where('is_active', true);
+                }
 
-                if ($search) {
-                    $query->where('name', 'like', "%{$search}%");
+                if ($search !== '') {
+                    $query->where(function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                          ->orWhere('description', 'like', "%{$search}%")
+                          ->orWhere('category', 'like', "%{$search}%");
+                    });
                 }
 
                 if ($sortBy === 'price_low') {
-                    $query->orderBy('price', 'asc');
+                    $query->orderBy('coin_price', 'asc');
                 } elseif ($sortBy === 'price_high') {
-                    $query->orderBy('price', 'desc');
+                    $query->orderBy('coin_price', 'desc');
                 } else {
                     $query->orderBy('id', 'desc');
                 }
 
                 $products = $query->get();
             }
+
+            if ($user && \Illuminate\Support\Facades\Schema::hasTable('digital_product_purchases')) {
+                $purchasedIds = \App\Models\DigitalProductPurchase::where('user_id', $user->id)
+                    ->pluck('digital_product_id')
+                    ->map(function ($v) { return (int) $v; })
+                    ->all();
+            }
         } catch (\Throwable $e) {
             $products = collect();
         }
 
-        return view('pages.storefront.store', compact('products', 'search', 'sortBy'));
+        $unlockedProducts = $products->filter(function ($p) use ($purchasedIds) {
+            return in_array((int) $p->id, $purchasedIds, true);
+        })->values();
+
+        return view('pages.storefront.store', [
+            'products' => $products,
+            'unlockedProducts' => $unlockedProducts,
+            'purchasedIds' => $purchasedIds,
+            'userCoins' => $userCoins,
+            'isStaff' => $isStaff,
+            'search' => $search,
+            'sortBy' => $sortBy,
+            'activeTab' => $tab,
+        ]);
     }
 
     /**

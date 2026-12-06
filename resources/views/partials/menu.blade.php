@@ -61,9 +61,9 @@
                     </a>
                 </li>
 
-                {{-- Coin PDF Store --}}
+                {{-- Store --}}
                 <li class="nav-item">
-                    <a href="{{ route('coin_store.index') }}" class="nav-link {{ Route::is('coin_store.*') ? 'active' : '' }}">
+                    <a href="{{ route('storefront.store') }}" class="nav-link {{ Route::is('storefront.store*') ? 'active' : '' }}">
                         <i class="icon-bag"></i>
                         <span>Store</span>
                     </a>
