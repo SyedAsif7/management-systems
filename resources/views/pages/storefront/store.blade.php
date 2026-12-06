@@ -48,8 +48,16 @@
                                 <p class="text-muted small mb-2" style="font-size: 12.5px;">{{ Str::limit($product->description, 70) }}</p>
                             </div>
                             <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top">
-                                <span class="font-weight-bold" style="color: #28a745; font-size: 16px;">₹{{ number_format($product->price, 0) }}</span>
-                                <button type="button" class="btn btn-sm btn-success px-3 font-weight-bold" style="border-radius: 6px; background: #28a745;">Buy Now</button>
+                                <span class="font-weight-bold d-inline-flex align-items-center" style="color: #063D2E; font-size: 15px; gap: 5px;">
+                                    @if(($product->coin_price ?? 0) > 0)
+                                        @include('partials.coin_icon', ['size' => 16]) {{ $product->coin_price }} Coins
+                                    @elseif($product->price > 0)
+                                        ₹{{ number_format($product->price, 0) }}
+                                    @else
+                                        FREE PDF
+                                    @endif
+                                </span>
+                                <a href="{{ route('coin_store.index') }}" class="btn btn-sm btn-success px-3 font-weight-bold" style="border-radius: 6px; background: #063D2E; border-color: #063D2E;">Unlock in Store</a>
                             </div>
                         </div>
                     </div>

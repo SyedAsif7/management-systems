@@ -61,11 +61,11 @@
                     </a>
                 </li>
 
-                {{-- Live Classroom Hub --}}
+                {{-- Coin PDF Store --}}
                 <li class="nav-item">
-                    <a href="{{ route('live_sessions.index') }}" class="nav-link {{ (Route::is('live_sessions.*')) ? 'active' : '' }}">
-                        <i class="icon-video-camera"></i>
-                        <span>Live Classes & Hub</span>
+                    <a href="{{ route('coin_store.index') }}" class="nav-link {{ Route::is('coin_store.*') ? 'active' : '' }}">
+                        <i class="icon-bag"></i>
+                        <span>Store</span>
                     </a>
                 </li>
 
@@ -286,6 +286,19 @@
                 {{--Manage Account--}}
                 <li class="nav-item">
                     <a href="{{ route('my_account') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['my_account']) ? 'active' : '' }}"><i class="icon-user"></i> <span>My Account</span></a>
+                </li>
+
+                {{--Logout--}}
+                <li class="nav-item">
+                    <a href="{{ route('logout') }}"
+                       class="nav-link"
+                       onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">
+                        <i class="icon-switch2"></i>
+                        <span>Logout</span>
+                    </a>
+                    <form id="sidebar-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        @csrf
+                    </form>
                 </li>
 
                 </ul>

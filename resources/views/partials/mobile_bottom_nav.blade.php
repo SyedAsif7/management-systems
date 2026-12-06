@@ -168,14 +168,15 @@
             <span>Sabaq</span>
         </a>
     @elseif(Qs::userIsStudent())
-        <a href="{{ route('live_sessions.index') }}" class="mobile-nav-item {{ Route::is('live_sessions.*') ? 'active' : '' }}">
+        <a href="{{ route('coin_store.index') }}" class="mobile-nav-item {{ (Route::is('coin_store.*') || Route::is('storefront.store*')) ? 'active' : '' }}">
             <div class="nav-icon-wrap" aria-hidden="true">
                 <svg class="nav-svg" viewBox="0 0 24 24">
-                    <rect x="2" y="6" width="14" height="12" rx="2"></rect>
-                    <polygon points="16 10 22 7 22 17 16 14 16 10"></polygon>
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
                 </svg>
             </div>
-            <span>Live</span>
+            <span>Store</span>
         </a>
     @else
         <a href="{{ route('storefront.verify_certificate') }}" target="_blank" class="mobile-nav-item {{ Route::is('storefront.verify_certificate') ? 'active' : '' }}">

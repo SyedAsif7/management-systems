@@ -65,9 +65,6 @@
         <button class="navbar-toggler sidebar-mobile-main-toggle" type="button" aria-label="Toggle Sidebar Navigation" style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(201,163,90,0.45); border-radius: 7px; color: #DFBA6B;">
             <i class="icon-paragraph-justify3"></i>
         </button>
-        <button class="navbar-toggler ml-1" type="button" data-toggle="collapse" data-target="#navbar-mobile" aria-label="Toggle User Navigation" style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; color: #FFFFFF;">
-            <i class="icon-user"></i>
-        </button>
     </div>
 
     <div class="collapse navbar-collapse" id="navbar-mobile">
