@@ -113,6 +113,12 @@
     </div>
 
 <script>
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
         // Quick Role chip selector
         document.querySelectorAll('.role-chip').forEach(btn => {

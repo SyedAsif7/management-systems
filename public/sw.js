@@ -1,15 +1,14 @@
 /**
  * AL-TAQWA Institute of Islamic Studies — Progressive Web App (PWA) Service Worker
- * Version: 1.0.10
+ * Version: 1.0.11
  * Theme: Royal Emerald (#063D2E) & Gold (#C9A35A)
  */
 
-const CACHE_NAME = 'altaqwa-pwa-v1.0.10';
+const CACHE_NAME = 'altaqwa-pwa-v1.0.11';
 
 // Core assets to pre-cache on service worker install
 const PRECACHE_ASSETS = [
     '/',
-    '/login',
     '/manifest.json',
     '/assets/css/altaqwa-theme.css',
     '/assets/images/altaqwa-logo.png',
@@ -57,8 +56,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Do not cache sensitive auth routes or live API/notification calls
+    // Do not cache auth forms (stale CSRF risk) or live API/notification calls
     if (
+        url.pathname === '/login' ||
+        url.pathname === '/register' ||
+        url.pathname.startsWith('/password') ||
         url.pathname.startsWith('/auth/otp') ||
         url.pathname.startsWith('/logout') ||
         url.pathname.startsWith('/notifications') ||

@@ -3,6 +3,8 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class Handler extends ExceptionHandler
 {
@@ -32,8 +34,24 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
-        $this->renderable(function (\Illuminate\Session\TokenMismatchException $e, $request) {
+        $handleExpiredSession = function ($request) {
+            if ($request->hasSession()) {
+                $request->session()->regenerateToken();
+            }
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Session expired. Please refresh and try again.'], 419);
+            }
             return redirect()->route('login')->with('flash_danger', 'Your session expired. Please sign in again.');
+        };
+
+        $this->renderable(function (TokenMismatchException $e, $request) use ($handleExpiredSession) {
+            return $handleExpiredSession($request);
+        });
+
+        $this->renderable(function (HttpExceptionInterface $e, $request) use ($handleExpiredSession) {
+            if ($e->getStatusCode() === 419) {
+                return $handleExpiredSession($request);
+            }
         });
     }
 }
