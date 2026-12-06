@@ -271,6 +271,21 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('{coupon_id}', 'CouponController@destroy')->name('admin.coupons.destroy');
         });
 
+        /*************** Admin Personalized Push Notifications *****************/
+        Route::group(['prefix' => 'admin/push-notifications', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'PushNotificationController@index')->name('admin.push_notifications.index');
+            Route::post('/', 'PushNotificationController@store')->name('admin.push_notifications.store');
+            Route::delete('{notification_id}', 'PushNotificationController@destroy')->name('admin.push_notifications.destroy');
+        });
+
+        /*************** User Notifications Inbox & Live Polling *****************/
+        Route::group(['prefix' => 'notifications'], function(){
+            Route::get('/', 'PushNotificationController@studentInbox')->name('notifications.index');
+            Route::get('poll', 'PushNotificationController@poll')->name('notifications.poll');
+            Route::post('{recipient_id}/read', 'PushNotificationController@markRead')->name('notifications.read');
+            Route::post('read-all', 'PushNotificationController@markAllRead')->name('notifications.read_all');
+        });
+
         Route::group(['prefix' => 'admin/faculty', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'FacultyController@index')->name('admin.faculty.index');
             Route::post('/', 'FacultyController@store')->name('admin.faculty.store');

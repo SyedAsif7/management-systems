@@ -1,10 +1,10 @@
 /**
  * AL-TAQWA Institute of Islamic Studies — Progressive Web App (PWA) Service Worker
- * Version: 1.0.9
+ * Version: 1.0.10
  * Theme: Royal Emerald (#063D2E) & Gold (#C9A35A)
  */
 
-const CACHE_NAME = 'altaqwa-pwa-v1.0.9';
+const CACHE_NAME = 'altaqwa-pwa-v1.0.10';
 
 // Core assets to pre-cache on service worker install
 const PRECACHE_ASSETS = [
@@ -57,8 +57,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Do not cache sensitive auth routes or live API calls
-    if (url.pathname.startsWith('/auth/otp') || url.pathname.startsWith('/logout')) {
+    // Do not cache sensitive auth routes or live API/notification calls
+    if (
+        url.pathname.startsWith('/auth/otp') ||
+        url.pathname.startsWith('/logout') ||
+        url.pathname.startsWith('/notifications') ||
+        url.pathname.startsWith('/admin/push-notifications')
+    ) {
         return;
     }
 
@@ -122,5 +127,27 @@ self.addEventListener('fetch', (event) => {
     // Default: Normal Network Fetch with Cache Fallback
     event.respondWith(
         fetch(request).catch(() => caches.match(request))
+    );
+});
+
+// Notification Click Handler: focus existing client or open personalized link
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const targetUrl = (event.notification.data && event.notification.data.url) ? event.notification.data.url : '/notifications';
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                if ('focus' in client) {
+                    client.focus();
+                    if ('navigate' in client) {
+                        return client.navigate(targetUrl);
+                    }
+                    return client;
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
+        })
     );
 });

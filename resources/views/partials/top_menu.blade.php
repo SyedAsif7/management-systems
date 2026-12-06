@@ -62,6 +62,12 @@
             @include('partials.coin_icon', ['size' => 15]) <span>{{ Auth::user()->coins_balance ?? 0 }}</span>
         </a>
         @endif
+        @auth
+        <a href="{{ route('notifications.index') }}" class="position-relative mr-1 text-decoration-none" aria-label="Notifications" title="Notifications" style="width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(201,163,90,0.45); border-radius: 7px; color: #DFBA6B;">
+            <i class="icon-bell2"></i>
+            <span class="topbar-push-badge badge badge-danger d-none" style="position: absolute; top: -4px; right: -4px; font-size: 0.62rem; border-radius: 999px; padding: 2px 5px; line-height: 1;">0</span>
+        </a>
+        @endauth
         <button class="navbar-toggler sidebar-mobile-main-toggle" type="button" aria-label="Toggle Sidebar Navigation" style="width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(201,163,90,0.45); border-radius: 7px; color: #DFBA6B;">
             <i class="icon-paragraph-justify3"></i>
         </button>
@@ -92,6 +98,15 @@
                 </a>
             </li>
             @endif
+
+            @auth
+            <li class="nav-item d-flex align-items-center mr-2">
+                <a href="{{ route('notifications.index') }}" class="navbar-nav-link position-relative" title="Notifications">
+                    <i class="icon-bell2 text-warning"></i>
+                    <span class="topbar-push-badge badge badge-danger ml-1 d-none" style="font-size: 0.68rem; border-radius: 999px;">0</span>
+                </a>
+            </li>
+            @endauth
 
             <li class="nav-item dropdown dropdown-user">
                 <a href="#" class="navbar-nav-link dropdown-toggle" data-toggle="dropdown">

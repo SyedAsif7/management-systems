@@ -157,6 +157,14 @@
                         <span>Announcement Banners</span>
                     </a>
                 </li>
+
+                {{-- Personalized Push Notifications --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin.push_notifications.index') }}" class="nav-link {{ Route::is('admin.push_notifications.*') ? 'active' : '' }}">
+                        <i class="icon-bell3"></i>
+                        <span>Push Notifications</span>
+                    </a>
+                </li>
                 @endif
 
 

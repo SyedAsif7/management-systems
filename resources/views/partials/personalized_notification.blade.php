@@ -320,25 +320,47 @@ window.AltaqwaNotify = {
         toast.className = 'altaqwa-toast-item toast-' + type;
         toast.setAttribute('role', 'alert');
 
-        toast.innerHTML = `
-            <div class="altaqwa-toast-body">
-                <div class="altaqwa-toast-icon-wrap">
-                    <div class="toast-icon-circle ${iconClass}">
-                        ${iconHtml}
-                    </div>
-                </div>
-                <div class="altaqwa-toast-content">
-                    <div class="altaqwa-toast-header">
-                        <strong class="altaqwa-toast-title">${title}</strong>
-                        <button type="button" class="altaqwa-toast-close" onclick="AltaqwaNotify.dismiss(this.closest('.altaqwa-toast-item'))" aria-label="Close">&times;</button>
-                    </div>
-                    <div class="altaqwa-toast-message">${message}</div>
-                </div>
-            </div>
-            <div class="altaqwa-toast-progress">
-                <div class="altaqwa-toast-progress-bar"></div>
-            </div>
-        `;
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'altaqwa-toast-icon-wrap';
+        iconWrap.innerHTML = `<div class="toast-icon-circle ${iconClass}">${iconHtml}</div>`;
+
+        const contentEl = document.createElement('div');
+        contentEl.className = 'altaqwa-toast-content';
+
+        const headerEl = document.createElement('div');
+        headerEl.className = 'altaqwa-toast-header';
+        const titleEl = document.createElement('strong');
+        titleEl.className = 'altaqwa-toast-title';
+        titleEl.textContent = title || 'AL-TAQWA Institute';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'altaqwa-toast-close';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', function() {
+            AltaqwaNotify.dismiss(toast);
+        });
+        headerEl.appendChild(titleEl);
+        headerEl.appendChild(closeBtn);
+
+        const msgEl = document.createElement('div');
+        msgEl.className = 'altaqwa-toast-message';
+        msgEl.textContent = message || '';
+
+        contentEl.appendChild(headerEl);
+        contentEl.appendChild(msgEl);
+
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'altaqwa-toast-body';
+        bodyEl.appendChild(iconWrap);
+        bodyEl.appendChild(contentEl);
+
+        const progEl = document.createElement('div');
+        progEl.className = 'altaqwa-toast-progress';
+        progEl.innerHTML = '<div class="altaqwa-toast-progress-bar"></div>';
+
+        toast.appendChild(bodyEl);
+        toast.appendChild(progEl);
 
         container.appendChild(toast);
         this.initToast(toast, duration);
@@ -397,5 +419,69 @@ document.addEventListener('DOMContentLoaded', function() {
         const duration = parseInt(serverToast.getAttribute('data-duration') || '5500', 10);
         AltaqwaNotify.initToast(serverToast, duration);
     }
+
+    @auth
+    (function () {
+        const pollUrl = "{{ route('notifications.poll') }}";
+        const badgeEls = document.querySelectorAll('.topbar-push-badge');
+
+        function updateBadges(count) {
+            badgeEls.forEach(function(el) {
+                if (count > 0) {
+                    el.textContent = count > 99 ? '99+' : String(count);
+                    el.classList.remove('d-none');
+                } else {
+                    el.textContent = '0';
+                    el.classList.add('d-none');
+                }
+            });
+        }
+
+        function triggerNativePush(item) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const opts = {
+                body: item.message || '',
+                icon: "{{ asset('assets/images/icons/icon-192x192.png') }}",
+                badge: "{{ asset('assets/images/icons/icon-192x192.png') }}",
+                tag: 'altaqwa-push-' + item.recipient_id,
+                data: { url: item.action_url || '/notifications' }
+            };
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then(function(reg) {
+                    if (reg && reg.showNotification) {
+                        reg.showNotification(item.title, opts);
+                    }
+                }).catch(function() {});
+            } else {
+                try {
+                    new Notification(item.title, opts);
+                } catch (e) {}
+            }
+        }
+
+        function pollNotifications() {
+            if (document.hidden) return;
+            fetch(pollUrl, {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+                if (!data || !data.success) return;
+                updateBadges(data.unread_count || 0);
+                if (Array.isArray(data.unpushed)) {
+                    data.unpushed.forEach(function(item) {
+                        const toastType = item.priority === 'urgent' ? 'warning' : (item.priority === 'important' ? 'success' : 'info');
+                        AltaqwaNotify.show(toastType, item.title, item.message, 7500);
+                        triggerNativePush(item);
+                    });
+                }
+            })
+            .catch(function() {});
+        }
+
+        setTimeout(pollNotifications, 900);
+        setInterval(pollNotifications, 20000);
+    })();
+    @endauth
 });
 </script>
