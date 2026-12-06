@@ -87,6 +87,9 @@ class CoinPdfStoreAndNavTest extends TestCase
         $res->assertSee('Logout');
         $res->assertSee('Store');
         $res->assertSee(route('storefront.store'), false);
+        // Header shows Academic Session pill directly instead of 3-dots toggle
+        $res->assertSee('Academic Session: 2026-2027');
+        $res->assertDontSee('icon-more');
     }
 
     public function test_admin_uploads_pdf_on_main_store_and_student_purchases_with_coins_and_downloads()
