@@ -1,3 +1,4 @@
+<div class="sidebar-mobile-backdrop d-md-none" onclick="document.body.classList.remove('sidebar-mobile-main');"></div>
 <div class="sidebar sidebar-dark sidebar-main sidebar-expand-md">
 
     <!-- Sidebar mobile toggler -->
