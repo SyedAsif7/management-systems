@@ -9,7 +9,7 @@ class LiveSessionRepo
 {
     public function all()
     {
-        return LiveSession::with(['batch.my_class'])->orderBy('session_date', 'desc')->get();
+        return LiveSession::with(['batch.my_class', 'batch.teacher'])->orderBy('session_date', 'desc')->get();
     }
 
     public function find($id)
@@ -49,6 +49,24 @@ class LiveSessionRepo
             ->get();
     }
 
+    public function getForStudent($student_id)
+    {
+        $batchIds = \App\Models\Enrollment::where('student_id', $student_id)
+            ->whereIn('status', ['active', 'completed', 'scholarship'])
+            ->pluck('section_id')
+            ->filter()
+            ->unique();
+
+        if ($batchIds->isEmpty()) {
+            return collect();
+        }
+
+        return LiveSession::whereIn('section_id', $batchIds)
+            ->with(['batch.my_class', 'batch.teacher'])
+            ->orderBy('session_date', 'desc')
+            ->get();
+    }
+
     public function getUpcomingForStudent($student_id)
     {
         // Find batch IDs from enrollments
@@ -58,7 +76,7 @@ class LiveSessionRepo
             ->filter();
 
         return LiveSession::whereIn('section_id', $batchIds)
-            ->with(['batch.my_class'])
+            ->with(['batch.my_class', 'batch.teacher'])
             ->orderBy('session_date', 'asc')
             ->get();
     }

@@ -46,7 +46,7 @@
 @include('partials.inc_bottom')
 @include('partials.personalized_notification')
 @include('partials.mobile_bottom_nav')
-@if(!Route::is('chat.*') && !Route::is('admin.community.*'))
+@if(!Route::is('chat.*') && !Route::is('admin.community.*') && !Route::is('live_sessions.*'))
     @include('partials.floating_whatsapp')
 @endif
 @include('partials.pwa_scripts')

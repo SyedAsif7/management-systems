@@ -12,15 +12,25 @@ class LiveSession extends Eloquent
         'session_date',
         'start_time',
         'end_time',
+        'duration_minutes',
+        'teacher_name',
         'live_room_id',
         'meeting_url',
         'recording_url',
         'notes_pdf_url',
+        'teacher_notes',
+        'test_title',
+        'test_duration_minutes',
+        'test_questions',
         'status', // scheduled, live, completed
     ];
 
     protected $casts = [
         'session_date' => 'date',
+        'teacher_notes' => 'array',
+        'test_questions' => 'array',
+        'duration_minutes' => 'integer',
+        'test_duration_minutes' => 'integer',
     ];
 
     public function batch()

@@ -106,9 +106,12 @@ Route::group(['middleware' => 'auth'], function () {
         Route::group(['prefix' => 'live_sessions'], function(){
             Route::get('/', 'LiveSessionController@index')->name('live_sessions.index');
             Route::post('/', 'LiveSessionController@store')->name('live_sessions.store')->middleware('teamSAT');
-            Route::get('join/{id}', 'LiveSessionController@join')->name('live_sessions.join');
-            Route::put('recording/{id}', 'LiveSessionController@updateRecording')->name('live_sessions.update_recording')->middleware('teamSAT');
-            Route::delete('{id}', 'LiveSessionController@destroy')->name('live_sessions.destroy')->middleware('teamSAT');
+            Route::get('join/{session_id}', 'LiveSessionController@join')->name('live_sessions.join');
+            Route::get('test/{key}', 'LiveSessionController@classTest')->name('live_sessions.test');
+            Route::post('test/{key}/submit', 'LiveSessionController@submitClassTest')->name('live_sessions.test_submit');
+            Route::patch('{session_id}/status', 'LiveSessionController@updateStatus')->name('live_sessions.update_status')->middleware('teamSAT');
+            Route::put('recording/{session_id}', 'LiveSessionController@updateRecording')->name('live_sessions.update_recording')->middleware('teamSAT');
+            Route::delete('{session_id}', 'LiveSessionController@destroy')->name('live_sessions.destroy')->middleware('teamSAT');
         });
 
         /*************** Hifz-ul-Qur'an Daily Tracker *****************/
