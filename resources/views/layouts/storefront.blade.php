@@ -560,7 +560,9 @@
     @guest
         @include('partials.quick_auth_modal')
     @endguest
-    @include('partials.floating_whatsapp')
+    @if(!request()->routeIs('storefront.zikr_durood*'))
+        @include('partials.floating_whatsapp')
+    @endif
     @include('partials.personalized_notification')
     @include('partials.pwa_scripts')
     @yield('scripts')

@@ -1,412 +1,717 @@
 @extends('layouts.storefront')
 
-@section('title', 'Community Zikr & Durood Sharif Sanctuary — AL-TAQWA Institute')
+@section('title', 'Tasbeeh & Durood Participation — AL-TAQWA Institute')
 
 @section('content')
 
-<!-- Serene Subhero Banner -->
-<section class="subhero">
-    <div class="wrap text-center">
-        <span class="subhero-eyebrow">Tarbiyah & Tazkiyah Sanctuary</span>
-        <h1 style="font-family: var(--font-arabic); font-size: 2.8rem; margin-bottom: 8px;">
-            ذِكْرٌ وَ صَلَوَاتٌ عَلَى النَّبِيِّ ﷺ
-        </h1>
-        <p style="max-width: 680px; margin: 0 auto; color: #D3E6DC; font-size: 1.05rem;">
-            Unite your heart with thousands of seekers worldwide in sending blessings upon the Beloved Prophet ﷺ and engaging in continual remembrance of Allah SWT.
-        </p>
-    </div>
-</section>
-
-<!-- Main Interactive Sanctuary Container -->
-<section style="padding: 40px 0 80px; background: var(--cream);">
-    <div class="wrap" style="max-width: 860px; margin: 0 auto;">
-
-        <!-- 1. Global Community Counter Card -->
-        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border: 2px solid var(--gold); border-radius: var(--radius-lg); padding: 32px 28px; box-shadow: var(--shadow-lg); text-align: center; color: #FFFFFF; margin-bottom: 30px; position: relative; overflow: hidden;">
-            <div style="position: absolute; right: -20px; bottom: -20px; font-family: var(--font-arabic); font-size: 10rem; color: rgba(255, 255, 255, 0.05); pointer-events: none;">
-                صلوات
-            </div>
-
-            <span style="display: inline-block; background: rgba(201, 163, 90, 0.2); border: 1px solid var(--gold); color: var(--gold-light); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 14px; border-radius: var(--radius-pill); margin-bottom: 12px;">
-                ✦ Global Collective Counter
-            </span>
-
-            <div style="font-size: 3.2rem; font-weight: 900; color: #FFFFFF; font-family: var(--font-sans); letter-spacing: 0.04em; margin-bottom: 6px; text-shadow: 0 4px 14px rgba(0,0,0,0.3);" id="globalCounterVal">
-                {{ number_format($displayGlobalTotal) }}
-            </div>
-            <p style="color: #D3E6DC; font-size: 0.95rem; margin-bottom: 20px;">
-                Total blessings and remembrances recited by the AL-TAQWA global community
-            </p>
-
-            <!-- Weekly Community Goal Progress Bar -->
-            <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(201, 163, 90, 0.4); border-radius: var(--radius-pill); height: 16px; padding: 2px; max-width: 540px; margin: 0 auto 10px;">
-                <div id="weeklyGoalBar" style="background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%); height: 100%; border-radius: var(--radius-pill); width: {{ $weeklyProgress }}%; transition: width 0.5s ease;"></div>
-            </div>
-            <div style="display: flex; justify-content: space-between; max-width: 540px; margin: 0 auto; font-size: 0.78rem; color: #BED8CC;">
-                <span>Weekly Goal: 1,000,000</span>
-                <span>{{ $weeklyProgress }}% Achieved</span>
-            </div>
-        </div>
-
-        <!-- 2. Zikr Selector Pills -->
-        <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow-sm); margin-bottom: 30px;">
-            <label style="display: block; font-weight: 700; color: var(--primary-dark); font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; text-align: center;">
-                Select Sacred Remembrance (Zikr):
-            </label>
-
-            <div class="zikr-pills-grid">
-                <button class="zikr-pill-btn active" data-zikr="durood_sharif" 
-                        data-arabic="اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ"
-                        data-trans="Allahumma salli 'ala Muhammadin wa 'ala aali Muhammad"
-                        data-meaning="O Allah, send blessings upon Muhammad and upon the family of Muhammad.">
-                    <span>🌸 Durood Sharif ﷺ</span>
-                </button>
-
-                <button class="zikr-pill-btn" data-zikr="subhanallah"
-                        data-arabic="سُبْحَانَ اللَّهِ"
-                        data-trans="SubhanAllah"
-                        data-meaning="Glory be to Allah.">
-                    <span>✨ SubhanAllah</span>
-                </button>
-
-                <button class="zikr-pill-btn" data-zikr="alhamdulillah"
-                        data-arabic="الْحَمْدُ لِلَّهِ"
-                        data-trans="Alhamdulillah"
-                        data-meaning="All praise is due to Allah.">
-                    <span>🤲 Alhamdulillah</span>
-                </button>
-
-                <button class="zikr-pill-btn" data-zikr="allahu_akbar"
-                        data-arabic="اللَّهُ أَكْبَرُ"
-                        data-trans="Allahu Akbar"
-                        data-meaning="Allah is the Greatest.">
-                    <span>⭐ Allahu Akbar</span>
-                </button>
-
-                <button class="zikr-pill-btn" data-zikr="astaghfirullah"
-                        data-arabic="أَسْتَغْفِرُ اللَّهَ"
-                        data-trans="Astaghfirullah"
-                        data-meaning="I seek forgiveness from Allah.">
-                    <span>🕊️ Astaghfirullah</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 3. One-Tap Interactive Tasbeeh Sanctuary -->
-        <div class="tasbeeh-card-sanctuary" style="background: #FFFFFF; border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 40px 30px; box-shadow: var(--shadow-md); text-align: center;">
-            
-            <!-- Arabic Display Callout -->
-            <div style="min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin-bottom: 24px;">
-                <div id="zikrArabicDisplay" style="font-family: var(--font-arabic); font-size: clamp(1.6rem, 5.5vw, 2.3rem); color: var(--primary-dark); line-height: 1.4; margin-bottom: 8px; word-break: break-word;">
-                    اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ
-                </div>
-                <div id="zikrTransDisplay" style="font-size: 0.95rem; color: var(--muted); font-style: italic; margin-bottom: 4px;">
-                    Allahumma salli 'ala Muhammadin wa 'ala aali Muhammad
-                </div>
-                <div id="zikrMeaningDisplay" style="font-size: 0.85rem; color: var(--gold-dark); font-weight: 600;">
-                    O Allah, send blessings upon Muhammad and upon the family of Muhammad.
-                </div>
-            </div>
-
-            <!-- Interactive Round Tasbeeh Counter Circle -->
-            <div style="display: flex; justify-content: center; align-items: center; margin: 30px 0;">
-                <div class="tasbeeh-ring-wrap" id="tasbeehTapBtn" role="button" tabindex="0" aria-label="Tap to count Zikr">
-                    <svg class="tasbeeh-svg" viewBox="0 0 220 220">
-                        <circle class="tasbeeh-circle-bg" cx="110" cy="110" r="95"></circle>
-                        <circle class="tasbeeh-circle-progress" id="tasbeehProgressCircle" cx="110" cy="110" r="95"></circle>
-                    </svg>
-
-                    <div class="tasbeeh-center-content">
-                        <span class="tasbeeh-count" id="sessionCount">0</span>
-                        <span class="tasbeeh-target" id="targetLabel">Goal: 33</span>
-                        <small style="font-size: 0.72rem; color: var(--gold-light); font-weight: 700; text-transform: uppercase; margin-top: 4px;">TAP HERE</small>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Controls and Rewards Notice -->
-            <div style="display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 24px;">
-                <button class="btn btn-outline-gold btn-sm" id="resetTasbeehBtn">
-                    ↻ Reset Counter
-                </button>
-                <button class="btn btn-gold btn-sm" id="toggleTargetBtn">
-                    Target: <span id="currentTargetDisplay">33</span>
-                </button>
-            </div>
-
-            <div style="background: var(--cream); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 20px; max-width: 580px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    @if(Auth::check() && Auth::user()->user_type === 'teacher')
-                        <span style="font-size: 1.3rem;">🤲</span>
-                        <span style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;">
-                            Faculty Recitations &bull; <strong>May Allah reward your devotion</strong>
-                        </span>
-                    @else
-                        @include('partials.coin_icon', ['size' => 20])
-                        <span style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;">
-                            Earn <strong>+10 Taqwa Coins</strong> per 100 recitations
-                        </span>
-                    @endif
-                </div>
-                <div style="font-size: 0.82rem; color: var(--gold-dark); font-weight: 700;" id="userCoinStatus">
-                    @auth
-                        @if(Auth::user()->user_type === 'student')
-                            Your Balance: @include('partials.coin_icon', ['size' => 15]) {{ Auth::user()->coins_balance }} Coins
-                        @elseif(Auth::user()->user_type === 'teacher')
-                            <span>Ustadh Account</span>
-                        @else
-                            <span>{{ Auth::user()->name }}</span>
-                        @endif
-                    @else
-                        <a href="{{ route('login') }}" style="text-decoration: underline;">Login to save coins ↗</a>
-                    @endauth
-                </div>
-            </div>
-
-        </div>
-
-    </div>
-</section>
-
 <style>
-.zikr-pills-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-}
-@media (max-width: 768px) {
-  .zikr-pills-grid {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    justify-content: flex-start;
-    padding-bottom: 8px;
-    scrollbar-width: none;
-  }
-  .zikr-pills-grid::-webkit-scrollbar {
-    display: none;
-  }
-  .zikr-pill-btn {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    font-size: 0.85rem;
-    padding: 8px 14px;
-  }
-}
-.zikr-pill-btn {
-  background: var(--cream);
-  border: 1.5px solid var(--border);
-  color: var(--primary-dark);
-  font-size: 0.92rem;
-  font-weight: 700;
-  padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.zikr-pill-btn:hover {
-  border-color: var(--gold);
-  background: #FFFFFF;
-  transform: translateY(-2px);
-}
-.zikr-pill-btn.active {
-  background: var(--primary);
-  color: #FFFFFF;
-  border-color: var(--gold);
-  box-shadow: 0 4px 14px rgba(6, 61, 46, 0.25);
-}
+    .zikr-page-wrap {
+        min-height: calc(100vh - 80px);
+        background: linear-gradient(180deg, #052F23 0%, #032017 100%);
+        padding: 24px 12px 92px;
+        font-family: var(--font-sans, 'Inter', sans-serif);
+    }
 
-/* Tasbeeh Tap Ring */
-.tasbeeh-ring-wrap {
-  width: 220px;
-  height: 220px;
-  position: relative;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-  touch-action: manipulation;
-  transition: transform 0.08s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.tasbeeh-ring-wrap:active {
-  transform: scale(0.93);
-}
-.tasbeeh-svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.tasbeeh-circle-bg {
-  fill: var(--primary);
-  stroke: rgba(201, 163, 90, 0.2);
-  stroke-width: 12;
-}
-.tasbeeh-circle-progress {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 12;
-  stroke-linecap: round;
-  stroke-dasharray: 597; /* 2 * PI * 95 */
-  stroke-dashoffset: 597;
-  transition: stroke-dashoffset 0.15s ease;
-}
-.tasbeeh-center-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.tasbeeh-count {
-  font-size: 3.5rem;
-  font-weight: 900;
-  color: #FFFFFF;
-  line-height: 1;
-  font-family: var(--font-sans);
-}
-.tasbeeh-target {
-  font-size: 0.85rem;
-  color: #D3E6DC;
-  font-weight: 600;
-  margin-top: 4px;
-}
-.tasbeeh-ring-wrap:active .tasbeeh-circle-bg {
-  fill: var(--primary-light);
-}
+    .zikr-shell-card {
+        max-width: 460px;
+        margin: 0 auto;
+        background: #052C20;
+        border: 1.5px solid rgba(201, 163, 90, 0.45);
+        border-radius: 22px;
+        padding: 16px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+        color: #FFFFFF;
+    }
 
-@media (max-width: 480px) {
-  .tasbeeh-card-sanctuary {
-    padding: 24px 16px !important;
-  }
-  .tasbeeh-ring-wrap {
-    width: 200px;
-    height: 200px;
-  }
-  .tasbeeh-count {
-    font-size: 3rem !important;
-  }
-}
+    /* Top Segmented Switch: Tasbeeh | Durood Participation */
+    .zk-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: #0B3F31;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 4px;
+        margin-bottom: 16px;
+    }
+    .zk-tab-btn {
+        flex: 1;
+        border: none;
+        background: transparent;
+        color: #A9C7BA;
+        font-size: 0.92rem;
+        font-weight: 500;
+        padding: 10px 10px;
+        border-radius: 13px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.18s ease;
+        outline: none !important;
+        white-space: nowrap;
+    }
+    .zk-tab-btn:hover {
+        color: #FFFFFF;
+    }
+    .zk-tab-btn.active {
+        background: #0C6F41;
+        color: #FFFFFF;
+        font-weight: 700;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .zk-panel {
+        display: none;
+    }
+    .zk-panel.active {
+        display: block;
+    }
+
+    /* ================== TASBEEH TAB ================== */
+    .zk-phrase-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+    .zk-pill {
+        background: #0B4031;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        color: #E2F1EA;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        outline: none !important;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+    .zk-pill:hover {
+        border-color: rgba(201, 163, 90, 0.55);
+        color: #FFFFFF;
+    }
+    .zk-pill.active {
+        border: 1.5px solid #C9A35A;
+        color: #DFBA6B;
+        background: #07382A;
+    }
+
+    .zk-arabic-title {
+        font-family: var(--font-arabic, 'Amiri', serif);
+        font-size: clamp(2rem, 6.8vw, 2.55rem);
+        color: #D9B24C;
+        text-align: center;
+        line-height: 1.45;
+        min-height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 8px 0 20px;
+        padding: 0 6px;
+        direction: rtl;
+    }
+
+    .zk-tap-circle {
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        margin: 0 auto 24px;
+        background: radial-gradient(circle at 36% 28%, #16B072 0%, #0B7A50 48%, #053A2A 100%);
+        border: 3.5px solid #B59535;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 2px 12px rgba(255, 255, 255, 0.14);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: transform 0.08s ease, box-shadow 0.15s ease;
+        outline: none !important;
+    }
+    .zk-tap-circle:active {
+        transform: scale(0.95);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 2px 14px rgba(255, 255, 255, 0.22);
+    }
+    .zk-tap-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #CBE7DC;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+    .zk-tap-num {
+        font-size: 2.85rem;
+        font-weight: 800;
+        color: #E6C05A;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .zk-limits-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .zk-reset-wrap {
+        text-align: center;
+        margin-bottom: 16px;
+    }
+    .zk-reset-btn {
+        background: #0B4031;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #FFFFFF;
+        border-radius: 999px;
+        padding: 8px 26px;
+        font-size: 0.90rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease;
+        outline: none !important;
+    }
+    .zk-reset-btn:hover {
+        background: #105440;
+    }
+
+    .zk-total-footer {
+        text-align: center;
+        font-size: 0.92rem;
+        color: #CBE0D6;
+        margin: 0;
+        padding-bottom: 4px;
+    }
+    .zk-total-footer strong {
+        color: #FFFFFF;
+        font-weight: 800;
+    }
+
+    /* ================== DUROOD PARTICIPATION TAB ================== */
+    .zk-gold-hero {
+        background: linear-gradient(135deg, #FCE48D 0%, #DFB343 52%, #C99116 100%);
+        border-radius: 16px;
+        padding: 22px 18px;
+        text-align: center;
+        color: #3A2506;
+        margin-bottom: 14px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+    .zk-gold-date {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: rgba(58, 37, 6, 0.78);
+    }
+    .zk-gold-count {
+        font-size: 2.75rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: #2E1D04;
+        margin: 8px 0 6px;
+        font-variant-numeric: tabular-nums;
+    }
+    .zk-gold-sub {
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: rgba(58, 37, 6, 0.85);
+    }
+
+    .zk-durood-box {
+        background: #07382A;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+    .zk-durood-label {
+        font-size: 0.96rem;
+        font-weight: 500;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+        line-height: 1.35;
+    }
+    .zk-input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .zk-durood-input {
+        flex: 1;
+        min-width: 0;
+        background: #052B20;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        padding: 11px 14px;
+        font-size: 0.98rem;
+        color: #FFFFFF;
+        outline: none;
+        transition: border-color 0.15s ease;
+    }
+    .zk-durood-input::placeholder {
+        color: #7DA092;
+    }
+    .zk-durood-input:focus {
+        border-color: #C9A35A;
+    }
+    .zk-submit-btn {
+        background: #0F7A43;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 11px;
+        padding: 11px 22px;
+        font-size: 0.96rem;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s ease;
+    }
+    .zk-submit-btn:hover {
+        background: #128E4F;
+    }
+    .zk-submit-btn:disabled {
+        opacity: 0.65;
+        cursor: wait;
+    }
+
+    .zk-preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+    .zk-preset-btn {
+        background: #0B4031;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #E2F1EA;
+        border-radius: 999px;
+        padding: 6px 15px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .zk-preset-btn:hover,
+    .zk-preset-btn.selected {
+        border-color: #C9A35A;
+        color: #DFBA6B;
+    }
+
+    .zk-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .zk-stat-card {
+        background: #07382A;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 14px 16px;
+    }
+    .zk-stat-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9BB8AC;
+        margin-bottom: 6px;
+    }
+    .zk-stat-value {
+        font-size: 1.50rem;
+        font-weight: 800;
+        color: #E6C05A;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast feedback */
+    .zk-toast {
+        position: fixed;
+        bottom: 84px;
+        left: 50%;
+        transform: translateX(-50%) translateY(14px);
+        background: #0B4031;
+        color: #FFFFFF;
+        border: 1px solid #C9A35A;
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s ease;
+        z-index: 99999;
+    }
+    .zk-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 769px) {
+        .zikr-page-wrap {
+            padding: 36px 16px 64px;
+        }
+        .zk-toast {
+            bottom: 28px;
+        }
+    }
 </style>
+
+<section class="zikr-page-wrap">
+    <div class="zikr-shell-card">
+
+        {{-- Top Segmented Tabs --}}
+        <div class="zk-tabs" role="tablist" aria-label="Tasbeeh and Durood Modes">
+            <button type="button"
+                    class="zk-tab-btn {{ $activeTab === 'tasbeeh' ? 'active' : '' }}"
+                    data-zk-tab="tasbeeh"
+                    role="tab"
+                    aria-selected="{{ $activeTab === 'tasbeeh' ? 'true' : 'false' }}">
+                Tasbeeh
+            </button>
+            <button type="button"
+                    class="zk-tab-btn {{ $activeTab === 'durood' ? 'active' : '' }}"
+                    data-zk-tab="durood"
+                    role="tab"
+                    aria-selected="{{ $activeTab === 'durood' ? 'true' : 'false' }}">
+                Durood Participation
+            </button>
+        </div>
+
+        {{-- TAB 1: TASBEEH --}}
+        <div class="zk-panel {{ $activeTab === 'tasbeeh' ? 'active' : '' }}" id="zk-panel-tasbeeh" role="tabpanel">
+            <div class="zk-phrase-grid" id="zkPhraseGrid">
+                <button type="button"
+                        class="zk-pill active"
+                        data-zikr="subhanallah"
+                        data-arabic="سُبْحَانَ اللَّهِ">
+                    SubhanAllah
+                </button>
+                <button type="button"
+                        class="zk-pill"
+                        data-zikr="alhamdulillah"
+                        data-arabic="الْحَمْدُ لِلَّهِ">
+                    Alhamdulillah
+                </button>
+                <button type="button"
+                        class="zk-pill"
+                        data-zikr="allahu_akbar"
+                        data-arabic="اللَّهُ أَكْبَرُ">
+                    Allahu Akbar
+                </button>
+                <button type="button"
+                        class="zk-pill"
+                        data-zikr="astaghfirullah"
+                        data-arabic="أَسْتَغْفِرُ اللَّهَ">
+                    Astaghfirullah
+                </button>
+                <button type="button"
+                        class="zk-pill"
+                        data-zikr="durood_sharif"
+                        data-arabic="اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ">
+                    Durood Shareef
+                </button>
+            </div>
+
+            <div class="zk-arabic-title" id="zikrArabicDisplay">سُبْحَانَ اللَّهِ</div>
+
+            <button type="button" class="zk-tap-circle" id="tasbeehTapBtn" aria-label="Tap to count Tasbeeh">
+                <span class="zk-tap-label">COUNT</span>
+                <span class="zk-tap-num" id="sessionCount">0</span>
+            </button>
+
+            <div class="zk-limits-row" id="zkLimitsRow">
+                <button type="button" class="zk-pill active" data-limit="0">No limit</button>
+                <button type="button" class="zk-pill" data-limit="33">33</button>
+                <button type="button" class="zk-pill" data-limit="99">99</button>
+                <button type="button" class="zk-pill" data-limit="100">100</button>
+            </div>
+
+            <div class="zk-reset-wrap">
+                <button type="button" class="zk-reset-btn" id="resetTasbeehBtn">Reset</button>
+            </div>
+
+            <p class="zk-total-footer">
+                Total today and before: <strong id="tasbeehAllTimeDisplay">{{ (int) $tasbeehTotal }}</strong>
+            </p>
+        </div>
+
+        {{-- TAB 2: DUROOD PARTICIPATION --}}
+        <div class="zk-panel {{ $activeTab === 'durood' ? 'active' : '' }}" id="zk-panel-durood" role="tabpanel">
+            <div class="zk-gold-hero">
+                <div class="zk-gold-date">TODAY &middot; {{ strtoupper(\Carbon\Carbon::now()->format('D j M')) }}</div>
+                <div class="zk-gold-count" id="duroodTodayDisplay">{{ (int) $duroodToday }}</div>
+                <div class="zk-gold-sub">Durood Shareef recited today</div>
+            </div>
+
+            <div class="zk-durood-box">
+                <div class="zk-durood-label">How many Durood Shareef did you recite today?</div>
+                <div class="zk-input-row">
+                    <input type="number"
+                           id="duroodInput"
+                           class="zk-durood-input"
+                           min="1"
+                           max="100000"
+                           placeholder="e.g. 500"
+                           inputmode="numeric"
+                           aria-label="How many Durood Shareef did you recite today">
+                    <button type="button" id="duroodSubmitBtn" class="zk-submit-btn">Submit</button>
+                </div>
+
+                <div class="zk-preset-row">
+                    <button type="button" class="zk-preset-btn" data-preset="100">100</button>
+                    <button type="button" class="zk-preset-btn" data-preset="500">500</button>
+                    <button type="button" class="zk-preset-btn" data-preset="1000">1000</button>
+                    <button type="button" class="zk-preset-btn" data-preset="5000">5000</button>
+                </div>
+            </div>
+
+            <div class="zk-stats-grid">
+                <div class="zk-stat-card">
+                    <div class="zk-stat-label">THIS MONTH</div>
+                    <div class="zk-stat-value" id="duroodMonthDisplay">{{ (int) $duroodMonth }}</div>
+                </div>
+                <div class="zk-stat-card">
+                    <div class="zk-stat-label">ALL TIME</div>
+                    <div class="zk-stat-value" id="duroodAllTimeDisplay">{{ (int) $duroodAllTime }}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div id="zkToast" class="zk-toast" role="status" aria-live="polite"></div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  let count = 0;
-  let target = 33;
-  let currentZikr = "durood_sharif";
-  let unsavedCount = 0;
-  let syncTimer = null;
-  const radius = 95;
-  const circumference = 2 * Math.PI * radius; // 596.9
+    var submitUrl = "{{ route('storefront.zikr_submit') }}";
+    var csrfToken = "{{ csrf_token() }}";
 
-  const countEl = document.getElementById("sessionCount");
-  const targetLabel = document.getElementById("targetLabel");
-  const progressCircle = document.getElementById("tasbeehProgressCircle");
-  const tapBtn = document.getElementById("tasbeehTapBtn");
-  const globalCounterVal = document.getElementById("globalCounterVal");
+    var sessionCount = 0;
+    var limitTarget = 0; // 0 = No limit
+    var currentZikr = "subhanallah";
+    var unsavedCount = 0;
+    var persistedTasbeehTotal = {{ (int) $tasbeehTotal }};
+    var syncTimer = null;
+    var toastTimer = null;
 
-  function updateCircle() {
-    countEl.textContent = count;
-    const progress = Math.min(1, (count % target) / target);
-    const offset = circumference - (progress * circumference);
-    progressCircle.style.strokeDashoffset = offset;
-  }
+    var tabButtons = document.querySelectorAll(".zk-tab-btn");
+    var panels = document.querySelectorAll(".zk-panel");
+    var phraseBtns = document.querySelectorAll("#zkPhraseGrid .zk-pill");
+    var limitBtns = document.querySelectorAll("#zkLimitsRow .zk-pill");
+    var arabicDisplay = document.getElementById("zikrArabicDisplay");
+    var sessionCountEl = document.getElementById("sessionCount");
+    var tasbeehTotalEl = document.getElementById("tasbeehAllTimeDisplay");
+    var tapBtn = document.getElementById("tasbeehTapBtn");
+    var resetBtn = document.getElementById("resetTasbeehBtn");
+    var duroodInput = document.getElementById("duroodInput");
+    var duroodSubmitBtn = document.getElementById("duroodSubmitBtn");
+    var duroodTodayEl = document.getElementById("duroodTodayDisplay");
+    var duroodMonthEl = document.getElementById("duroodMonthDisplay");
+    var duroodAllTimeEl = document.getElementById("duroodAllTimeDisplay");
+    var presetBtns = document.querySelectorAll(".zk-preset-btn");
+    var toastEl = document.getElementById("zkToast");
 
-  function handleTap() {
-    count++;
-    unsavedCount++;
-    updateCircle();
-
-    // Subtle audio / haptic feel
-    if (navigator.vibrate) {
-      navigator.vibrate(20);
+    function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toastEl.classList.remove("show");
+        }, 2500);
     }
 
-    // Debounced background sync
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncZikrWithServer, 1500);
-  }
-
-  function syncZikrWithServer() {
-    if (unsavedCount <= 0) return;
-    const toSend = unsavedCount;
-    unsavedCount = 0;
-
-    fetch("{{ route('storefront.zikr_submit') }}", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-CSRF-TOKEN": "{{ csrf_token() }}",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        zikr_type: currentZikr,
-        count: toSend
-      })
-    })
-    .then(r => r.json())
-    .then(data => {
-      if (data.success) {
-        if (globalCounterVal && data.global_total) {
-          globalCounterVal.textContent = Number(data.global_total).toLocaleString();
-        }
-        if (data.coins_earned > 0) {
-          const coinStatus = document.getElementById("userCoinStatus");
-          if (coinStatus && data.coins_balance) {
-            coinStatus.innerHTML = `<svg class="taqwa-coin-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:inline-block;vertical-align:-0.18em;"><circle cx="12" cy="12" r="11" fill="#F59E0B"/><circle cx="12" cy="12" r="9.8" fill="#FFA600"/><path d="M13.4 4.8L7.4 13.1H11.5L10.6 19.2L16.6 10.9H12.5L13.4 4.8Z" fill="#FFFFFF"/></svg> ${data.coins_balance} Coins (+${data.coins_earned} earned!)`;
-          }
-        }
-      }
-    })
-    .catch(err => console.log("Sync error:", err));
-  }
-
-  tapBtn.addEventListener("click", handleTap);
-  tapBtn.addEventListener("keydown", (e) => {
-    if (e.key === " " || e.key === "Enter") {
-      e.preventDefault();
-      handleTap();
+    function updateTasbeehDisplay() {
+        sessionCountEl.textContent = sessionCount;
+        tasbeehTotalEl.textContent = persistedTasbeehTotal + unsavedCount;
     }
-  });
 
-  document.getElementById("resetTasbeehBtn").addEventListener("click", () => {
-    syncZikrWithServer();
-    count = 0;
-    updateCircle();
-  });
-
-  const targetBtn = document.getElementById("toggleTargetBtn");
-  const currentTargetDisplay = document.getElementById("currentTargetDisplay");
-  targetBtn.addEventListener("click", () => {
-    target = target === 33 ? 100 : (target === 100 ? 500 : 33);
-    targetLabel.textContent = `Goal: ${target}`;
-    currentTargetDisplay.textContent = target;
-    updateCircle();
-  });
-
-  // Selector Pills
-  const pills = document.querySelectorAll(".zikr-pill-btn");
-  pills.forEach(p => {
-    p.addEventListener("click", function() {
-      pills.forEach(btn => btn.classList.remove("active"));
-      this.classList.add("active");
-      currentZikr = this.dataset.zikr;
-      document.getElementById("zikrArabicDisplay").textContent = this.dataset.arabic;
-      document.getElementById("zikrTransDisplay").textContent = this.dataset.trans;
-      document.getElementById("zikrMeaningDisplay").textContent = this.dataset.meaning;
+    // Tab switching
+    tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var targetTab = btn.getAttribute("data-zk-tab");
+            tabButtons.forEach(function (b) {
+                var active = b.getAttribute("data-zk-tab") === targetTab;
+                b.classList.toggle("active", active);
+                b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            panels.forEach(function (p) {
+                p.classList.toggle("active", p.id === "zk-panel-" + targetTab);
+            });
+            if (window.history && window.history.replaceState) {
+                var url = new URL(window.location.href);
+                url.searchParams.set("tab", targetTab);
+                window.history.replaceState({}, "", url.toString());
+            }
+        });
     });
-  });
 
-  updateCircle();
+    function syncZikrWithServer(overrideZikr, overrideCount, callback) {
+        var zikrKey = overrideZikr || currentZikr;
+        var countToSend = typeof overrideCount === "number" ? overrideCount : unsavedCount;
+        if (countToSend <= 0) {
+            if (callback) callback(null);
+            return;
+        }
+        if (typeof overrideCount !== "number") {
+            unsavedCount = 0;
+        }
+
+        fetch(submitUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": csrfToken,
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                zikr_type: zikrKey,
+                count: countToSend
+            })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data && data.success) {
+                if (typeof data.tasbeeh_all_time === "number") {
+                    persistedTasbeehTotal = data.tasbeeh_all_time;
+                    updateTasbeehDisplay();
+                }
+                if (typeof data.durood_today === "number" && duroodTodayEl) {
+                    duroodTodayEl.textContent = data.durood_today;
+                }
+                if (typeof data.durood_month === "number" && duroodMonthEl) {
+                    duroodMonthEl.textContent = data.durood_month;
+                }
+                if (typeof data.durood_all_time === "number" && duroodAllTimeEl) {
+                    duroodAllTimeEl.textContent = data.durood_all_time;
+                }
+            }
+            if (callback) callback(data);
+        })
+        .catch(function () {
+            if (callback) callback(null);
+        });
+    }
+
+    // Tasbeeh tap
+    function handleTap() {
+        sessionCount++;
+        unsavedCount++;
+        updateTasbeehDisplay();
+
+        if (navigator.vibrate) {
+            navigator.vibrate(20);
+        }
+
+        if (limitTarget > 0 && sessionCount === limitTarget) {
+            if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+            showToast("SubhanAllah! Completed " + limitTarget + " count.");
+        }
+
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(function () {
+            syncZikrWithServer();
+        }, 1200);
+    }
+
+    tapBtn.addEventListener("click", handleTap);
+    tapBtn.addEventListener("keydown", function (e) {
+        if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            handleTap();
+        }
+    });
+
+    // Phrase switching
+    phraseBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            if (unsavedCount > 0) {
+                syncZikrWithServer(currentZikr, unsavedCount);
+                unsavedCount = 0;
+            }
+            phraseBtns.forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            currentZikr = btn.getAttribute("data-zikr");
+            arabicDisplay.textContent = btn.getAttribute("data-arabic");
+        });
+    });
+
+    // Target Limit Pills
+    limitBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            limitBtns.forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            limitTarget = parseInt(btn.getAttribute("data-limit"), 10) || 0;
+        });
+    });
+
+    // Reset Circle
+    resetBtn.addEventListener("click", function () {
+        if (unsavedCount > 0) {
+            syncZikrWithServer();
+        }
+        sessionCount = 0;
+        updateTasbeehDisplay();
+    });
+
+    // Durood Preset Pills
+    presetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            presetBtns.forEach(function (b) { b.classList.remove("selected"); });
+            btn.classList.add("selected");
+            duroodInput.value = btn.getAttribute("data-preset");
+            duroodInput.focus();
+        });
+    });
+
+    // Durood Manual Submit
+    function submitDuroodBatch() {
+        var val = parseInt(duroodInput.value, 10);
+        if (!val || val < 1) {
+            showToast("Please enter a valid number of Durood Shareef.");
+            duroodInput.focus();
+            return;
+        }
+        duroodSubmitBtn.disabled = true;
+        duroodSubmitBtn.textContent = "Saving...";
+
+        syncZikrWithServer("durood_sharif", val, function (data) {
+            duroodSubmitBtn.disabled = false;
+            duroodSubmitBtn.textContent = "Submit";
+            if (data && data.success) {
+                duroodInput.value = "";
+                presetBtns.forEach(function (b) { b.classList.remove("selected"); });
+                var msg = "MashaAllah! " + val + " Durood Shareef recorded.";
+                if (data.coins_earned > 0) {
+                    msg += " +" + data.coins_earned + " Coins earned!";
+                }
+                showToast(msg);
+            } else {
+                showToast("Could not save right now. Please try again.");
+            }
+        });
+    }
+
+    duroodSubmitBtn.addEventListener("click", submitDuroodBatch);
+    duroodInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            submitDuroodBatch();
+        }
+    });
+
+    updateTasbeehDisplay();
 });
 </script>
+
 @endsection
