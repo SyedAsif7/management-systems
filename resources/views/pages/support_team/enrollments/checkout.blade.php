@@ -3,137 +3,505 @@
 @section('title', 'Secure Checkout — ' . $course->name)
 
 @section('content')
+@php
+    $coinActive = isset($coinsBalance) && $coinsBalance > 0 && isset($coinDiscount) && $coinDiscount['discount_amount'] > 0;
+    $initialPayable = $coinActive ? $coinDiscount['final_price'] : $course->selling_price;
+@endphp
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-lg p-4" style="border-radius: 16px; border: 1.5px solid var(--border);">
-                <div class="text-center pb-3 border-bottom mb-4">
-                    <span class="badge badge-warning text-dark font-weight-bold px-3 py-1 mb-2">SECURE PAYMENT</span>
-                    <h3 class="font-weight-bold" style="color: var(--primary);">Confirm Your Enrollment</h3>
-                    <p class="text-muted small mb-0">AL-TAQWA Institute &middot; Razorpay Encrypted Gateway</p>
-                </div>
+<style>
+    .co-shell {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 16px 44px;
+    }
+    .co-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+    .co-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--primary);
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        transition: all 0.2s ease;
+    }
+    .co-back:hover {
+        background: var(--primary-surface);
+        border-color: var(--primary-light);
+        color: var(--primary-dark);
+    }
+    .co-secure-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .co-heading {
+        margin-bottom: 20px;
+    }
+    .co-heading h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 4px;
+        line-height: 1.2;
+    }
+    .co-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+    .co-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .co-card {
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 10px 28px rgba(6, 61, 46, 0.06);
+    }
+    .co-course-card {
+        border-top: 4px solid var(--primary);
+        margin-bottom: 14px;
+    }
+    .co-course-title {
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0 0 6px;
+        line-height: 1.3;
+    }
+    .co-course-sub {
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.5;
+        margin: 0 0 14px;
+    }
+    .co-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid #EFECE4;
+    }
+    .co-meta-item {
+        background: #FAF9F5;
+        border: 1px solid #EBE6D8;
+        border-radius: 10px;
+        padding: 9px 11px;
+    }
+    .co-meta-label {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 2px;
+    }
+    .co-meta-val {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.25;
+    }
+    .co-perk-card {
+        background: linear-gradient(135deg, #FCFBF7 0%, #F4EFE2 100%);
+        border: 1.5px solid rgba(201, 163, 90, 0.55);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .co-perk-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .co-perk-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.25;
+    }
+    .co-perk-sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+        line-height: 1.35;
+    }
+    .co-switch-wrap {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    .co-switch-label {
+        font-weight: 800;
+        font-size: 0.88rem;
+        color: #067647;
+        cursor: pointer;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+    .co-coupon-card {
+        background: #FFFFFF;
+        border: 1.5px dashed rgba(201, 163, 90, 0.75);
+        border-radius: 14px;
+        padding: 14px 16px;
+    }
+    .co-coupon-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+    .co-coupon-row {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+    }
+    .co-coupon-input {
+        flex: 1;
+        min-width: 0;
+        border: 1.5px solid #D5DDD9;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink);
+    }
+    .co-coupon-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(6, 61, 46, 0.08);
+    }
+    .co-apply-btn {
+        background: var(--primary-surface);
+        color: var(--primary);
+        border: 1.5px solid var(--primary);
+        border-radius: 10px;
+        padding: 8px 18px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .co-apply-btn:hover {
+        background: var(--primary);
+        color: #FFFFFF;
+    }
+    .co-summary-card {
+        position: sticky;
+        top: 90px;
+    }
+    .co-summary-title {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #EFECE4;
+    }
+    .co-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+        font-variant-numeric: tabular-nums;
+    }
+    .co-line-label {
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .co-line-val {
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+    }
+    .co-line-discount .co-line-label,
+    .co-line-discount .co-line-val {
+        color: #067647;
+        font-weight: 700;
+    }
+    .co-coupon-tag {
+        display: inline-block;
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+    .co-total-box {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 0 16px;
+        margin-top: 8px;
+        border-top: 1.5px solid #E5E0D5;
+    }
+    .co-total-label {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+    .co-total-val {
+        font-family: var(--font-sans);
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--primary);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+    }
+    .co-notice {
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        color: #92400E;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 0.79rem;
+        line-height: 1.45;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .co-pay-btn {
+        width: 100%;
+        padding: 13px 18px;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-variant-numeric: tabular-nums;
+    }
+    .co-pay-btn:disabled {
+        opacity: 0.58;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    .co-trust {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    @media (max-width: 900px) {
+        .co-grid {
+            grid-template-columns: 1fr;
+        }
+        .co-summary-card {
+            position: static;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .co-shell {
+            padding: 18px 12px 32px;
+        }
+        .co-card {
+            padding: 16px;
+        }
+        .co-meta-grid {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        .co-perk-card {
+            flex-wrap: wrap;
+        }
+    }
+</style>
 
-                <!-- Order Details Card -->
-                <div class="bg-light p-3 rounded mb-4" style="border: 1px solid var(--border);">
-                    <h5 class="font-weight-bold text-dark mb-1">{{ $course->name }}</h5>
-                    <p class="small text-muted mb-2">{{ $course->subtitle }}</p>
-                    <div class="d-flex justify-content-between text-muted small">
-                        <span>Cohort / Batch:</span>
-                        <strong class="text-dark">{{ $batch ? $batch->name : 'Upcoming Cohort' }}</strong>
+<div class="co-shell">
+    <div class="co-topbar">
+        <a href="{{ route('storefront.course_detail', $course->slug) }}" class="co-back">
+            <span>&larr;</span> Back to Course
+        </a>
+        <span class="co-secure-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Secure Checkout
+        </span>
+    </div>
+
+    <div class="co-heading">
+        <h1>Confirm Your Enrollment</h1>
+        <p>Review your program summary, apply Taqwa Coins or a promo code, and finish in one step.</p>
+    </div>
+
+    <div class="co-grid">
+        {{-- Left Column: Course Summary & Savings --}}
+        <div>
+            <div class="co-card co-course-card">
+                <h2 class="co-course-title">{{ $course->name }}</h2>
+                @if($course->subtitle)
+                    <p class="co-course-sub">{{ $course->subtitle }}</p>
+                @endif
+
+                <div class="co-meta-grid">
+                    <div class="co-meta-item">
+                        <span class="co-meta-label">Cohort / Batch</span>
+                        <span class="co-meta-val">{{ $batch ? $batch->name : 'Upcoming Cohort' }}</span>
                     </div>
-                    <div class="d-flex justify-content-between text-muted small mt-1">
-                        <span>Program Duration:</span>
-                        <strong class="text-dark">{{ $course->duration_label ?: 'Standard' }}</strong>
+                    <div class="co-meta-item">
+                        <span class="co-meta-label">Duration</span>
+                        <span class="co-meta-val">{{ $course->duration_label ?: 'Standard' }}</span>
                     </div>
-                    <div class="d-flex justify-content-between text-muted small mt-1">
-                        <span>Fee Structure:</span>
-                        <strong class="text-dark text-capitalize">{{ str_replace('_', ' ', $course->fee_type) }}</strong>
+                    <div class="co-meta-item">
+                        <span class="co-meta-label">Fee Plan</span>
+                        <span class="co-meta-val text-capitalize">{{ str_replace('_', ' ', $course->fee_type) }}</span>
                     </div>
                 </div>
 
                 @if($course->fee_type === 'refundable_deposit')
-                    <div class="alert alert-info py-2 px-3 small mb-4" style="background: #EAF4F0; border-color: var(--primary-light); color: var(--primary-dark);">
-                        <i class="fas fa-undo-alt mr-1"></i> <strong>100% Refundable:</strong> Score &ge;{{ $course->refund_threshold_percentage }}% on the final workshop assessment to receive a full refund.
+                    <div class="alert alert-info py-2 px-3 small mt-3 mb-0" style="background: #EAF4F0; border-color: var(--primary-light); color: var(--primary-dark); border-radius: 10px;">
+                        <strong>100% Refundable:</strong> Score &ge;{{ $course->refund_threshold_percentage }}% on the final assessment to receive a full refund.
                     </div>
                 @endif
+            </div>
 
-                <!-- Taqwa Coin Redemption -->
-                @if(isset($coinsBalance) && $coinsBalance > 0 && isset($coinDiscount) && $coinDiscount['discount_amount'] > 0)
-                <div class="card p-3 mb-4" style="background: linear-gradient(135deg, #FAF9F5 0%, #F3EFE6 100%); border: 1.5px solid var(--gold); border-radius: 12px;">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
-                            <span style="margin-right: 10px; display: inline-flex; align-items: center;">@include('partials.coin_icon', ['size' => 24])</span>
-                            <div>
-                                <strong class="d-block text-dark" style="font-size: 0.92rem;">Redeem Taqwa Coins</strong>
-                                <small class="text-muted">You have <strong>{{ $coinsBalance }} Coins</strong>. (10 Coins = ₹1, up to 20% off)</small>
-                            </div>
-                        </div>
-                        <div class="custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" id="redeemCoinsSwitch" checked>
-                            <label class="custom-control-label font-weight-bold text-success" for="redeemCoinsSwitch" style="cursor: pointer;">
-                                -₹{{ number_format($coinDiscount['discount_amount'], 2) }}
-                            </label>
+            @if($coinActive)
+                <div class="co-perk-card">
+                    <div class="co-perk-left">
+                        <span style="display: inline-flex; align-items: center; flex-shrink: 0;">@include('partials.coin_icon', ['size' => 26])</span>
+                        <div>
+                            <div class="co-perk-title">Redeem Taqwa Coins</div>
+                            <div class="co-perk-sub">Balance: <strong>{{ $coinsBalance }} Coins</strong> (10 Coins = ₹1, up to 20% off)</div>
                         </div>
                     </div>
-                </div>
-                @endif
-
-                <!-- Promotional Coupon Box -->
-                <div class="card p-3 mb-4" style="background: #FFFFFF; border: 1.5px dashed var(--gold); border-radius: 12px;">
-                    <label class="font-weight-bold text-dark small mb-2 d-flex justify-content-between align-items-center">
-                        <span><i class="fas fa-ticket-alt mr-1 text-warning"></i> Have a Promotional Coupon?</span>
-                        <span id="couponStatusBadge" class="d-none badge badge-success">APPLIED</span>
-                    </label>
-                    <div class="input-group">
-                        <input type="text" id="couponCodeInput" class="form-control text-uppercase font-family-monospace" placeholder="e.g. TAQWA50" style="letter-spacing: 1px;">
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-success font-weight-bold" type="button" id="btnApplyCoupon" onclick="applyCouponCode()">
-                                Apply
-                            </button>
-                        </div>
-                    </div>
-                    <div id="couponMessage" class="small mt-1 d-none font-weight-semibold"></div>
-                </div>
-
-                <!-- Payment Breakdown -->
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Course Tuition:</span>
-                        <span>₹{{ number_format($course->selling_price, 2) }}</span>
-                    </div>
-
-                    @if(isset($coinDiscount) && $coinDiscount['discount_amount'] > 0)
-                    <div class="d-flex justify-content-between mb-2" id="coinDiscountRow">
-                        <span class="text-success font-weight-bold">
-                            @include('partials.coin_icon', ['size' => 15]) Taqwa Coin Discount ({{ $coinDiscount['coins_used'] }} Coins):
-                        </span>
-                        <span class="text-success font-weight-bold" id="coinDiscountAmountDisplay">-₹{{ number_format($coinDiscount['discount_amount'], 2) }}</span>
-                    </div>
-                    @endif
-
-                    <div class="d-flex justify-content-between mb-2 d-none" id="couponDiscountRow">
-                        <span class="text-success font-weight-bold">
-                            <i class="fas fa-ticket-alt mr-1"></i> Coupon Discount (<span id="couponCodeDisplay"></span>):
-                        </span>
-                        <span class="text-success font-weight-bold" id="couponDiscountDisplay">-₹0.00</span>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">GST & Taxes:</span>
-                        <span class="text-success font-weight-bold">Included</span>
-                    </div>
-                    <hr>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h5 class="font-weight-bold mb-0">Total Payable:</h5>
-                        <h4 class="font-weight-bold mb-0" id="totalPayableDisplay" style="color: var(--primary);">
-                            ₹{{ number_format(isset($coinDiscount) && $coinDiscount['discount_amount'] > 0 ? $coinDiscount['final_price'] : $course->selling_price, 2) }}
-                        </h4>
+                    <div class="custom-control custom-switch co-switch-wrap">
+                        <input type="checkbox" class="custom-control-input" id="redeemCoinsSwitch" checked>
+                        <label class="custom-control-label co-switch-label" for="redeemCoinsSwitch">
+                            -₹{{ number_format($coinDiscount['discount_amount'], 2) }}
+                        </label>
                     </div>
                 </div>
+            @endif
 
-                @if(empty($razorpayConfigured) && (float) $course->selling_price > 0)
-                <div class="alert alert-warning small mb-3" id="razorpayConfigAlert">
-                    <i class="fas fa-exclamation-triangle mr-1"></i>
-                    Online card/UPI payments are currently unavailable because payment gateway credentials are not configured. Paid checkouts are disabled until configured (100% free coupons still work).
+            <div class="co-coupon-card">
+                <div class="co-coupon-head">
+                    <span>Have a Promotional Coupon?</span>
+                    <span id="couponStatusBadge" class="d-none badge badge-success">APPLIED</span>
                 </div>
-                @endif
-
-                <div id="checkoutErrorAlert" class="alert alert-danger small d-none mb-3" role="alert"></div>
-
-                <!-- Razorpay Checkout Trigger -->
-                <button id="rzp-button" class="btn btn-gold btn-lg btn-block font-weight-bold shadow mb-3" {{ (empty($razorpayConfigured) && (float) (isset($coinDiscount) && $coinDiscount['discount_amount'] > 0 ? $coinDiscount['final_price'] : $course->selling_price) > 0) ? 'disabled' : '' }}>
-                    <i class="fas fa-lock mr-2"></i> <span id="payButtonText">Pay ₹{{ number_format(isset($coinDiscount) && $coinDiscount['discount_amount'] > 0 ? $coinDiscount['final_price'] : $course->selling_price, 2) }} via Razorpay</span>
-                </button>
-
-                <div class="text-center">
-                    <small class="text-muted">
-                        <i class="fab fa-google-pay mr-2 fa-lg"></i>
-                        <i class="fab fa-amazon-pay mr-2 fa-lg"></i>
-                        <i class="fas fa-credit-card mr-2 fa-lg"></i>
-                        UPI / NetBanking / Cards Encrypted
-                    </small>
+                <div class="co-coupon-row">
+                    <input type="text" id="couponCodeInput" class="co-coupon-input" placeholder="E.G. TAQWA50">
+                    <button class="co-apply-btn" type="button" id="btnApplyCoupon" onclick="applyCouponCode()">
+                        Apply
+                    </button>
                 </div>
+                <div id="couponMessage" class="small mt-2 d-none font-weight-semibold"></div>
+            </div>
+        </div>
+
+        {{-- Right Column: Payment Breakdown & CTA --}}
+        <div class="co-card co-summary-card">
+            <div class="co-summary-title">Order Summary</div>
+
+            <div class="co-line">
+                <span class="co-line-label">Course Tuition</span>
+                <span class="co-line-val">₹{{ number_format($course->selling_price, 2) }}</span>
+            </div>
+
+            @if(isset($coinDiscount) && $coinDiscount['discount_amount'] > 0)
+                <div class="co-line co-line-discount" id="coinDiscountRow">
+                    <span class="co-line-label">
+                        @include('partials.coin_icon', ['size' => 15])
+                        Taqwa Coins ({{ $coinDiscount['coins_used'] }})
+                    </span>
+                    <span class="co-line-val" id="coinDiscountAmountDisplay">-₹{{ number_format($coinDiscount['discount_amount'], 2) }}</span>
+                </div>
+            @endif
+
+            <div class="co-line co-line-discount d-none" id="couponDiscountRow">
+                <span class="co-line-label">
+                    Coupon <span id="couponCodeDisplay" class="co-coupon-tag"></span>
+                </span>
+                <span class="co-line-val" id="couponDiscountDisplay">-₹0.00</span>
+            </div>
+
+            <div class="co-line">
+                <span class="co-line-label">GST &amp; Taxes</span>
+                <span class="co-line-val text-success">Included</span>
+            </div>
+
+            <div class="co-total-box">
+                <span class="co-total-label">Total Payable</span>
+                <span class="co-total-val" id="totalPayableDisplay">₹{{ number_format($initialPayable, 2) }}</span>
+            </div>
+
+            @if(empty($razorpayConfigured) && (float) $course->selling_price > 0)
+                <div class="co-notice" id="razorpayConfigAlert">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>Online payments are temporarily offline during gateway setup. 100% free promo coupons can still enroll immediately.</span>
+                </div>
+            @endif
+
+            <div id="checkoutErrorAlert" class="alert alert-danger small d-none mb-3" role="alert"></div>
+
+            <button id="rzp-button" class="btn btn-gold co-pay-btn" {{ (empty($razorpayConfigured) && (float) $initialPayable > 0) ? 'disabled' : '' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span id="payButtonText">Pay ₹{{ number_format($initialPayable, 2) }} via Razorpay</span>
+            </button>
+
+            <div class="co-trust">
+                UPI &middot; NetBanking &middot; Cards &middot; Encrypted via Razorpay
             </div>
         </div>
     </div>

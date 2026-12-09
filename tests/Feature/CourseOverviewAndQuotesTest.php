@@ -120,6 +120,27 @@ class CourseOverviewAndQuotesTest extends TestCase
         $generalPage->assertDontSee('sisters-course-study.jpg');
     }
 
+    public function test_checkout_page_renders_structured_two_column_summary_without_empty_parentheses()
+    {
+        $student = \App\User::forceCreate([
+            'name' => 'Checkout Student',
+            'email' => 'checkout@altaqwa.test',
+            'user_type' => 'student',
+            'coins_balance' => 116,
+            'phone' => '9876543210',
+            'password' => bcrypt('secret123'),
+        ]);
+
+        $res = $this->actingAs($student)->get('/enrollments/checkout/' . $this->sistersCourse->slug);
+        $res->assertStatus(200);
+        $res->assertSee('Confirm Your Enrollment');
+        $res->assertSee('Order Summary');
+        $res->assertSee('Redeem Taqwa Coins');
+        $res->assertSee('Total Payable');
+        $res->assertSee('co-grid');
+        $res->assertDontSee('Coupon Discount (<span id="couponCodeDisplay"></span>):', false);
+    }
+
     protected function createSchema()
     {
         Schema::create('class_types', function (Blueprint $table) {
@@ -177,6 +198,8 @@ class CourseOverviewAndQuotesTest extends TestCase
             $table->string('name');
             $table->string('email')->unique();
             $table->string('user_type')->default('student');
+            $table->integer('coins_balance')->default(50);
+            $table->string('phone')->nullable();
             $table->string('password')->nullable();
             $table->timestamps();
         });
