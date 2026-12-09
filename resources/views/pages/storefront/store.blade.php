@@ -5,177 +5,389 @@
 @section('content')
 
 <style>
-    .st-admin-shell {
-        background: #FFFFFF;
+    .st-admin-shell,
+    .st-store-shell {
+        background: var(--cream, #FAF9F5);
         min-height: 75vh;
-        padding: 28px 0 84px;
+        padding-bottom: 84px;
     }
+
+    /* Unified AL-TAQWA Emerald & Gold Header Banner */
+    .store-hero-bar {
+        background: linear-gradient(135deg, #03251C 0%, #063D2E 60%, #0B5742 100%);
+        border-bottom: 3px solid #C9A35A;
+        color: #FFFFFF;
+        padding: 24px 0;
+        position: relative;
+    }
+    .store-hero-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(201, 163, 90, 0.14) 1px, transparent 1px);
+        background-size: 22px 22px;
+        pointer-events: none;
+    }
+    .store-hero-bar > .container {
+        position: relative;
+        z-index: 2;
+    }
+    .st-hero-title {
+        font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+        font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+        font-weight: 700;
+        color: #FFFFFF;
+        margin: 0 0 4px;
+        line-height: 1.2;
+    }
+    .st-hero-sub {
+        color: #D3E6DC;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+    .st-breadcrumb {
+        font-size: 0.78rem;
+        color: #BED8CC;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .st-breadcrumb a {
+        color: #E2EEE8;
+        text-decoration: none;
+    }
+    .st-breadcrumb a:hover {
+        color: #DFBA6B;
+    }
+    .st-back-dash-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: 9999px;
+        border: 1.5px solid rgba(201, 163, 90, 0.65);
+        background: rgba(255, 255, 255, 0.08);
+        color: #F7E7B4 !important;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    .st-back-dash-btn:hover {
+        background: #C9A35A;
+        color: #03251C !important;
+        border-color: #C9A35A;
+    }
+
+    /* Mode Switcher Bar */
     .st-mode-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 22px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #E5E7EB;
+        margin: 22px 0 20px;
     }
     .st-mode-pills {
         display: inline-flex;
+        flex-wrap: wrap;
         gap: 6px;
-        background: #F1F5F9;
-        padding: 4px;
-        border-radius: 10px;
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        padding: 5px;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(6, 61, 46, 0.05);
     }
     .st-mode-pill {
-        padding: 7px 14px;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #475569 !important;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #4A5F55 !important;
         text-decoration: none !important;
-        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .st-mode-pill:hover {
+        background: #F0F6F3;
+        color: #063D2E !important;
     }
     .st-mode-pill.active {
-        background: #063D2E;
+        background: linear-gradient(135deg, #063D2E 0%, #0B5742 100%);
         color: #FFFFFF !important;
-        box-shadow: 0 2px 6px rgba(6, 61, 46, 0.2);
+        box-shadow: 0 4px 12px rgba(6, 61, 46, 0.22);
     }
 
-    /* Digital Products Table View (Screenshot 1) */
+    /* Structured Card Panel (Matches Checkout & Detail Panels) */
+    .st-panel-card {
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        border-top: 4px solid #063D2E;
+        border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(6, 61, 46, 0.06);
+        overflow: hidden;
+    }
+    .st-panel-card--gold {
+        border-top-color: #C9A35A;
+    }
+
+    /* Quick KPI Summary Row */
+    .dp-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .dp-stat-box {
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 14px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 4px 14px rgba(6, 61, 46, 0.04);
+    }
+    .dp-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #ECFDF5;
+        color: #063D2E;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid #A7F3D0;
+    }
+    .dp-stat-icon--gold {
+        background: #FCF7E8;
+        color: #8C6A23;
+        border-color: rgba(201, 163, 90, 0.45);
+    }
+    .dp-stat-num {
+        font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #063D2E;
+        line-height: 1.1;
+    }
+    .dp-stat-lbl {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #5F7369;
+        margin-top: 2px;
+    }
+
+    /* Digital Products Card Header & Primary CTA */
     .dp-header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 14px;
-        margin-bottom: 22px;
+        gap: 16px;
+        padding: 20px 24px;
+        border-bottom: 1.5px solid #EFECE4;
+        background: #FFFFFF;
     }
     .dp-title {
-        font-family: var(--font-sans, 'Inter', sans-serif);
+        font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
         font-size: 1.45rem;
         font-weight: 700;
-        color: #111827;
+        color: #063D2E;
         margin: 0 0 4px;
     }
     .dp-sub {
-        color: #6B7280;
-        font-size: 0.90rem;
+        color: #5F7369;
+        font-size: 0.88rem;
         margin: 0;
     }
     .dp-add-btn {
-        background: #6D5BD0;
+        background: linear-gradient(135deg, #063D2E 0%, #0B5742 100%);
         color: #FFFFFF !important;
-        border: none;
-        border-radius: 8px;
-        padding: 10px 20px;
-        font-size: 0.88rem;
-        font-weight: 600;
+        border: 1.5px solid #063D2E;
+        border-radius: 9999px;
+        padding: 10px 22px;
+        font-size: 0.86rem;
+        font-weight: 700;
         text-decoration: none !important;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        box-shadow: 0 4px 12px rgba(109, 91, 208, 0.22);
-        transition: background 0.15s ease;
+        gap: 7px;
+        box-shadow: 0 4px 14px rgba(6, 61, 46, 0.22);
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        cursor: pointer;
     }
     .dp-add-btn:hover {
-        background: #5A48BE;
+        background: linear-gradient(135deg, #0B5742 0%, #0E6B4F 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(6, 61, 46, 0.3);
     }
+    .dp-add-btn--gold {
+        background: linear-gradient(135deg, #C9A35A 0%, #DFBA6B 100%);
+        color: #03251C !important;
+        border-color: #C9A35A;
+        box-shadow: 0 4px 14px rgba(201, 163, 90, 0.35);
+    }
+    .dp-add-btn--gold:hover {
+        background: linear-gradient(135deg, #DFBA6B 0%, #EBD08C 100%);
+    }
+
+    /* Digital Products Table */
     .dp-table-wrap {
         background: #FFFFFF;
-        border: 1px solid #F1F5F9;
-        border-radius: 12px;
         overflow-x: auto;
     }
     .dp-table {
         width: 100%;
+        min-width: 640px;
         border-collapse: collapse;
         margin: 0;
     }
     .dp-table thead th {
-        background: #F8FAFC;
-        color: #4338CA;
-        font-size: 0.83rem;
-        font-weight: 700;
-        padding: 13px 16px;
-        border-bottom: 1px solid #E5E7EB;
+        background: #FAF9F5;
+        color: #063D2E;
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 13px 20px;
+        border-bottom: 1.5px solid #E5E0D5;
         white-space: nowrap;
     }
     .dp-table tbody td {
-        padding: 14px 16px;
-        border-bottom: 1px solid #F1F5F9;
-        color: #374151;
+        padding: 15px 20px;
+        border-bottom: 1px solid #EFECE4;
+        color: #14261F;
         font-size: 0.90rem;
         vertical-align: middle;
     }
+    .dp-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .dp-table tbody tr:hover td {
+        background: #FCFBF8;
+    }
+    .dp-type-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        background: #F0F6F3;
+        border: 1px solid #D3E6DC;
+        color: #063D2E;
+        font-size: 0.76rem;
+        font-weight: 700;
+    }
     .dp-status-badge {
-        display: inline-block;
-        border: none;
-        border-radius: 6px;
-        padding: 4px 11px;
-        font-size: 0.78rem;
-        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 9999px;
+        padding: 4px 12px;
+        font-size: 0.76rem;
+        font-weight: 700;
         cursor: pointer;
+        transition: all 0.15s ease;
     }
     .dp-status-published {
-        background: #DCFCE7;
-        color: #166534;
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
     }
     .dp-status-unpublished {
-        background: #64748B;
-        color: #FFFFFF;
+        background: #F3EFE6;
+        color: #5F7369;
+        border: 1px solid #DED8CA;
     }
     .dp-action-icon {
-        background: transparent;
-        border: none;
-        color: #6B7280;
-        padding: 5px 6px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #FAF9F5;
+        border: 1px solid #E5E0D5;
+        color: #2D433A;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        font-size: 0.95rem;
+        font-size: 0.85rem;
         text-decoration: none !important;
-        transition: color 0.15s ease;
+        transition: all 0.15s ease;
     }
     .dp-action-icon:hover {
-        color: #111827;
+        background: #063D2E;
+        border-color: #063D2E;
+        color: #FFFFFF;
     }
     .dp-action-icon.delete:hover {
-        color: #DC2626;
+        background: #DC2626;
+        border-color: #DC2626;
+        color: #FFFFFF;
+    }
+    .dp-table-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 24px;
+        background: #FAF9F5;
+        border-top: 1.5px solid #EFECE4;
     }
 
-    /* What would you like to create? Form (Screenshot 2) */
+    /* Creation Form Panel */
     .dp-create-wrap {
-        max-width: 920px;
+        max-width: 960px;
         margin: 0 auto;
-        padding: 10px 0 30px;
+    }
+    .dp-create-card {
+        padding: 28px;
     }
     .dp-create-heading {
         text-align: center;
-        font-family: var(--font-sans, 'Inter', sans-serif);
-        font-size: 1.45rem;
+        font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+        font-size: 1.65rem;
         font-weight: 700;
-        color: #4338CA;
+        color: #063D2E;
+        margin-bottom: 6px;
+    }
+    .dp-create-sub {
+        text-align: center;
+        color: #5F7369;
+        font-size: 0.88rem;
         margin-bottom: 24px;
     }
     .dp-label {
-        font-size: 0.84rem;
-        font-weight: 600;
-        color: #374151;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #14261F;
         margin-bottom: 6px;
         display: block;
     }
     .dp-input {
         width: 100%;
-        border: 1px solid #D1D5DB;
-        border-radius: 8px;
+        border: 1.5px solid #D5DDD9;
+        border-radius: 10px;
         padding: 10px 14px;
-        font-size: 0.92rem;
-        color: #111827;
+        font-size: 0.90rem;
+        color: #14261F;
         background: #FFFFFF;
         outline: none;
-        transition: border-color 0.15s ease;
+        transition: all 0.15s ease;
     }
     .dp-input:focus {
-        border-color: #6D5BD0;
+        border-color: #063D2E;
+        box-shadow: 0 0 0 3px rgba(6, 61, 46, 0.08);
     }
     .dp-type-grid {
         display: grid;
@@ -187,6 +399,14 @@
         .dp-type-grid {
             grid-template-columns: repeat(2, 1fr);
         }
+        .dp-stats-row {
+            grid-template-columns: 1fr;
+        }
+        .dp-header,
+        .dp-create-card,
+        .dp-table-footer {
+            padding: 18px 16px;
+        }
     }
     @media (max-width: 520px) {
         .dp-type-grid {
@@ -194,62 +414,67 @@
         }
     }
     .dp-type-card {
-        border: 1px solid #E5E7EB;
-        border-radius: 10px;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 14px;
         padding: 16px;
-        background: #FFFFFF;
+        background: #FAF9F5;
         display: flex;
         align-items: flex-start;
         gap: 12px;
         cursor: pointer;
         text-align: left;
-        transition: all 0.16s ease;
+        transition: all 0.18s ease;
     }
     .dp-type-card:hover {
-        border-color: #A5B4FC;
-        background: #FAFAFF;
+        border-color: #0B5742;
+        background: #F4FAF7;
     }
     .dp-type-card.selected {
-        border: 1.5px solid #6D5BD0;
-        background: #F9F8FF;
-        box-shadow: 0 2px 10px rgba(109, 91, 208, 0.12);
+        border: 1.5px solid #063D2E;
+        background: #ECFDF5;
+        box-shadow: 0 0 0 2px rgba(6, 61, 46, 0.14);
     }
     .dp-type-icon {
-        font-size: 1.35rem;
-        color: #4B5563;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #FFFFFF;
+        border: 1px solid #E5E0D5;
+        color: #063D2E;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
         flex-shrink: 0;
-        margin-top: 2px;
     }
-    .dp-type-card.selected .dp-type-icon,
+    .dp-type-card.selected .dp-type-icon {
+        background: #063D2E;
+        border-color: #063D2E;
+        color: #DFBA6B;
+    }
     .dp-type-card.selected .dp-type-name {
-        color: #5B48C4;
+        color: #063D2E;
     }
     .dp-type-name {
-        font-size: 0.98rem;
-        font-weight: 600;
-        color: #4B5563;
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: #14261F;
         margin-bottom: 3px;
     }
     .dp-type-desc {
         font-size: 0.77rem;
-        color: #6B7280;
-        line-height: 1.35;
+        color: #5F7369;
+        line-height: 1.4;
     }
     .dp-details-box {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 20px;
+        background: #FAF9F5;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 14px;
+        padding: 22px;
         margin-top: 8px;
     }
 
     /* Customer Storefront Styles */
-    .store-hero-bar {
-        background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%);
-        border-bottom: 2px solid #C9A35A;
-        color: #FFFFFF;
-        padding: 18px 0;
-    }
     .store-coin-pill {
         display: inline-flex;
         align-items: center;
@@ -270,29 +495,80 @@
     }
     .store-type-chip {
         background: #FFFFFF;
-        border: 1px solid #CBD5E1;
-        color: #334155 !important;
+        border: 1.5px solid #E5E0D5;
+        color: #2D433A !important;
         border-radius: 999px;
-        padding: 5px 14px;
+        padding: 6px 15px;
         font-size: 0.82rem;
-        font-weight: 600;
+        font-weight: 700;
         text-decoration: none !important;
         transition: all 0.15s ease;
+    }
+    .store-type-chip:hover {
+        border-color: #063D2E;
+        color: #063D2E !important;
     }
     .store-type-chip.active {
         background: #063D2E;
         border-color: #063D2E;
         color: #FFFFFF !important;
+        box-shadow: 0 3px 10px rgba(6, 61, 46, 0.18);
+    }
+    .st-search-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .st-search-form .st-search-input {
+        flex: 1 1 210px;
+        width: 220px;
+        min-width: 180px;
+        height: 38px;
+        border-radius: 10px;
+        padding: 7px 13px;
+        border: 1.5px solid #D5DDD9;
+        background: #FFFFFF;
+        color: #14261F;
+    }
+    .st-search-form .st-sort-select {
+        width: auto;
+        min-width: 152px;
+        height: 38px;
+        line-height: 1.4;
+        font-size: 0.86rem;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 6px 12px;
+        border: 1.5px solid #D5DDD9;
+        color: #14261F;
+        cursor: pointer;
+        flex-shrink: 0;
+        background: #FFFFFF;
+    }
+    .st-search-form .st-search-btn {
+        height: 38px;
+        border-radius: 10px;
+        padding: 0 16px;
+        background: #063D2E;
+        color: #FFFFFF;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .dp-empty-state {
+        padding: 42px 20px;
+        text-align: center;
+        background: #FFFFFF;
     }
     .store-pdf-card {
         border: 1.5px solid #E5E0D5;
-        border-radius: 14px;
+        border-radius: 16px;
         overflow: hidden;
         background: #FFFFFF;
         height: 100%;
         display: flex;
         flex-direction: column;
-        box-shadow: 0 4px 14px rgba(6, 61, 46, 0.06);
+        box-shadow: 0 6px 20px rgba(6, 61, 46, 0.06);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .store-pdf-card:hover {
@@ -382,18 +658,38 @@
 
 @if(!empty($isStaff) && in_array($activeTab ?? 'manage', ['manage', 'create']))
     {{-- ================================================================
-         ADMIN / TEACHER DIGITAL PRODUCTS STUDIO (Screenshots 1 & 2)
+         ADMIN / TEACHER DIGITAL PRODUCTS STUDIO
          ================================================================ --}}
+    <div class="store-hero-bar">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 14px;">
+                <div>
+                    <div class="st-breadcrumb">
+                        <a href="{{ route('dashboard') }}">Dashboard</a>
+                        <span>/</span>
+                        <span style="color: #DFBA6B; font-weight: 700;">Digital Store Studio</span>
+                    </div>
+                    <h1 class="st-hero-title">AL-TAQWA Digital Products Studio</h1>
+                    <p class="st-hero-sub">Create, organize, and publish study PDFs, video workshops, Islamic guides, and coin-exclusive resources.</p>
+                </div>
+                <a href="{{ route('dashboard') }}" class="st-back-dash-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
     <div class="st-admin-shell">
         <div class="container">
             @if(session('flash_success'))
-                <div class="alert alert-success border-0 mb-3" style="border-radius: 8px;">{{ session('flash_success') }}</div>
+                <div class="alert alert-success border-0 mt-3 mb-2 shadow-sm" style="border-radius: 12px;">{{ session('flash_success') }}</div>
             @endif
             @if(session('flash_danger'))
-                <div class="alert alert-danger border-0 mb-3" style="border-radius: 8px;">{{ session('flash_danger') }}</div>
+                <div class="alert alert-danger border-0 mt-3 mb-2 shadow-sm" style="border-radius: 12px;">{{ session('flash_danger') }}</div>
             @endif
             @if($errors->any())
-                <div class="alert alert-danger border-0 mb-3" style="border-radius: 8px;">
+                <div class="alert alert-danger border-0 mt-3 mb-2 shadow-sm" style="border-radius: 12px;">
                     @foreach($errors->all() as $err)
                         <div>{{ $err }}</div>
                     @endforeach
@@ -403,24 +699,26 @@
             <div class="st-mode-bar">
                 <div class="st-mode-pills">
                     <a href="{{ route('storefront.store', ['tab' => 'manage']) }}" class="st-mode-pill {{ ($activeTab ?? '') === 'manage' ? 'active' : '' }}">
-                        <i class="fas fa-list-ul mr-1"></i> Digital Products
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Digital Products
                     </a>
                     <a href="{{ route('storefront.store', ['tab' => 'create']) }}" class="st-mode-pill {{ ($activeTab ?? '') === 'create' ? 'active' : '' }}">
-                        <i class="fas fa-plus mr-1"></i> Add Product
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add Product
                     </a>
                     <a href="{{ route('storefront.store', ['tab' => 'all']) }}" class="st-mode-pill">
-                        <i class="fas fa-store mr-1"></i> Preview Storefront
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Preview Storefront
                     </a>
                 </div>
-                <a href="{{ route('dashboard') }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;">
-                    <i class="fas fa-arrow-left mr-1"></i> Dashboard
-                </a>
             </div>
 
             @if(($activeTab ?? 'manage') === 'create')
-                {{-- SCREENSHOT 2: "What would you like to create?" --}}
+                {{-- "What would you like to create?" Form --}}
                 <div class="dp-create-wrap">
-                    <h2 class="dp-create-heading">What would you like to create?</h2>
+                    <div class="st-panel-card st-panel-card--gold dp-create-card">
+                        <h2 class="dp-create-heading">What would you like to create?</h2>
+                        <p class="dp-create-sub">Select a format, set the Taqwa Coin unlock price, and publish directly to the Student Store.</p>
 
                     <form action="{{ route('storefront.store.upload') }}" method="POST" enctype="multipart/form-data" id="dpCreateForm">
                         @csrf
@@ -559,124 +857,181 @@
                             </div>
 
                             <div class="d-flex justify-content-end" style="gap: 10px;">
-                                <a href="{{ route('storefront.store', ['tab' => 'manage']) }}" class="btn btn-light border px-4" style="border-radius: 8px; font-weight: 600;">Cancel</a>
-                                <button type="submit" class="dp-add-btn">Create Digital Product</button>
+                                <a href="{{ route('storefront.store', ['tab' => 'manage']) }}" class="btn btn-outline-secondary px-4" style="border-radius: 9999px; font-weight: 700;">Cancel</a>
+                                <button type="submit" class="dp-add-btn dp-add-btn--gold">Create Digital Product</button>
                             </div>
                         </div>
                     </form>
+                    </div>
                 </div>
             @else
-                {{-- SCREENSHOT 1: "Digital Products" Table --}}
-                <div class="dp-header">
-                    <div>
-                        <h1 class="dp-title">Digital Products</h1>
-                        <p class="dp-sub">Create digital downloads like ebooks, workbooks, guides, and more.</p>
+                {{-- Digital Products Overview Stats + Structured Table Card --}}
+                @php
+                    $totalListed = method_exists($manageProducts, 'total') ? (int) $manageProducts->total() : $manageProducts->count();
+                    $publishedCount = $manageProducts->where('is_active', true)->count();
+                    $totalSalesCount = $manageProducts->sum(function ($m) { return isset($m->purchases_count) ? (int) $m->purchases_count : 0; });
+                @endphp
+
+                <div class="dp-stats-row">
+                    <div class="dp-stat-box">
+                        <span class="dp-stat-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        </span>
+                        <div>
+                            <div class="dp-stat-num">{{ $totalListed }}</div>
+                            <div class="dp-stat-lbl">Total Products</div>
+                        </div>
                     </div>
-                    <a href="{{ route('storefront.store', ['tab' => 'create']) }}" class="dp-add-btn">
-                        + Add Digital Product
-                    </a>
+                    <div class="dp-stat-box">
+                        <span class="dp-stat-icon dp-stat-icon--gold" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </span>
+                        <div>
+                            <div class="dp-stat-num">{{ $publishedCount }}</div>
+                            <div class="dp-stat-lbl">Published (On Page)</div>
+                        </div>
+                    </div>
+                    <div class="dp-stat-box">
+                        <span class="dp-stat-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        </span>
+                        <div>
+                            <div class="dp-stat-num">{{ $totalSalesCount }}</div>
+                            <div class="dp-stat-lbl">Coin Unlocks</div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="dp-table-wrap">
-                    <table class="dp-table">
-                        <thead>
-                            <tr>
-                                <th>Digital Product Name</th>
-                                <th>Product Type</th>
-                                <th>Sales</th>
-                                <th>Status</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($manageProducts as $item)
-                                @php
-                                    $ptype = $item->product_type ?: 'document';
-                                    $salesCount = isset($item->purchases_count) ? (int) $item->purchases_count : 0;
-                                @endphp
+                <div class="st-panel-card">
+                    <div class="dp-header">
+                        <div>
+                            <h2 class="dp-title">Digital Products</h2>
+                            <p class="dp-sub">Create digital downloads like ebooks, workbooks, guides, and more.</p>
+                        </div>
+                        <a href="{{ route('storefront.store', ['tab' => 'create']) }}" class="dp-add-btn dp-add-btn--gold">
+                            + Add Digital Product
+                        </a>
+                    </div>
+
+                    <div class="dp-table-wrap">
+                        <table class="dp-table">
+                            <thead>
                                 <tr>
-                                    <td>
-                                        <div class="font-weight-bold text-dark">{{ $item->name }}</div>
-                                        <div class="small text-muted d-flex align-items-center" style="gap: 6px;">
-                                            <span>{{ $item->coin_price > 0 ? $item->coin_price . ' Coins' : 'Free' }}</span>
-                                            @if($item->product_label)
-                                                <span>&middot; {{ $item->product_label }}</span>
-                                            @endif
-                                        </div>
-                                    </td>
-                                    <td>{{ $ptype }}</td>
-                                    <td>{{ $salesCount }}</td>
-                                    <td>
-                                        <form action="{{ route('storefront.store.toggle_status', $item->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="dp-status-badge {{ $item->is_active ? 'dp-status-published' : 'dp-status-unpublished' }}" title="Click to toggle Published/Unpublished">
-                                                {{ $item->is_active ? 'Published' : 'Unpublished' }}
-                                            </button>
-                                        </form>
-                                    </td>
-                                    <td>
-                                        <div class="d-inline-flex align-items-center" style="gap: 4px;">
-                                            <button type="button"
-                                                    class="dp-action-icon dp-edit-trigger"
-                                                    title="Edit product"
-                                                    data-id="{{ $item->id }}"
-                                                    data-name="{{ $item->name }}"
-                                                    data-category="{{ $item->category }}"
-                                                    data-label="{{ $item->product_label }}"
-                                                    data-coins="{{ $item->coin_price }}"
-                                                    data-active="{{ $item->is_active ? 1 : 0 }}"
-                                                    data-desc="{{ $item->description }}"
-                                                    data-url="{{ $item->external_url }}"
-                                                    data-text="{{ $item->text_content }}"
-                                                    data-stock="{{ $item->stock_quantity }}">
-                                                <i class="fas fa-cloud-upload-alt"></i>
-                                            </button>
-
-                                            @if($item->file_path || $item->external_url)
-                                                <a href="{{ route('storefront.store.download', $item->id) }}" target="_blank" class="dp-action-icon" title="Preview / Open">
-                                                    <i class="far fa-eye"></i>
-                                                </a>
-                                            @else
-                                                <a href="{{ route('storefront.store', ['tab' => 'all', 'search' => $item->name]) }}" class="dp-action-icon" title="Preview in Store">
-                                                    <i class="far fa-eye"></i>
-                                                </a>
-                                            @endif
-
-                                            <form action="{{ route('storefront.store.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete {{ addslashes($item->name) }}?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="dp-action-icon delete" title="Delete product">
-                                                    <i class="far fa-trash-alt"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
+                                    <th>Digital Product Name</th>
+                                    <th>Product Type</th>
+                                    <th>Sales</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center py-5 text-muted">
-                                        No products created yet. Click <strong>+ Add Digital Product</strong> to create your first Document, Video, Image, Physical Good, Text, or Link product.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            @if($manageProducts->isNotEmpty())
+                                <tbody>
+                                    @foreach($manageProducts as $item)
+                                        @php
+                                            $ptype = $item->product_type ?: 'document';
+                                            $salesCount = isset($item->purchases_count) ? (int) $item->purchases_count : 0;
+                                        @endphp
+                                        <tr>
+                                            <td>
+                                                <div class="font-weight-bold" style="color: #063D2E;">{{ $item->name }}</div>
+                                                <div class="small text-muted d-flex align-items-center mt-1" style="gap: 6px;">
+                                                    <span style="color: #8C6A23; font-weight: 700;">{{ $item->coin_price > 0 ? $item->coin_price . ' Coins' : 'Free' }}</span>
+                                                    @if($item->product_label)
+                                                        <span>&middot; {{ $item->product_label }}</span>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="dp-type-pill">{{ $ptype }}</span>
+                                            </td>
+                                            <td><strong>{{ $salesCount }}</strong></td>
+                                            <td>
+                                                <form action="{{ route('storefront.store.toggle_status', $item->id) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="dp-status-badge {{ $item->is_active ? 'dp-status-published' : 'dp-status-unpublished' }}" title="Click to toggle Published/Unpublished">
+                                                        {{ $item->is_active ? 'Published' : 'Unpublished' }}
+                                                    </button>
+                                                </form>
+                                            </td>
+                                            <td class="text-right">
+                                                <div class="d-inline-flex align-items-center justify-content-end" style="gap: 6px;">
+                                                    <button type="button"
+                                                            class="dp-action-icon dp-edit-trigger"
+                                                            title="Edit product"
+                                                            data-id="{{ $item->id }}"
+                                                            data-name="{{ $item->name }}"
+                                                            data-category="{{ $item->category }}"
+                                                            data-label="{{ $item->product_label }}"
+                                                            data-coins="{{ $item->coin_price }}"
+                                                            data-active="{{ $item->is_active ? 1 : 0 }}"
+                                                            data-desc="{{ $item->description }}"
+                                                            data-url="{{ $item->external_url }}"
+                                                            data-text="{{ $item->text_content }}"
+                                                            data-stock="{{ $item->stock_quantity }}">
+                                                        <i class="fas fa-pen"></i>
+                                                    </button>
 
-                {{-- Clean Pagination + Per-Page Bar --}}
-                <div class="d-flex flex-wrap align-items-center justify-content-center mt-4" style="gap: 14px;">
-                    @if(method_exists($manageProducts, 'links'))
-                        <div>{{ $manageProducts->links() }}</div>
+                                                    @if($item->file_path || $item->external_url)
+                                                        <a href="{{ route('storefront.store.download', $item->id) }}" target="_blank" class="dp-action-icon" title="Preview / Open">
+                                                            <i class="far fa-eye"></i>
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ route('storefront.store', ['tab' => 'all', 'search' => $item->name]) }}" class="dp-action-icon" title="Preview in Store">
+                                                            <i class="far fa-eye"></i>
+                                                        </a>
+                                                    @endif
+
+                                                    <form action="{{ route('storefront.store.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete {{ addslashes($item->name) }}?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="dp-action-icon delete" title="Delete product">
+                                                            <i class="far fa-trash-alt"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            @endif
+                        </table>
+                    </div>
+
+                    @if($manageProducts->isEmpty())
+                        <div class="dp-empty-state">
+                            <div class="mb-3 d-inline-flex align-items-center justify-content-center" style="width: 58px; height: 58px; border-radius: 16px; background: #ECFDF5; color: #063D2E; border: 1px solid #A7F3D0;">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            </div>
+                            <p class="text-muted mb-3 mx-auto" style="max-width: 460px; font-size: 0.9rem;">
+                                No products created yet. Click <strong style="color: #063D2E;">+ Add Digital Product</strong> to create your first Document, Video, Image, Physical Good, Text, or Link product.
+                            </p>
+                            <a href="{{ route('storefront.store', ['tab' => 'create']) }}" class="dp-add-btn">
+                                + Create Your First Product
+                            </a>
+                        </div>
                     @endif
-                    <form method="GET" action="{{ route('storefront.store') }}" class="d-inline-flex align-items-center">
-                        <input type="hidden" name="tab" value="manage">
-                        <select name="per_page" class="form-control form-control-sm" onchange="this.form.submit()" style="width: 72px; border-radius: 8px;">
-                            <option value="12" {{ ($perPage ?? 12) == 12 ? 'selected' : '' }}>12</option>
-                            <option value="24" {{ ($perPage ?? 12) == 24 ? 'selected' : '' }}>24</option>
-                            <option value="50" {{ ($perPage ?? 12) == 50 ? 'selected' : '' }}>50</option>
-                        </select>
-                    </form>
+
+                    {{-- Structured Card Footer: Catalog Count + Pagination + Per-Page --}}
+                    <div class="dp-table-footer">
+                        <span class="small font-weight-semibold" style="color: #5F7369;">
+                            Showing {{ $manageProducts->count() }} of {{ $totalListed }} {{ \Illuminate\Support\Str::plural('product', $totalListed) }}
+                        </span>
+                        <div class="d-flex flex-wrap align-items-center" style="gap: 12px;">
+                            @if(method_exists($manageProducts, 'links'))
+                                <div>{{ $manageProducts->links() }}</div>
+                            @endif
+                            <form method="GET" action="{{ route('storefront.store') }}" class="d-inline-flex align-items-center" style="gap: 6px;">
+                                <input type="hidden" name="tab" value="manage">
+                                <label for="dpPerPageSelect" class="small mb-0 font-weight-semibold" style="color: #5F7369;">Per page:</label>
+                                <select id="dpPerPageSelect" name="per_page" class="dp-input" onchange="this.form.submit()" style="width: auto; padding: 5px 10px; font-size: 0.82rem; border-radius: 8px;">
+                                    <option value="12" {{ ($perPage ?? 12) == 12 ? 'selected' : '' }}>12</option>
+                                    <option value="24" {{ ($perPage ?? 12) == 24 ? 'selected' : '' }}>24</option>
+                                    <option value="50" {{ ($perPage ?? 12) == 50 ? 'selected' : '' }}>50</option>
+                                </select>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             @endif
         </div>
@@ -792,17 +1147,13 @@
         <div class="container">
             <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 12px;">
                 <div>
-                    <div class="mb-1" style="font-size: 0.8rem; color: #D1E7DD;">
-                        <a href="{{ Auth::check() ? route('dashboard') : route('home') }}" class="text-white-50 text-decoration-none">
-                            <i class="fas fa-home mr-1"></i> {{ Auth::check() ? 'Dashboard' : 'Home' }}
-                        </a>
-                        <span class="mx-1">/</span>
-                        <span class="text-warning font-weight-bold">Store</span>
+                    <div class="st-breadcrumb">
+                        <a href="{{ Auth::check() ? route('dashboard') : route('home') }}">{{ Auth::check() ? 'Dashboard' : 'Home' }}</a>
+                        <span>/</span>
+                        <span style="color: #DFBA6B; font-weight: 700;">Store</span>
                     </div>
-                    <h2 class="font-weight-bold text-white mb-1" style="font-size: 1.5rem; font-family: var(--font-sans);">
-                        AL-TAQWA Complete Store
-                    </h2>
-                    <p class="mb-0" style="color: #D1E7DD; font-size: 0.88rem;">
+                    <h2 class="st-hero-title">AL-TAQWA Complete Store</h2>
+                    <p class="st-hero-sub">
                         Explore PDFs, videos, art, study packs, resources &amp; exclusive merchandise with your Taqwa Coins.
                     </p>
                 </div>
@@ -816,10 +1167,10 @@
                     @endauth
 
                     @if(!empty($isStaff))
-                        <a href="{{ route('storefront.store', ['tab' => 'manage']) }}" class="btn btn-light btn-sm font-weight-bold px-3" style="border-radius: 9px;">
-                            <i class="fas fa-cog mr-1"></i> Manage Products
+                        <a href="{{ route('storefront.store', ['tab' => 'manage']) }}" class="st-back-dash-btn">
+                            Manage Products
                         </a>
-                        <a href="{{ route('storefront.store', ['tab' => 'create']) }}" class="btn btn-warning btn-sm font-weight-bold px-3" style="border-radius: 9px; color: #052E22; background: #D4AF37; border-color: #D4AF37;">
+                        <a href="{{ route('storefront.store', ['tab' => 'create']) }}" class="dp-add-btn dp-add-btn--gold py-2 px-3" style="font-size: 0.82rem;">
                             + Add Digital Product
                         </a>
                     @endif
@@ -866,18 +1217,18 @@
                 <h5 class="font-weight-bold mb-0" style="color: #063D2E; font-family: var(--font-sans);">Browse All Products</h5>
             @endauth
 
-            <form method="GET" action="{{ route('storefront.store') }}" class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+            <form method="GET" action="{{ route('storefront.store') }}" class="st-search-form">
                 <input type="hidden" name="tab" value="{{ $activeTab ?? 'all' }}">
                 @if(($typeFilter ?? 'all') !== 'all')
                     <input type="hidden" name="type" value="{{ $typeFilter }}">
                 @endif
-                <input type="text" name="search" value="{{ $search ?? '' }}" class="form-control form-control-sm" placeholder="Search products..." style="border-radius: 8px; padding: 8px 12px; border: 1.5px solid #D1D5DB; min-width: 190px; height: auto;">
-                <select name="sort" class="form-control form-control-sm" onchange="this.form.submit()" style="border-radius: 8px; padding: 8px 12px; border: 1.5px solid #D1D5DB; width: auto; height: auto; cursor: pointer;">
+                <input type="text" name="search" value="{{ $search ?? '' }}" class="st-search-input" placeholder="Search products...">
+                <select name="sort" class="st-sort-select" onchange="this.form.submit()">
                     <option value="">Sort: Newest</option>
                     <option value="price_low" {{ ($sortBy ?? '') === 'price_low' ? 'selected' : '' }}>Coins: Low to High</option>
                     <option value="price_high" {{ ($sortBy ?? '') === 'price_high' ? 'selected' : '' }}>Coins: High to Low</option>
                 </select>
-                <button type="submit" class="btn btn-sm font-weight-bold text-white px-3" style="background: #063D2E; border-radius: 8px; padding: 8px 14px;">Search</button>
+                <button type="submit" class="btn btn-sm st-search-btn">Search</button>
             </form>
         </div>
 
@@ -1031,7 +1382,7 @@
                         <path d="M56 70 L72 86 L56 86 Z" fill="#D1D5DB"/>
                     </svg>
                 </div>
-                <h4 class="font-weight-bold mb-2" style="color: #063D2E; font-size: 1.35rem; font-family: var(--font-sans);">
+                <h4 class="font-weight-bold mb-2" style="color: #063D2E; font-size: 1.35rem; font-family: var(--font-serif, 'Playfair Display', Georgia, serif);">
                     {{ ($activeTab ?? 'all') === 'unlocked' ? 'No Unlocked Products Yet' : 'No Product' }}
                 </h4>
                 <p class="text-muted mb-3" style="font-size: 14.5px;">
