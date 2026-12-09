@@ -5,14 +5,17 @@ namespace App\Http\Controllers\SupportTeam;
 use App\Helpers\Qs;
 use App\Helpers\Mk;
 use App\Http\Requests\Mark\MarkSelector;
+use App\Models\LiveClassTestAttempt;
 use App\Models\Setting;
 use App\Repositories\ExamRepo;
 use App\Repositories\MarkRepo;
 use App\Repositories\MyClassRepo;
 use App\Http\Controllers\Controller;
 use App\Repositories\StudentRepo;
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 
 class MarkController extends Controller
@@ -43,6 +46,9 @@ class MarkController extends Controller
 
     public function year_selector($student_id)
     {
+       if(Auth::user()->id != $student_id && !Qs::userIsTeamSAT() && !Qs::userIsMyChild($student_id, Auth::user()->id)){
+           return redirect(route('dashboard'))->with('pop_error', __('msg.denied'));
+       }
        return $this->verifyStudentExamYear($student_id);
     }
 
@@ -448,9 +454,17 @@ class MarkController extends Controller
         $student_exists = $this->student->exists($student_id);
 
         if(!$year){
-            if($student_exists && $years->count() > 0)
+            $testAttempts = Schema::hasTable('live_class_test_attempts')
+                ? LiveClassTestAttempt::where('user_id', $student_id)->orderByDesc('id')->get()
+                : collect();
+
+            if(($student_exists && $years->count() > 0) || User::where('id', $student_id)->exists())
             {
-                $d =['years' => $years, 'student_id' => Qs::hash($student_id)];
+                $d = [
+                    'years' => $years,
+                    'student_id' => Qs::hash($student_id),
+                    'testAttempts' => $testAttempts,
+                ];
 
                 return view('pages.support_team.marks.select_year', $d);
             }

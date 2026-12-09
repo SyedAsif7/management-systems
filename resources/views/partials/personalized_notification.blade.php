@@ -459,12 +459,23 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
+        let pollIntervalId = null;
+
         function pollNotifications() {
             if (document.hidden) return;
             fetch(pollUrl, {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             })
-            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(r) {
+                if (r.status === 401 || r.status === 419) {
+                    if (pollIntervalId) {
+                        clearInterval(pollIntervalId);
+                        pollIntervalId = null;
+                    }
+                    return null;
+                }
+                return r.ok ? r.json() : null;
+            })
             .then(function(data) {
                 if (!data || !data.success) return;
                 updateBadges(data.unread_count || 0);
@@ -480,7 +491,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         setTimeout(pollNotifications, 900);
-        setInterval(pollNotifications, 20000);
+        pollIntervalId = setInterval(pollNotifications, 20000);
     })();
     @endauth
 });

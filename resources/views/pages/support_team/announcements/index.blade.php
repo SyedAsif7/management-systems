@@ -87,62 +87,6 @@
                             </div>
                         </td>
                     </tr>
-
-                    <!-- Edit Banner Modal -->
-                    <div id="editModal{{ $a->id }}" class="modal fade" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header bg-dark text-white">
-                                    <h6 class="modal-title"><i class="icon-pencil7 mr-2"></i> Edit Announcement Banner</h6>
-                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                </div>
-                                <form action="{{ route('announcements.update', $a->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <div class="modal-body">
-                                        <div class="form-group">
-                                            <label class="font-weight-bold">Banner Title *</label>
-                                            <input type="text" name="title" class="form-control" value="{{ $a->title }}" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label class="font-weight-bold">Subtitle</label>
-                                            <input type="text" name="subtitle" class="form-control" value="{{ $a->subtitle }}">
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6 form-group">
-                                                <label class="font-weight-bold">Badge Text</label>
-                                                <input type="text" name="badge_text" class="form-control" value="{{ $a->badge_text }}" placeholder="e.g. NEW BATCH">
-                                            </div>
-                                            <div class="col-md-6 form-group">
-                                                <label class="font-weight-bold">Sort Order</label>
-                                                <input type="number" name="sort_order" class="form-control" value="{{ $a->sort_order }}">
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6 form-group">
-                                                <label class="font-weight-bold">CTA Button Text</label>
-                                                <input type="text" name="cta_text" class="form-control" value="{{ $a->cta_text }}" placeholder="e.g. Enroll Now ↗">
-                                            </div>
-                                            <div class="col-md-6 form-group">
-                                                <label class="font-weight-bold">CTA Link URL</label>
-                                                <input type="text" name="cta_link" class="form-control" value="{{ $a->cta_link }}" placeholder="e.g. /courses or /#admissions">
-                                            </div>
-                                        </div>
-                                        <div class="form-check">
-                                            <label class="form-check-label">
-                                                <input type="checkbox" name="is_active" value="1" class="form-check-input" {{ $a->is_active ? 'checked' : '' }}>
-                                                Display this banner publicly
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-link" data-dismiss="modal">Close</button>
-                                        <button type="submit" class="btn btn-gold">Save Changes</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
                     @empty
                     <tr>
                         <td colspan="6" class="text-center py-4 text-muted">
@@ -156,17 +100,75 @@
     </div>
 </div>
 
-<!-- Create Banner Modal -->
-<div id="createBannerModal" class="modal fade" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
+@foreach($announcements as $a)
+<!-- Edit Banner Modal -->
+<div id="editModal{{ $a->id }}" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="background: #FFFFFF; border-radius: 12px; overflow: hidden;">
             <div class="modal-header bg-dark text-white">
-                <h6 class="modal-title"><i class="icon-plus3 mr-2"></i> Create Announcement Banner</h6>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h6 class="modal-title text-white"><i class="icon-pencil7 mr-2"></i> Edit Announcement Banner</h6>
+                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+            </div>
+            <form action="{{ route('announcements.update', $a->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-body" style="background: #FFFFFF;">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Banner Title *</label>
+                        <input type="text" name="title" class="form-control" value="{{ $a->title }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Subtitle</label>
+                        <input type="text" name="subtitle" class="form-control" value="{{ $a->subtitle }}">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="font-weight-bold">Badge Text</label>
+                            <input type="text" name="badge_text" class="form-control" value="{{ $a->badge_text }}" placeholder="e.g. NEW BATCH">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="font-weight-bold">Sort Order</label>
+                            <input type="number" name="sort_order" class="form-control" value="{{ $a->sort_order }}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="font-weight-bold">CTA Button Text</label>
+                            <input type="text" name="cta_text" class="form-control" value="{{ $a->cta_text }}" placeholder="e.g. Enroll Now ↗">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="font-weight-bold">CTA Link URL</label>
+                            <input type="text" name="cta_link" class="form-control" value="{{ $a->cta_link }}" placeholder="e.g. /courses or /#admissions">
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <label class="form-check-label">
+                            <input type="checkbox" name="is_active" value="1" class="form-check-input" {{ $a->is_active ? 'checked' : '' }}>
+                            Display this banner publicly
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer" style="background: #F8FAFC;">
+                    <button type="button" class="btn btn-link" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-gold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endforeach
+
+<!-- Create Banner Modal -->
+<div id="createBannerModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="background: #FFFFFF; border-radius: 12px; overflow: hidden;">
+            <div class="modal-header bg-dark text-white">
+                <h6 class="modal-title text-white"><i class="icon-plus3 mr-2"></i> Create Announcement Banner</h6>
+                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
             </div>
             <form action="{{ route('announcements.store') }}" method="POST">
                 @csrf
-                <div class="modal-body">
+                <div class="modal-body" style="background: #FFFFFF;">
                     <div class="form-group">
                         <label class="font-weight-bold">Banner Headline / Title *</label>
                         <input type="text" name="title" class="form-control" placeholder="e.g. 2026-2027 Admissions Open" required>
@@ -202,7 +204,7 @@
                         </label>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer" style="background: #F8FAFC;">
                     <button type="button" class="btn btn-link" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-gold">Publish Banner</button>
                 </div>

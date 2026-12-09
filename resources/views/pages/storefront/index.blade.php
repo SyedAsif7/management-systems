@@ -1536,15 +1536,15 @@ img { max-width: 100%; height: auto; display: block; }
   transform: translate(-50%, 40px);
   opacity: 0;
   pointer-events: none;
-  background: var(--primary-dark);
+  background: #064E3B;
   color: #FFFFFF;
-  border: 1px solid var(--gold);
+  border: 2px solid var(--gold-light);
   padding: 14px 22px;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-lg);
-  font-size: 0.88rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  font-size: 0.9rem;
   font-weight: 600;
-  z-index: 1000;
+  z-index: 99999;
   transition: all 0.28s ease;
 }
 .toast-msg.show {
@@ -3413,14 +3413,18 @@ renderCourses();
 renderTeachers();
 document.querySelectorAll("[data-slider]").forEach(initSlider);
 
-// Deep linking hash support
-if (location.hash === "#courses") {
-  window.location.replace("{{ route('storefront.courses') }}");
-} else if (location.hash && ["#teachers", "#about", "#admissions", "#contact"].includes(location.hash)) {
-  showPage(location.hash.slice(1));
-} else {
-  showPage("home");
+// Deep linking hash support (initial load & live hash changes)
+function handleHashRoute() {
+  if (location.hash === "#courses") {
+    window.location.replace("{{ route('storefront.courses') }}");
+  } else if (location.hash && ["#teachers", "#about", "#admissions", "#contact"].includes(location.hash)) {
+    showPage(location.hash.slice(1));
+  } else {
+    showPage("home");
+  }
 }
+handleHashRoute();
+window.addEventListener("hashchange", handleHashRoute);
 </script>
 @auth
   @include('partials.mobile_bottom_nav')

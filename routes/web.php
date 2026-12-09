@@ -18,6 +18,10 @@ Route::get('/about', function () {
     return redirect()->to(url('/#about'));
 })->name('public.about');
 
+Route::get('/admissions', function () {
+    return redirect()->to(url('/#about'));
+})->name('public.admissions');
+
 Route::get('/contact', function () {
     return redirect()->to(url('/#contact'));
 })->name('public.contact');
@@ -63,7 +67,7 @@ Route::get('/terms-of-use', 'HomeController@terms_of_use')->name('terms_of_use')
 
 // Authentication Routes
 Auth::routes();
-Route::match(['get', 'post'], '/logout', 'Auth\LoginController@logout')->name('logout');
+Route::get('/logout', 'Auth\LoginController@logout');
 
 // Email OTP Authentication Routes (Login, Signup, Forgot Password)
 Route::group(['prefix' => 'auth/otp'], function () {
@@ -99,7 +103,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::post('create_order', 'EnrollmentController@createOrder')->name('enrollments.create_order');
             Route::post('capture_razorpay', 'EnrollmentController@captureRazorpay')->name('enrollments.capture_razorpay');
             Route::get('refund_queue', 'EnrollmentController@refundQueue')->name('enrollments.refund_queue')->middleware('teamAccount');
-            Route::post('process_refund/{id}', 'EnrollmentController@processRefund')->name('enrollments.process_refund')->middleware('teamAccount');
+            Route::post('process_refund/{enrollment_id}', 'EnrollmentController@processRefund')->name('enrollments.process_refund')->middleware('teamAccount');
         });
 
         /*************** Live Sessions & Recordings *****************/
@@ -129,7 +133,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/', 'HifzLogController@index')->name('hifz.index');
             Route::post('/', 'HifzLogController@store')->name('hifz.store')->middleware('teamSAT');
             Route::post('toggle-feature', 'HifzLogController@toggleFeature')->name('hifz.toggle_feature')->middleware('teamSA');
-            Route::delete('{id}', 'HifzLogController@destroy')->name('hifz.destroy')->middleware('teamSAT');
+            Route::delete('{hifz_id}', 'HifzLogController@destroy')->name('hifz.destroy')->middleware('teamSAT');
         });
 
         /*************** Students *****************/
@@ -189,16 +193,16 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('print/{id}/{exam_id}/{year}', 'MarkController@print_view')->name('marks.print');
         });
 
-        Route::resource('students', 'StudentRecordController');
-        Route::resource('users', 'UserController');
-        Route::resource('classes', 'MyClassController');
-        Route::resource('sections', 'SectionController');
-        Route::resource('subjects', 'SubjectController');
-        Route::resource('grades', 'GradeController');
-        Route::resource('exams', 'ExamController');
+        Route::resource('students', 'StudentRecordController')->except(['index']);
+        Route::resource('users', 'UserController')->except(['create']);
+        Route::resource('classes', 'MyClassController')->except(['create', 'show']);
+        Route::resource('sections', 'SectionController')->except(['create', 'show']);
+        Route::resource('subjects', 'SubjectController')->except(['create', 'show']);
+        Route::resource('grades', 'GradeController')->except(['create', 'show']);
+        Route::resource('exams', 'ExamController')->except(['create', 'show']);
         Route::resource('payments', 'PaymentController');
-        Route::resource('announcements', 'AnnouncementController');
-        Route::post('announcements/toggle/{id}', 'AnnouncementController@toggle')->name('announcements.toggle');
+        Route::resource('announcements', 'AnnouncementController')->only(['index', 'store', 'update', 'destroy'])->middleware('teamSA');
+        Route::post('announcements/toggle/{announcement_id}', 'AnnouncementController@toggle')->name('announcements.toggle')->middleware('teamSA');
 
         /*************** Taqwa Coins Admin Oversight & Management *****************/
         Route::group(['prefix' => 'coins', 'middleware' => 'teamSA'], function(){
@@ -211,22 +215,22 @@ Route::group(['middleware' => 'auth'], function () {
         /*************** Customers CRM (Enquiries & AI Leads) *****************/
         Route::group(['prefix' => 'admin/customers', 'middleware' => 'teamSA'], function(){
             Route::get('enquiries', 'CustomerController@enquiries')->name('admin.customers.enquiries');
-            Route::post('enquiries/{id}/status', 'CustomerController@updateEnquiryStatus')->name('admin.customers.enquiries.status');
-            Route::delete('enquiries/{id}', 'CustomerController@deleteEnquiry')->name('admin.customers.enquiries.destroy');
+            Route::post('enquiries/{enquiry_id}/status', 'CustomerController@updateEnquiryStatus')->name('admin.customers.enquiries.status');
+            Route::delete('enquiries/{enquiry_id}', 'CustomerController@deleteEnquiry')->name('admin.customers.enquiries.destroy');
 
             Route::get('ai-leads', 'CustomerController@aiLeads')->name('admin.customers.ai_leads');
-            Route::post('ai-leads/{id}/status', 'CustomerController@updateLeadStatus')->name('admin.customers.ai_leads.status');
-            Route::post('ai-leads/{id}/convert', 'CustomerController@convertLeadToLearner')->name('admin.customers.ai_leads.convert');
-            Route::delete('ai-leads/{id}', 'CustomerController@deleteLead')->name('admin.customers.ai_leads.destroy');
+            Route::post('ai-leads/{lead_id}/status', 'CustomerController@updateLeadStatus')->name('admin.customers.ai_leads.status');
+            Route::post('ai-leads/{lead_id}/convert', 'CustomerController@convertLeadToLearner')->name('admin.customers.ai_leads.convert');
+            Route::delete('ai-leads/{lead_id}', 'CustomerController@deleteLead')->name('admin.customers.ai_leads.destroy');
         });
 
         /*************** Email Campaigns *****************/
         Route::group(['prefix' => 'admin/email-campaigns', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'EmailCampaignController@index')->name('admin.campaigns.index');
             Route::post('/', 'EmailCampaignController@store')->name('admin.campaigns.store');
-            Route::get('{id}', 'EmailCampaignController@show')->name('admin.campaigns.show');
-            Route::post('{id}/duplicate', 'EmailCampaignController@duplicate')->name('admin.campaigns.duplicate');
-            Route::delete('{id}', 'EmailCampaignController@destroy')->name('admin.campaigns.destroy');
+            Route::get('{campaign_id}', 'EmailCampaignController@show')->name('admin.campaigns.show');
+            Route::post('{campaign_id}/duplicate', 'EmailCampaignController@duplicate')->name('admin.campaigns.duplicate');
+            Route::delete('{campaign_id}', 'EmailCampaignController@destroy')->name('admin.campaigns.destroy');
         });
 
         /*************** Learner Records & 360° Profile *****************/
@@ -289,10 +293,10 @@ Route::group(['middleware' => 'auth'], function () {
         Route::group(['prefix' => 'admin/faculty', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'FacultyController@index')->name('admin.faculty.index');
             Route::post('/', 'FacultyController@store')->name('admin.faculty.store');
-            Route::get('{id}', 'FacultyController@show')->name('admin.faculty.show');
-            Route::put('{id}', 'FacultyController@update')->name('admin.faculty.update');
-            Route::delete('{id}', 'FacultyController@destroy')->name('admin.faculty.destroy');
-            Route::post('{id}/toggle-status', 'FacultyController@toggleStatus')->name('admin.faculty.toggle_status');
+            Route::get('{faculty_id}', 'FacultyController@show')->name('admin.faculty.show');
+            Route::put('{faculty_id}', 'FacultyController@update')->name('admin.faculty.update');
+            Route::delete('{faculty_id}', 'FacultyController@destroy')->name('admin.faculty.destroy');
+            Route::post('{faculty_id}/toggle-status', 'FacultyController@toggleStatus')->name('admin.faculty.toggle_status');
         });
     });
 

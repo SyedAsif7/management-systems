@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SupportTeam;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoinTransaction;
+use App\Models\DigitalProductPurchase;
 use App\Models\Enrollment;
 use App\Models\MyClass;
 use App\Models\Payment;
@@ -12,6 +13,7 @@ use App\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class LearnerController extends Controller
@@ -56,7 +58,7 @@ class LearnerController extends Controller
             'password' => 'required|string|min:6',
         ]);
 
-        $baseUsername = Str::slug(explode('@', $data['email'])[0]);
+        $baseUsername = Str::slug(explode('@', $data['email'])[0]) ?: 'student';
         $username = $baseUsername;
         $counter = 1;
         while (User::where('username', $username)->exists()) {
@@ -67,6 +69,7 @@ class LearnerController extends Controller
             'name' => trim($data['name']),
             'username' => $username,
             'email' => strtolower(trim($data['email'])),
+            'code' => strtoupper(substr(md5(uniqid('', true)), 0, 7)),
             'phone' => $data['phone'] ? trim($data['phone']) : null,
             'user_type' => 'student',
             'password' => Hash::make($data['password']),
@@ -108,13 +111,17 @@ class LearnerController extends Controller
                 continue;
             }
 
-            $baseUsername = Str::slug(explode('@', $email)[0]);
+            $baseUsername = Str::slug(explode('@', $email)[0]) ?: 'student';
             $username = $baseUsername . rand(10, 99);
+            while (User::where('username', $username)->exists()) {
+                $username = $baseUsername . rand(100, 999);
+            }
 
             User::create([
                 'name' => $name,
                 'username' => $username,
                 'email' => $email,
+                'code' => strtoupper(substr(md5(uniqid('', true)), 0, 7)),
                 'phone' => $phone,
                 'user_type' => 'student',
                 'password' => Hash::make($password),
@@ -210,23 +217,28 @@ class LearnerController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Digital Products (books & study kits)
-        $digitalProducts = collect([
-            (object)[
-                'title' => 'Tafseer-ul-Qur\'an Juz Amma Workbook (PDF)',
-                'type' => 'document',
-                'download_url' => asset('assets/documents/sample_handbook.pdf'),
-                'purchased_at' => $learner->created_at->format('d M Y'),
-                'size' => '4.2 MB',
-            ],
-            (object)[
-                'title' => 'Noorani Qaida & Tajweed Audio Companion',
-                'type' => 'audio',
-                'download_url' => '#',
-                'purchased_at' => $learner->created_at->format('d M Y'),
-                'size' => '18 MB',
-            ],
-        ]);
+        // Real Digital Products purchased by learner
+        $digitalProducts = collect();
+        if (Schema::hasTable('digital_product_purchases')) {
+            $digitalProducts = DigitalProductPurchase::with('product')
+                ->where('user_id', $learner->id)
+                ->orderByDesc('purchased_at')
+                ->get()
+                ->filter(function ($purchase) {
+                    return $purchase->product !== null;
+                })
+                ->map(function ($purchase) {
+                    $prod = $purchase->product;
+                    return (object) [
+                        'title' => $prod->name,
+                        'type' => $prod->product_type ?: 'document',
+                        'coins_spent' => (int) $purchase->coins_spent,
+                        'purchased_at' => $purchase->purchased_at ? $purchase->purchased_at->format('d M Y') : ($purchase->created_at ? $purchase->created_at->format('d M Y') : 'N/A'),
+                        'size' => $prod->file_size ? round($prod->file_size / 1024, 1) . ' KB' : ucfirst(str_replace('_', ' ', $prod->product_type ?: 'Digital Item')),
+                    ];
+                })
+                ->values();
+        }
 
         // Referral Data
         $referralCode = strtoupper('TAQWA' . substr(md5($learner->id . $learner->email), 0, 4));

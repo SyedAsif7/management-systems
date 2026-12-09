@@ -38,5 +38,14 @@
 
 <script src=" {{ asset('assets/js/custom.js') }} "></script>
 <script src="{{ asset('assets/js/instantpage.min.js') }}" type="module"></script>
+<script>
+if (window.jQuery) {
+    $(document).on('show.bs.modal', '.modal', function () {
+        if (this.parentNode !== document.body) {
+            document.body.appendChild(this);
+        }
+    });
+}
+</script>
 
 @include('partials.js.custom_js')

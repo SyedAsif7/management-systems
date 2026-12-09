@@ -8,6 +8,7 @@ use App\Models\HifzLog;
 use App\Models\StudentRecord;
 use App\Repositories\HifzRepo;
 use App\Repositories\StudentRepo;
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,7 +36,7 @@ class HifzLogController extends Controller
         }
 
         $logs = $this->hifzRepo->all();
-        $students = StudentRecord::with('user')->get();
+        $students = User::where('user_type', 'student')->orderBy('name', 'asc')->get();
 
         return view('pages.support_team.hifz.index', compact('logs', 'students'));
     }

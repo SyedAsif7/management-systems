@@ -67,7 +67,10 @@
   border-bottom: 2px solid var(--gold);
   color: #FFFFFF;
   position: relative;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
+  box-sizing: border-box;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 .altaqwa-announcement-wrap::before {
@@ -84,6 +87,8 @@
 .announcement-slider {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 .announcement-track {
   display: flex;
@@ -92,9 +97,12 @@
 }
 .announcement-slide {
   min-width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 14px 0;
   display: flex;
   align-items: center;
+  overflow: hidden;
 }
 .announcement-container {
   display: flex;
@@ -102,13 +110,17 @@
   justify-content: space-between;
   gap: 20px;
   width: min(1200px, 92%);
+  max-width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 .announcement-content {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 .announcement-badge {
   background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
@@ -128,12 +140,16 @@
   color: #FFFFFF;
   margin: 0;
   line-height: 1.3;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 .announcement-subtitle {
   font-size: 0.82rem;
   color: #CFE3D9;
   margin: 0;
   display: inline-block;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 .announcement-action {
   flex-shrink: 0;

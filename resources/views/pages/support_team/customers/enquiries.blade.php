@@ -139,6 +139,17 @@
                                 <i class="icon-eye"></i>
                             </button>
 
+                            <!-- Mark Contacted -->
+                            @if($enquiry->status === 'new')
+                            <form method="POST" action="{{ route('admin.customers.enquiries.status', $enquiry->id) }}" class="d-inline">
+                                @csrf
+                                <input type="hidden" name="status" value="contacted">
+                                <button type="submit" class="btn btn-sm btn-outline-info mr-1" title="Mark as Contacted">
+                                    <i class="icon-phone-wave"></i>
+                                </button>
+                            </form>
+                            @endif
+
                             <!-- Mark Resolved -->
                             @if($enquiry->status !== 'resolved')
                             <form method="POST" action="{{ route('admin.customers.enquiries.status', $enquiry->id) }}" class="d-inline">

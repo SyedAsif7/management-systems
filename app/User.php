@@ -53,14 +53,14 @@ class User extends Authenticatable
             return asset('global_assets/images/user.png');
         }
 
-        // Legacy seeded URLs or localhost/127.0.0.1 storage paths that don't exist locally fall back cleanly
+        // Legacy seeded URLs or localhost/127.0.0.1 paths resolve against current app origin cleanly
         if (strpos($value, 'http://') === 0 || strpos($value, 'https://') === 0 || strpos($value, 'data:') === 0) {
-            if ((strpos($value, '127.0.0.1') !== false || strpos($value, 'localhost') !== false)
-                && strpos($value, '/storage/') !== false) {
+            if (strpos($value, '127.0.0.1') !== false || strpos($value, 'localhost') !== false) {
                 $relative = ltrim((string) parse_url($value, PHP_URL_PATH), '/');
-                if (!file_exists(public_path($relative))) {
-                    return asset('global_assets/images/user.png');
+                if ($relative && file_exists(public_path($relative))) {
+                    return asset($relative);
                 }
+                return asset('global_assets/images/user.png');
             }
             return $value;
         }

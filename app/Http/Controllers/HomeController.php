@@ -105,15 +105,25 @@ class HomeController extends Controller
                 $d['completed_certs'] = $d['my_enrollments']->where('status', 'completed');
                 
                 $enrolledSectionIds = $d['my_enrollments']->pluck('section_id')->filter()->toArray();
-                $d['upcoming_sessions'] = LiveSession::where(function($q) use ($enrolledSectionIds) {
-                    if (!empty($enrolledSectionIds)) {
-                        $q->whereIn('section_id', $enrolledSectionIds);
-                    }
-                    $q->orWhere('status', 'live');
-                })->with('section.my_class')->orderBy('session_date', 'asc')->take(5)->get();
+                $d['upcoming_sessions'] = LiveSession::whereIn('status', ['live', 'scheduled'])
+                    ->where(function($q) use ($enrolledSectionIds) {
+                        if (!empty($enrolledSectionIds)) {
+                            $q->whereIn('section_id', $enrolledSectionIds);
+                        } else {
+                            $q->where('status', 'live');
+                        }
+                    })
+                    ->with('section.my_class')
+                    ->orderBy('session_date', 'asc')
+                    ->take(5)
+                    ->get();
 
-                if ($d['upcoming_sessions']->isEmpty()) {
-                    $d['upcoming_sessions'] = LiveSession::with('section.my_class')->orderBy('session_date', 'asc')->take(5)->get();
+                if ($d['my_enrollments']->isEmpty() && $d['upcoming_sessions']->isEmpty()) {
+                    $d['upcoming_sessions'] = LiveSession::whereIn('status', ['live', 'scheduled'])
+                        ->with('section.my_class')
+                        ->orderBy('session_date', 'asc')
+                        ->take(5)
+                        ->get();
                 }
 
                 $d['my_hifz_logs'] = HifzLog::where('student_id', $user->id)->with('teacher')->latest()->take(6)->get();

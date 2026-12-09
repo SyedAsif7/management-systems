@@ -210,23 +210,30 @@
                          TAB 2: DIGITAL PRODUCT
                          ========================================================= -->
                     <div class="tab-pane fade" id="tabDigital">
-                        <h6 class="font-weight-bold text-dark mb-3">Purchased Digital Study Materials</h6>
-                        <div class="list-group">
-                            @foreach($digitalProducts as $prod)
-                            <div class="list-group-item d-flex justify-content-between align-items-center p-3 border rounded mb-2">
-                                <div class="d-flex align-items-center">
-                                    <div class="mr-3 p-2 rounded bg-light border text-danger">
-                                        <i class="icon-file-pdf icon-2x"></i>
+                        <h6 class="font-weight-bold text-dark mb-3">Purchased Digital Study Materials ({{ $digitalProducts->count() }})</h6>
+                        @if($digitalProducts->count() > 0)
+                            <div class="list-group">
+                                @foreach($digitalProducts as $prod)
+                                <div class="list-group-item d-flex justify-content-between align-items-center p-3 border rounded mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="mr-3 p-2 rounded bg-light border text-primary">
+                                            <i class="icon-bag icon-2x"></i>
+                                        </div>
+                                        <div>
+                                            <strong class="d-block text-dark">{{ $prod->title }}</strong>
+                                            <small class="text-muted">{{ $prod->size }} &middot; Unlocked on {{ $prod->purchased_at }} &middot; {{ $prod->coins_spent ?? 0 }} Coins</small>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <strong class="d-block text-dark">{{ $prod->title }}</strong>
-                                        <small class="text-muted">{{ $prod->size }} &middot; Unlocked on {{ $prod->purchased_at }}</small>
-                                    </div>
+                                    <span class="badge badge-success px-3 py-2">Unlocked ✓</span>
                                 </div>
-                                <span class="badge badge-success px-3 py-2">Downloaded ✓</span>
+                                @endforeach
                             </div>
-                            @endforeach
-                        </div>
+                        @else
+                            <div class="p-4 text-center rounded bg-light border">
+                                <i class="icon-bag icon-2x text-muted mb-2"></i>
+                                <p class="text-muted mb-0 font-size-sm">No digital products unlocked yet by this learner.</p>
+                            </div>
+                        @endif
                     </div>
 
                     <!-- =========================================================

@@ -114,6 +114,8 @@
                     <td class="text-center">
                         @if($coupon->status === 'active' && (!$coupon->valid_to || $coupon->valid_to->isFuture()))
                             <span class="badge badge-success px-2 py-1 font-weight-bold" style="font-size: 11px;">Active</span>
+                        @elseif($coupon->status === 'inactive')
+                            <span class="badge badge-secondary px-2 py-1 font-weight-bold" style="font-size: 11px;">Inactive</span>
                         @else
                             <span class="badge badge-danger px-2 py-1 font-weight-bold" style="font-size: 11px;">Expired</span>
                         @endif

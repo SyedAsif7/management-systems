@@ -62,7 +62,7 @@
       "name": "Zikr & Durood Sanctuary",
       "short_name": "Zikr",
       "description": "Daily Zikr, Durood, and Tasbeeh counter",
-      "url": "/storefront/zikr-durood",
+      "url": "/zikr-durood",
       "icons": [{ "src": "/assets/images/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {

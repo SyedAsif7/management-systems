@@ -145,12 +145,12 @@
                 <form id="quickSignUpForm" onsubmit="event.preventDefault(); submitQuickAuth('signup');">
                     <div class="form-group mb-3">
                         <label class="small font-weight-bold text-dark mb-1" style="font-size: 13px;">Name</label>
-                        <input type="text" id="quickSignName" class="form-control" placeholder="Enter you name" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                        <input type="text" id="quickSignName" class="form-control" placeholder="Enter your name" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
                     </div>
 
                     <div class="form-group mb-3">
                         <label class="small font-weight-bold text-dark mb-1" style="font-size: 13px;">Email</label>
-                        <input type="email" id="quickSignEmail" class="form-control" placeholder="Enter you email" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                        <input type="email" id="quickSignEmail" class="form-control" placeholder="Enter your email" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
                     </div>
 
                     <div class="form-group mb-3">
@@ -253,6 +253,7 @@
 
         if (modal) {
             modal.classList.add('show', 'is-open');
+            modal.setAttribute('aria-hidden', 'false');
             modal.style.setProperty('display', 'flex', 'important');
             document.body.classList.add('modal-open');
         }
@@ -262,6 +263,7 @@
         const modal = document.getElementById('quickAuthModal');
         if (modal) {
             modal.classList.remove('show', 'is-open');
+            modal.setAttribute('aria-hidden', 'true');
             modal.style.setProperty('display', 'none', 'important');
         }
         document.body.classList.remove('modal-open');

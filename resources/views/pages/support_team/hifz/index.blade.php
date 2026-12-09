@@ -19,8 +19,13 @@
                         <label class="font-weight-bold">Select Student:</label>
                         <select name="student_id" class="form-control select" required>
                             @foreach($students as $st)
-                                @if($st->user)
-                                    <option value="{{ $st->user_id }}">{{ $st->user->name }} ({{ $st->adm_no ?: 'ID: '.$st->user_id }})</option>
+                                @php
+                                    $studentId = $st->user_id ?? $st->id;
+                                    $studentName = ($st->user->name ?? null) ?: ($st->name ?? null);
+                                    $studentMeta = $st->adm_no ?? ($st->username ?: ($st->email ?: 'ID: ' . $studentId));
+                                @endphp
+                                @if($studentId && $studentName)
+                                    <option value="{{ $studentId }}">{{ $studentName }} ({{ $studentMeta }})</option>
                                 @endif
                             @endforeach
                         </select>

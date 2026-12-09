@@ -70,6 +70,19 @@
     .page-title {
         padding: 10px;
     }
+    body .modal {
+        z-index: 100050 !important;
+    }
+    body .modal-backdrop {
+        z-index: 100040 !important;
+    }
+    body .modal-content {
+        background-color: #FFFFFF !important;
+        opacity: 1 !important;
+    }
+    body .modal-backdrop.show {
+        opacity: 0.55 !important;
+    }
 
     /* Cleanly adapt Sidebar Academy Branding when collapsed (.sidebar-xs) on desktop */
     @media (min-width: 768px) {

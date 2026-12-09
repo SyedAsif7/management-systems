@@ -1,3 +1,4 @@
+@if(!\Illuminate\Support\Facades\Auth::check() || !\App\Helpers\Qs::userIsTeamSAT())
 @php
     $rawPhone = env('ADMISSIONS_WHATSAPP', Qs::getSetting('phone') ?? '919076999639');
     $admissionsPhone = preg_replace('/[^0-9]/', '', (string)$rawPhone);
@@ -210,3 +211,4 @@
     }
 }
 </style>
+@endif

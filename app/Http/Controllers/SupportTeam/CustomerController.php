@@ -156,7 +156,11 @@ class CustomerController extends Controller
         }
 
         $email = $lead->email ?: 'learner_' . Str::random(6) . '@altaqwauniversity.com';
-        $username = Str::slug(explode('@', $email)[0]) . rand(10, 99);
+        $baseUsername = Str::slug(explode('@', $email)[0]) ?: 'student';
+        $username = $baseUsername . rand(10, 99);
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername . rand(100, 999);
+        }
         $name = $lead->name ?: 'Prospective Student';
         $phone = $lead->phone;
 
@@ -164,6 +168,7 @@ class CustomerController extends Controller
             'name' => $name,
             'username' => $username,
             'email' => $email,
+            'code' => strtoupper(substr(md5(uniqid('', true)), 0, 7)),
             'phone' => $phone,
             'user_type' => 'student',
             'password' => Hash::make('Taqwa@2026'),

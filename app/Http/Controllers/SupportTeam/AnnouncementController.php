@@ -9,6 +9,11 @@ use Illuminate\Http\Request;
 
 class AnnouncementController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('teamSA');
+    }
+
     public function index()
     {
         $announcements = Announcement::orderBy('sort_order', 'asc')->orderBy('id', 'desc')->get();
