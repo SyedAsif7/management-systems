@@ -24,8 +24,8 @@
 
         <!-- ZONE 3: ACTIONS & UTILITIES -->
         <div class="nav-actions">
-            <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn">Login</a>
-            <a href="{{ route('register') }}" class="btn btn-gold nav-btn">Sign Up</a>
+            <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn" style="border-radius: 9999px;">Login</a>
+            <a href="{{ route('register') }}" class="btn btn-gold nav-btn" style="border-radius: 9999px;">Sign Up</a>
 
             <!-- Mobile Hamburger Toggle Button -->
             <button class="nav-toggle-btn" id="loginNavToggleBtn" aria-label="Toggle Navigation Menu" aria-expanded="false">
@@ -61,8 +61,8 @@
             </div>
             <div class="mobile-drawer-footer">
                 <div class="mobile-btn-grid">
-                    <a class="btn btn-outline-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Login</a>
-                    <a class="btn btn-gold" href="{{ route('register') }}" style="flex: 1; justify-content: center; text-align: center;">Sign Up</a>
+                    <a class="btn btn-outline-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center; border-radius: 9999px;">Login</a>
+                    <a class="btn btn-gold" href="{{ route('register') }}" style="flex: 1; justify-content: center; text-align: center; border-radius: 9999px;">Sign Up</a>
                 </div>
             </div>
         </div>
