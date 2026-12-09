@@ -24,8 +24,8 @@
 
         <!-- ZONE 3: ACTIONS & UTILITIES -->
         <div class="nav-actions">
-            <a href="{{ route('home') }}#about" class="btn btn-outline-gold nav-btn">Apply Now</a>
-            <span class="btn btn-gold nav-btn active" style="box-shadow: 0 0 0 2px var(--gold-light);">Sign In&nbsp;↗</span>
+            <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn">Login</a>
+            <a href="{{ route('register') }}" class="btn btn-gold nav-btn">Sign Up</a>
 
             <!-- Mobile Hamburger Toggle Button -->
             <button class="nav-toggle-btn" id="loginNavToggleBtn" aria-label="Toggle Navigation Menu" aria-expanded="false">
@@ -61,8 +61,8 @@
             </div>
             <div class="mobile-drawer-footer">
                 <div class="mobile-btn-grid">
-                    <a class="btn btn-outline-gold" href="{{ route('home') }}#about" style="flex: 1; justify-content: center; text-align: center;">Apply Now</a>
-                    <span class="btn btn-gold" style="flex: 1; justify-content: center; text-align: center;">Sign In&nbsp;↗</span>
+                    <a class="btn btn-outline-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Login</a>
+                    <a class="btn btn-gold" href="{{ route('register') }}" style="flex: 1; justify-content: center; text-align: center;">Sign Up</a>
                 </div>
             </div>
         </div>

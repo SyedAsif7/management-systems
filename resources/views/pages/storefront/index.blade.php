@@ -1683,8 +1683,8 @@ img { max-width: 100%; height: auto; display: block; }
           {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
         </a>
       @else
-        <a class="btn btn-outline-gold nav-btn" href="#about" data-page="admissions">Apply Now</a>
-        <a class="btn btn-gold nav-btn" href="{{ route('login') }}">Sign In&nbsp;↗</a>
+        <a class="btn btn-outline-gold nav-btn" href="{{ route('login') }}">Login</a>
+        <a class="btn btn-gold nav-btn" href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); if(window.toggleQuickAuthMode) toggleQuickAuthMode('signup'); return false; }">Sign Up</a>
       @endauth
 
       <!-- Mobile Hamburger Toggle Button -->
@@ -1726,8 +1726,8 @@ img { max-width: 100%; height: auto; display: block; }
           </a>
         @else
           <div class="mobile-btn-grid">
-            <a class="btn btn-outline-gold" href="#about" data-page="admissions" style="flex: 1; justify-content: center; text-align: center;">Apply Now</a>
-            <a class="btn btn-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Sign In&nbsp;↗</a>
+            <a class="btn btn-outline-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Login</a>
+            <a class="btn btn-gold" href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); if(window.toggleQuickAuthMode) toggleQuickAuthMode('signup'); return false; }" style="flex: 1; justify-content: center; text-align: center;">Sign Up</a>
           </div>
         @endauth
       </div>

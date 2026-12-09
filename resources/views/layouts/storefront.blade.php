@@ -66,17 +66,6 @@
             font-family: var(--font-arabic);
         }
 
-        .nav-btn-login:hover {
-            background: #E8F5E9 !important;
-            color: #1E4620 !important;
-            border-color: #1E4620 !important;
-        }
-        .nav-btn-signup:hover {
-            background: #218838 !important;
-            border-color: #1e7e34 !important;
-            color: #FFFFFF !important;
-        }
-
         /* ----------------- Main Navbar ----------------- */
         .nav-header {
             background: var(--primary);
@@ -192,6 +181,16 @@
             background: var(--gold);
             color: var(--primary-dark) !important;
             transform: translateY(-2px);
+        }
+        .nav-btn {
+            padding: 8px 18px !important;
+            font-size: 0.82rem !important;
+            font-weight: 700 !important;
+            white-space: nowrap !important;
+            height: 38px !important;
+            line-height: 1 !important;
+            display: inline-flex !important;
+            align-items: center !important;
         }
 
         /* ----------------- Subhero Banner ----------------- */
@@ -413,8 +412,8 @@
                         {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
                     </a>
                 @else
-                    <a href="{{ route('login') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); toggleQuickAuthMode('login'); return false; }" class="btn nav-btn nav-btn-login" style="background: #FFFFFF; color: #28a745 !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">login</a>
-                    <a href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); return false; }" class="btn nav-btn nav-btn-signup" style="background: #28a745; color: #FFFFFF !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem; transition: all 0.2s;">Sign Up</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn">Login</a>
+                    <a href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); if(window.toggleQuickAuthMode) toggleQuickAuthMode('signup'); return false; }" class="btn btn-gold nav-btn">Sign Up</a>
                 @endauth
 
                 <!-- Mobile Hamburger Toggle Button -->
@@ -456,8 +455,8 @@
                         </a>
                     @else
                         <div class="mobile-btn-grid" style="display: flex; gap: 10px;">
-                            <a class="btn nav-btn-login" href="{{ route('login') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); toggleQuickAuthMode('login'); return false; }" style="flex: 1; justify-content: center; text-align: center; background: #FFFFFF; color: #28a745 !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem;">login</a>
-                            <a class="btn nav-btn-signup" href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); return false; }" style="flex: 1; justify-content: center; text-align: center; background: #28a745; color: #FFFFFF !important; border: 1.5px solid #28a745; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 0.9rem;">Sign Up</a>
+                            <a class="btn btn-outline-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Login</a>
+                            <a class="btn btn-gold" href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); if(window.toggleQuickAuthMode) toggleQuickAuthMode('signup'); return false; }" style="flex: 1; justify-content: center; text-align: center;">Sign Up</a>
                         </div>
                     @endauth
                 </div>

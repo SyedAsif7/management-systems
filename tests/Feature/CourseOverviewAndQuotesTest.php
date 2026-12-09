@@ -75,6 +75,24 @@ class CourseOverviewAndQuotesTest extends TestCase
         $home->assertStatus(200);
         $home->assertDontSee('<p class="teacher-bio-text">"${t.biography}"</p>', false);
         $home->assertSee('<p class="teacher-bio-text">${t.biography}</p>', false);
+        $home->assertSee('>Login</a>', false);
+        $home->assertSee('>Sign Up</a>', false);
+        $home->assertDontSee('>Apply Now</a>', false);
+        $home->assertDontSee('>Sign In&nbsp;↗</a>', false);
+
+        $courses = $this->get('/courses');
+        $courses->assertStatus(200);
+        $courses->assertSee('>Login</a>', false);
+        $courses->assertSee('>Sign Up</a>', false);
+        $courses->assertDontSee('>login</a>', false);
+        $courses->assertDontSee('nav-btn-signup', false);
+
+        $login = $this->get('/login');
+        $login->assertStatus(200);
+        $login->assertSee('>Login</a>', false);
+        $login->assertSee('>Sign Up</a>', false);
+        $login->assertDontSee('>Apply Now</a>', false);
+        $login->assertDontSee('Sign In&nbsp;↗', false);
 
         $cert = $this->get('/verify-certificate');
         $cert->assertStatus(200);
