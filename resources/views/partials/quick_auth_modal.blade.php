@@ -366,7 +366,15 @@
             },
             body: JSON.stringify(payload)
         })
-        .then(res => res.json().then(data => ({ status: res.status, body: data })))
+        .then(res => res.text().then(text => {
+            let data = {};
+            try {
+                data = text ? JSON.parse(text) : {};
+            } catch (e) {
+                data = {};
+            }
+            return { status: res.status, body: data };
+        }))
         .then(({ status, body }) => {
             if (status === 200 && body.success) {
                 showQuickAuthAlert(body.message, true);
@@ -386,7 +394,10 @@
                 btnText.style.display = 'inline';
                 btnSpinner.classList.add('d-none');
                 btnSpinner.style.display = 'none';
-                showQuickAuthAlert(body.message || 'Authentication failed. Please verify your details.');
+                const validationMsg = body && body.errors
+                    ? Object.values(body.errors).reduce((acc, list) => acc.concat(list || []), [])[0]
+                    : null;
+                showQuickAuthAlert(validationMsg || body.message || 'Authentication failed. Please verify your details.');
             }
         })
         .catch(err => {

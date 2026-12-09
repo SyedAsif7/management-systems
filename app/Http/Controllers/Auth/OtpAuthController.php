@@ -9,6 +9,7 @@ use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class OtpAuthController extends Controller
@@ -139,6 +140,7 @@ class OtpAuthController extends Controller
             'name' => trim($request->name),
             'email' => $email,
             'username' => $username,
+            'code' => strtoupper(substr(md5(uniqid('', true)), 0, 7)),
             'password' => Hash::make($request->password),
             'user_type' => 'student',
             'coins_balance' => 50,
@@ -258,7 +260,7 @@ class OtpAuthController extends Controller
             ]);
 
             $email = strtolower(trim($request->email));
-            $baseUsername = Str::slug(explode('@', $email)[0]);
+            $baseUsername = Str::slug(explode('@', $email)[0], '') ?: 'student';
             $username = $baseUsername;
             $counter = 1;
             while (User::where('username', $username)->exists()) {
@@ -269,12 +271,27 @@ class OtpAuthController extends Controller
                 'name' => trim($request->name),
                 'username' => $username,
                 'email' => $email,
+                'code' => strtoupper(substr(md5(uniqid('', true)), 0, 7)),
                 'phone' => $request->phone ? trim($request->phone) : null,
                 'user_type' => 'student',
                 'password' => Hash::make($request->password),
-                'email_verified_at' => Carbon::now(),
+                'email_verified_at' => now(),
                 'coins_balance' => 50,
             ]);
+
+            try {
+                if (Schema::hasTable('coin_transactions') && class_exists(CoinTransaction::class)) {
+                    CoinTransaction::create([
+                        'user_id' => $user->id,
+                        'amount' => 50,
+                        'type' => 'earned',
+                        'action' => 'welcome_bonus',
+                        'description' => 'Welcome Bonus: Account registered at AL-TAQWA Institute',
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // Coin transaction logging error should not block registration
+            }
 
             Auth::login($user, true);
 
