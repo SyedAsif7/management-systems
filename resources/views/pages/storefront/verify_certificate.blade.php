@@ -240,8 +240,8 @@
                             <div style="font-size: 0.78rem; color: #9F7E3A; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase;">
                                 Taleem &bull; Tarbiyah &bull; Tazkiyah
                             </div>
-                            <p style="font-size: 0.8rem; color: #5F7369; font-style: italic; margin: 6px auto 0; max-width: 620px;">
-                                &ldquo;Whoever travels a path in search of knowledge, Allah will make easy for him a path to Paradise.&rdquo; &mdash; Sahih Muslim
+                            <p style="font-size: 0.8rem; color: #5F7369; margin: 6px auto 0; max-width: 620px;">
+                                Whoever travels a path in search of knowledge, Allah will make easy for him a path to Paradise. &mdash; Sahih Muslim
                             </p>
 
                             <div>

@@ -57,46 +57,134 @@
                         {{ $course->subtitle ?: 'Understand the Qur’an. Discover Its Guidance for Your Life.' }}
                     </p>
 
-                    <!-- Feature Bullet Points with Emojis (Matching Image 6) -->
-                    <div class="mb-4 p-3 rounded" style="background: #F9FAFB; border: 1px solid #E5E7EB;">
-                        <ul class="list-unstyled mb-0" style="font-size: 15px; color: #374151; line-height: 2.2;">
-                            <li>
-                                <span style="font-size: 17px; margin-right: 8px;">📖</span>
-                                <strong>Monthly Fee:</strong> 
-                                @if($course->fee_type === 'free' || $sellingPrice == 0)
-                                    <span class="text-success font-weight-bold">₹0 (100% Free)</span>
-                                @elseif($course->fee_type === 'monthly_subscription')
-                                    <span>₹{{ number_format($sellingPrice, 0) }}</span>
-                                @else
-                                    <span>₹{{ number_format($sellingPrice, 0) }}</span>
-                                @endif
-                            </li>
-                            <li>
-                                <span style="font-size: 17px; margin-right: 8px;">⏳</span>
-                                <strong>Duration:</strong> {{ $course->duration_label ?: '2 Years' }}
-                            </li>
-                            <li>
-                                <span style="font-size: 17px; margin-right: 8px;">📅</span>
-                                <strong>Classes:</strong> {{ $course->class_days ?: 'Saturday & Sunday' }}
-                            </li>
-                            <li>
-                                <span style="font-size: 17px; margin-right: 8px;">🎥</span>
-                                <strong>Mode:</strong> Live Classes + Recordings
-                            </li>
-                            <li>
-                                <span style="font-size: 17px; margin-right: 8px;">👥</span>
-                                <strong>Eligibility:</strong>
-                                @if($course->gender_eligibility === 'sisters_only')
-                                    <span style="color: #DC2626; font-weight: 700;">Sisters Only</span>
-                                @else
-                                    <span>Brothers &amp; Sisters</span>
-                                @endif
-                            </li>
-                            <li>
-                                <span style="font-size: 17px; margin-right: 8px;">📜</span>
-                                <strong>Certification:</strong> Official Sanad Certificate upon Completion
-                            </li>
-                        </ul>
+                    <!-- Course Details Card (Matching Design 1 & 2, Sisters-only portrait image) -->
+                    @php
+                        $isSistersOnly = ($course->gender_eligibility === 'sisters_only');
+                        $feeTitle = 'Course Fee';
+                        if ($course->fee_type === 'monthly_subscription') {
+                            $feeTitle = 'Monthly Fee';
+                        } elseif ($course->fee_type === 'refundable_deposit') {
+                            $feeTitle = 'Refundable Deposit';
+                        } elseif ($course->fee_type === 'free' || $sellingPrice == 0) {
+                            $feeTitle = 'Program Fee';
+                        }
+                    @endphp
+
+                    <div class="d-flex align-items-center mb-3" style="gap: 14px;">
+                        <span class="d-inline-flex align-items-center font-weight-bold text-white" style="background: #064E3B; border-radius: 999px; padding: 8px 18px; font-size: 14.5px; gap: 8px; flex-shrink: 0;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            Course Details
+                        </span>
+                        <div style="flex: 1; height: 1px; background: #E2E8F0;"></div>
+                    </div>
+
+                    <div class="mb-4 p-3 p-md-4" style="background: #FCFBF8; border: 1.5px solid #E5E0D5; border-radius: 16px; box-shadow: 0 6px 20px rgba(6, 61, 46, 0.05);">
+                        <div class="cd-details-layout">
+                            @if($isSistersOnly)
+                                <div class="cd-sisters-photo-wrap">
+                                    <img src="{{ asset('assets/images/sisters-course-study.jpg') }}"
+                                         onerror="this.src='{{ asset('assets/images/courses/alima-course.jpg') }}'"
+                                         alt="{{ $course->name }} — Sisters Only Sanctuary"
+                                         style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                </div>
+                            @endif
+
+                            <div class="cd-specs-list">
+                                <div class="cd-spec-row">
+                                    <span class="cd-spec-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                            <path d="M16 12h4"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="cd-spec-label">{{ $feeTitle }}</span>
+                                    <span class="cd-spec-sep">|</span>
+                                    <span class="cd-spec-val">
+                                        @if($course->fee_type === 'free' || $sellingPrice == 0)
+                                            <span class="cd-pill-emerald">₹0 (100% Free)</span>
+                                        @else
+                                            <span class="cd-pill-emerald">₹{{ number_format($sellingPrice, 0) }}</span>
+                                        @endif
+                                    </span>
+                                </div>
+
+                                <div class="cd-spec-row">
+                                    <span class="cd-spec-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M5 2h14"></path>
+                                            <path d="M5 22h14"></path>
+                                            <path d="M6 2v5l6 5 6-5V2"></path>
+                                            <path d="M6 22v-5l6-5 6 5v5"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="cd-spec-label">Duration</span>
+                                    <span class="cd-spec-sep">|</span>
+                                    <span class="cd-spec-val">{{ $course->duration_label ?: '2 Years' }}</span>
+                                </div>
+
+                                <div class="cd-spec-row">
+                                    <span class="cd-spec-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                        </svg>
+                                    </span>
+                                    <span class="cd-spec-label">Classes</span>
+                                    <span class="cd-spec-sep">|</span>
+                                    <span class="cd-spec-val">{{ $course->class_days ?: 'Saturday & Sunday' }}</span>
+                                </div>
+
+                                <div class="cd-spec-row">
+                                    <span class="cd-spec-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                                            <polygon points="16 10 22 7 22 17 16 14 16 10"></polygon>
+                                        </svg>
+                                    </span>
+                                    <span class="cd-spec-label">Mode</span>
+                                    <span class="cd-spec-sep">|</span>
+                                    <span class="cd-spec-val">Live Classes + Recordings</span>
+                                </div>
+
+                                <div class="cd-spec-row">
+                                    <span class="cd-spec-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="cd-spec-label">Eligibility</span>
+                                    <span class="cd-spec-sep">|</span>
+                                    <span class="cd-spec-val">
+                                        @if($isSistersOnly)
+                                            <span class="cd-pill-emerald">Sisters Only</span>
+                                        @else
+                                            <span>Brothers &amp; Sisters</span>
+                                        @endif
+                                    </span>
+                                </div>
+
+                                <div class="cd-spec-row">
+                                    <span class="cd-spec-icon" aria-hidden="true">
+                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <circle cx="12" cy="14" r="2.5"></circle>
+                                        </svg>
+                                    </span>
+                                    <span class="cd-spec-label">Certification</span>
+                                    <span class="cd-spec-sep">|</span>
+                                    <span class="cd-spec-val">Official Sanad Certificate upon Completion</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Refundable Policy Badge if Applicable -->
@@ -111,11 +199,41 @@
                         </div>
                     @endif
 
-                    <!-- Detailed Description -->
+                    <!-- Course Overview (Styled Emerald Pill Header + Clean Card) -->
                     <div class="mb-4">
-                        <h4 class="font-weight-bold mb-3" style="color: #1F2937; font-size: 1.3rem;">Course Overview</h4>
-                        <div style="color: #4B5563; font-size: 15px; line-height: 1.75;">
+                        <div class="d-flex align-items-center mb-3" style="gap: 14px;">
+                            <span class="d-inline-flex align-items-center font-weight-bold text-white" style="background: #064E3B; border-radius: 999px; padding: 8px 18px; font-size: 14.5px; gap: 8px; flex-shrink: 0;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                                </svg>
+                                Course Overview
+                            </span>
+                            <div style="flex: 1; height: 1px; background: #E2E8F0;"></div>
+                        </div>
+
+                        <div class="p-3 p-md-4" style="background: #FFFFFF; border: 1.5px solid #E5E0D5; border-radius: 14px; color: #1F2937; font-size: 15px; line-height: 1.75; box-shadow: 0 3px 12px rgba(6, 61, 46, 0.04);">
                             {!! nl2br(e($course->overview ?: 'This program is crafted to provide a deep, authentic understanding of Islamic scholarship under certified instructors. Students learn through structured weekly modules, live interactive halqas, and Q&A sessions.')) !!}
+                        </div>
+                    </div>
+
+                    <!-- Official Sanad Certificate Highlight Strip -->
+                    <div class="mb-4 d-flex align-items-center" style="background: linear-gradient(90deg, #FAF1DB 0%, #FFFFFF 52%, #F6E6BC 100%); border: 1px solid #E2CFA0; border-radius: 14px; padding: 14px 20px; gap: 16px;">
+                        <div style="flex-shrink: 0; display: flex; align-items: center;">
+                            <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+                                <circle cx="21" cy="17" r="13" fill="#064E3B" stroke="#C9A35A" stroke-width="2"/>
+                                <circle cx="21" cy="17" r="9.5" stroke="#DFBA6B" stroke-width="1.2"/>
+                                <polygon points="21,11.5 22.8,15.1 26.8,15.7 23.9,18.5 24.6,22.4 21,20.5 17.4,22.4 18.1,18.5 15.2,15.7 19.2,15.1" fill="#F3D17A"/>
+                                <path d="M15 28L12.5 39L18 35.5L21 39V29.5" fill="#064E3B"/>
+                                <path d="M27 28L29.5 39L24 35.5L21 39V29.5" fill="#0A5C45"/>
+                            </svg>
+                        </div>
+                        <div style="width: 1px; height: 34px; background: #CBD5E1; flex-shrink: 0;"></div>
+                        <div>
+                            <div class="font-weight-bold" style="color: #063D2E; font-size: 1.05rem; line-height: 1.25;">Official Sanad Certificate</div>
+                            <div style="color: #374151; font-size: 0.90rem;">upon Successful Completion</div>
                         </div>
                     </div>
 
@@ -278,6 +396,86 @@
 </div>
 
 <style>
+.cd-details-layout {
+    display: flex;
+    align-items: stretch;
+    gap: 22px;
+}
+.cd-sisters-photo-wrap {
+    width: 215px;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(201, 163, 90, 0.45);
+    box-shadow: 0 6px 18px rgba(6, 61, 46, 0.12);
+    background: #064E3B;
+}
+.cd-specs-list {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+.cd-spec-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+    color: #1F2937;
+    line-height: 1.4;
+}
+.cd-spec-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #E4F2EC;
+    color: #064E3B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.cd-spec-label {
+    font-weight: 700;
+    color: #111827;
+    min-width: 96px;
+    flex-shrink: 0;
+}
+.cd-spec-sep {
+    color: #CBD5E1;
+    font-weight: 400;
+    flex-shrink: 0;
+}
+.cd-spec-val {
+    color: #1F2937;
+    font-weight: 500;
+}
+.cd-pill-emerald {
+    display: inline-block;
+    background: #064E3B;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    line-height: 1.3;
+}
+@media (max-width: 640px) {
+    .cd-details-layout {
+        flex-direction: column;
+    }
+    .cd-sisters-photo-wrap {
+        width: 100%;
+        max-width: 260px;
+        margin: 0 auto;
+        aspect-ratio: 3 / 4;
+    }
+    .cd-spec-label {
+        min-width: 86px;
+    }
+}
 #courseDetailTabs .nav-link {
     transition: all 0.2s ease;
 }

@@ -1150,7 +1150,6 @@ img { max-width: 100%; height: auto; display: block; }
   color: #4A5568;
   line-height: 1.55;
   margin: 0;
-  font-style: italic;
 }
 
 /* Courses Assigned */
@@ -2085,7 +2084,7 @@ img { max-width: 100%; height: auto; display: block; }
         <!-- Biography Section -->
         <div style="margin-bottom: 20px;">
           <h5 style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #063D2E; margin-bottom: 6px;">Biography &amp; Pedagogy</h5>
-          <p id="fModalBio" style="font-size: 0.88rem; color: #4A5568; line-height: 1.6; margin: 0; font-style: italic;"></p>
+          <p id="fModalBio" style="font-size: 0.88rem; color: #4A5568; line-height: 1.6; margin: 0;"></p>
         </div>
 
         <!-- Additional Responsibilities List -->
@@ -2951,9 +2950,9 @@ function teacherCard(t) {
           <span style="color: #2D3748; font-weight: 500;">${t.specialization}</span>
         </div>
 
-        <!-- Bio / Pedagogy Quote -->
+        <!-- Bio / Pedagogy -->
         <div class="teacher-bio-box">
-          <p class="teacher-bio-text">"${t.biography}"</p>
+          <p class="teacher-bio-text">${t.biography}</p>
         </div>
 
         <!-- Courses Assigned -->
@@ -3035,7 +3034,7 @@ function openFacultyModal(slug) {
   const specElem = document.getElementById("fModalSpec");
   if (specElem) specElem.textContent = t.specialization;
   const bioElem = document.getElementById("fModalBio");
-  if (bioElem) bioElem.textContent = `"${t.biography}"`;
+  if (bioElem) bioElem.textContent = t.biography;
 
   // Responsibilities
   const respList = document.getElementById("fModalRespList");
@@ -3118,36 +3117,31 @@ function detail(name) {
   document.getElementById("detailCatBadge").textContent = c.category;
 
   let html = `
-    <div class="detail-banner-wrap">
-      <img src="${c.image}" alt="${c.name}">
-    </div>
-
-    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;">
-      <span class="course-pill pill-cat" style="font-size: 0.78rem; padding: 6px 14px;">${c.category}</span>
-      <span class="course-pill pill-sub" style="font-size: 0.78rem; padding: 6px 14px; background: var(--primary);">${c.feeFull}</span>
-      <span class="course-pill" style="font-size: 0.78rem; padding: 6px 14px; background: ${isSisters ? '#FDE8E8' : '#E8F5E9'}; color: ${isSisters ? '#9B1C1C' : '#1E4620'};">
-        ${c.eligibility}
-      </span>
-    </div>
-
-    <div style="background: var(--cream-alt); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; margin-bottom: 26px;">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; font-size: 0.88rem;">
-        <div><b>◷ Program Duration:</b> ${c.duration}</div>
-        <div><b>🗓 Class Schedule:</b> ${c.schedule}</div>
-        <div><b>💳 Fee Structure:</b> ${c.feeFull}</div>
-        <div><b>👥 Eligibility:</b> ${c.eligibility}</div>
+    <div style="background: #FCFBF8; border: 1.5px solid #E5E0D5; border-radius: 16px; padding: 20px; margin-bottom: 22px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch;">
+        ${isSisters ? `<div style="width: 195px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1.5px solid rgba(201, 163, 90, 0.45);"><img src="{{ asset('assets/images/sisters-course-study.jpg') }}" alt="${c.name}" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>` : ''}
+        <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; justify-content: center; gap: 10px; font-size: 0.9rem;">
+          <div><b>Fee:</b> <span style="background: #064E3B; color: #fff; font-weight: 700; padding: 3px 12px; border-radius: 999px;">${c.feeFull}</span></div>
+          <div><b>Duration:</b> ${c.duration}</div>
+          <div><b>Classes:</b> ${c.schedule}</div>
+          <div><b>Mode:</b> Live Classes + Recordings</div>
+          <div><b>Eligibility:</b> ${isSisters ? '<span style="background:#064E3B;color:#fff;padding:2px 12px;border-radius:999px;font-weight:700;">Sisters Only</span>' : c.eligibility}</div>
+          <div><b>Certification:</b> Official Sanad Certificate upon Completion</div>
+        </div>
       </div>
     </div>
 
-    <h3 style="font-family: var(--font-serif); font-size: 1.45rem; color: var(--primary-dark); margin-bottom: 10px;">
-      Course Overview & Learning Outcomes
-    </h3>
-    <p style="font-size: 0.98rem; line-height: 1.75; color: var(--ink-soft); margin-bottom: 20px;">
-      ${c.long}
-    </p>
+    <div style="margin-bottom: 20px;">
+      <span style="display: inline-block; background: #064E3B; color: #FFFFFF; font-weight: 700; font-size: 0.92rem; padding: 8px 18px; border-radius: 999px; margin-bottom: 12px;">
+        Course Overview
+      </span>
+      <div style="background: #FFFFFF; border: 1.5px solid #E5E0D5; border-radius: 14px; padding: 18px 20px; font-size: 0.96rem; line-height: 1.75; color: var(--ink-soft);">
+        ${c.long}
+      </div>
+    </div>
 
-    <div style="background: #EBF5F0; border-left: 4px solid var(--primary); padding: 16px 20px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.88rem; color: var(--primary-dark); line-height: 1.6;">
-      <b>Class Delivery & Certification:</b> Live interactive lectures with certified Ustadhs/Alimaat, recording archives, authenticated study notes, and verifiable digital certificate upon successful completion.
+    <div style="background: linear-gradient(90deg, #FAF1DB 0%, #FFFFFF 55%, #F6E6BC 100%); border: 1px solid #E2CFA0; border-radius: 14px; padding: 14px 20px; font-size: 0.92rem; color: #063D2E; font-weight: 600;">
+      <strong>Official Sanad Certificate</strong> upon Successful Completion
     </div>
   `;
 
