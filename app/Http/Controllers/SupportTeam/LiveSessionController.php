@@ -121,6 +121,7 @@ class LiveSessionController extends Controller
             'status' => 'nullable|in:scheduled,live,completed',
             'live_room_id' => 'nullable|string|max:120',
             'meeting_url' => 'nullable|url',
+            'recording_url' => 'nullable|url',
             'notes_pdf_url' => 'nullable|url',
             'note_title' => 'nullable|string|max:180',
             'note_content' => 'nullable|string|max:4000',
@@ -139,6 +140,7 @@ class LiveSessionController extends Controller
             'end_time' => $validated['end_time'] ?? null,
             'live_room_id' => $roomId,
             'meeting_url' => $validated['meeting_url'] ?? ('https://meet.jit.si/' . $roomId),
+            'recording_url' => $validated['recording_url'] ?? null,
             'notes_pdf_url' => $validated['notes_pdf_url'] ?? null,
             'status' => $validated['status'] ?? 'scheduled',
         ];

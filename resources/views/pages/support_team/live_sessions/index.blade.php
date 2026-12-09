@@ -862,9 +862,14 @@
                                 <input type="number" name="duration_minutes" class="form-control" value="60" min="10" max="360">
                             </div>
                         </div>
-                        <div class="form-group mb-0">
+                        <div class="form-group">
                             <label class="font-weight-bold">Room ID (optional):</label>
                             <input type="text" name="live_room_id" class="form-control font-monospace" placeholder="altaqwa-room-name">
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="font-weight-bold">YouTube / Recording URL (optional):</label>
+                            <input type="url" name="recording_url" class="form-control" placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=...">
+                            <small class="text-muted">Paste an Unlisted YouTube link for class replay (you can also add this later via Notes / Replay).</small>
                         </div>
                     </div>
                     <div class="modal-footer">

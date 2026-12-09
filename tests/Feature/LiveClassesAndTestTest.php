@@ -205,6 +205,32 @@ class LiveClassesAndTestTest extends TestCase
         $this->assertEquals('Fiqh Notes Summary', $fresh->teacher_notes[0]['title']);
     }
 
+    public function test_teacher_can_create_completed_session_with_youtube_recording_url()
+    {
+        $youtubeUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+
+        $createRes = $this->actingAs($this->teacher)->post('/live_sessions', [
+            'section_id' => $this->section->id,
+            'title' => 'Tafseer Recorded Lecture 1',
+            'session_date' => Carbon::today()->toDateString(),
+            'start_time' => '7:00 PM',
+            'duration_minutes' => 45,
+            'status' => 'completed',
+            'recording_url' => $youtubeUrl,
+        ]);
+
+        $createRes->assertRedirect(route('live_sessions.index', ['tab' => 'completed']));
+
+        $session = LiveSession::where('title', 'Tafseer Recorded Lecture 1')->firstOrFail();
+        $this->assertEquals($youtubeUrl, $session->recording_url);
+
+        $studentView = $this->actingAs($this->studentEnrolled)->get('/live_sessions?tab=completed');
+        $studentView->assertStatus(200);
+        $studentView->assertSee('Tafseer Recorded Lecture 1');
+        $studentView->assertSee('Class Recording Replay');
+        $studentView->assertSee($youtubeUrl, false);
+    }
+
     protected function createSchema()
     {
         Schema::create('users', function (Blueprint $table) {
