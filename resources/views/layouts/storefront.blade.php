@@ -76,20 +76,25 @@
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
         }
         .brandmark {
-            width: 46px;
-            height: 46px;
-            border-radius: var(--radius-sm);
-            overflow: hidden;
-            border: 1.5px solid var(--gold);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 0;
+            overflow: visible;
+            border: none;
+            box-shadow: none;
             flex-shrink: 0;
-            background: #000000;
+            background: transparent;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .brandmark img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
             display: block;
+            background: transparent;
         }
         .brand-titles strong {
             display: block;
@@ -387,7 +392,7 @@
             <!-- ZONE 1: BRAND IDENTITY -->
             <a class="brand" href="{{ route('home') }}" title="AL-TAQWA Institute of Islamic Studies">
                 <div class="brandmark">
-                    <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Emblem">
+                    <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
                 </div>
                 <div class="brand-titles">
                     <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>

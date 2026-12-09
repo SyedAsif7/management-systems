@@ -1,12 +1,13 @@
 <style>
     .top-brand-logo {
-        height: 44px;
-        width: 44px;
-        border-radius: 8px;
+        height: 52px;
+        width: 52px;
+        border-radius: 0;
         margin-right: 10px;
-        border: 1.5px solid #C9A35A;
-        background: #000000;
-        object-fit: cover;
+        border: none;
+        background: transparent;
+        padding: 0;
+        object-fit: contain;
         flex-shrink: 0;
     }
     .top-brand-title {
@@ -31,8 +32,8 @@
             padding-bottom: 10px !important;
         }
         .top-brand-logo {
-            height: 38px;
-            width: 38px;
+            height: 44px;
+            width: 44px;
             margin-right: 8px;
         }
         .top-brand-title {
@@ -48,7 +49,7 @@
 <div class="navbar navbar-expand-md navbar-dark px-2 px-md-3 py-2 top-main-navbar" style="min-height: 68px;">
     <div class="mr-1 mr-md-4 d-flex align-items-center flex-grow-1 flex-md-grow-0" style="min-width: 0; overflow: hidden;">
         <a href="{{ route('dashboard') }}" class="d-flex align-items-center text-decoration-none" style="min-width: 0; max-width: 100%;">
-            <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Logo" class="top-brand-logo">
+            <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Logo" class="top-brand-logo">
             <div style="min-width: 0;">
                 <h5 class="text-bold text-white mb-0 top-brand-title">AL-TAQWA INSTITUTE</h5>
                 <small class="text-warning text-uppercase d-block top-brand-motto">Taleem • Tarbiyah • Tazkiyah</small>

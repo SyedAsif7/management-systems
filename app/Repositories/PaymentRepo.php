@@ -137,10 +137,12 @@ class PaymentRepo
             ->first();
     }
 
-    public function processRazorpayEnrollment($student_id, $course_id, $batch_id, $payment_id, $amount, $fee_type)
+    public function processRazorpayEnrollment($student_id, $course_id, $batch_id, $payment_id, $amount, $fee_type, ?int $billingMonths = null)
     {
         $validUntil = null;
-        if ($fee_type === 'monthly_subscription') {
+        if ($billingMonths && $billingMonths > 0) {
+            $validUntil = now()->addMonths($billingMonths)->toDateString();
+        } elseif ($fee_type === 'monthly_subscription') {
             $validUntil = now()->addDays(30)->toDateString();
         }
 

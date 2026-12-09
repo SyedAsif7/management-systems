@@ -26,6 +26,9 @@
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 17px; font-weight: 700; color: #28a745; line-height: 1.2;">
                         ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
+                        @if($sellingPrice > 0)
+                            <span style="font-size: 12px; font-weight: 600; color: #4B5563;">/ month</span>
+                        @endif
                     </span>
                     @if($discountPct > 0)
                         <span style="background: #28a745; color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 3px 6px; border-radius: 4px; line-height: 1;">

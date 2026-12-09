@@ -4,7 +4,7 @@
         <!-- ZONE 1: BRAND IDENTITY -->
         <a class="brand" href="{{ route('home') }}" title="AL-TAQWA Institute of Islamic Studies">
             <div class="brandmark">
-                <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Emblem">
+                <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
             </div>
             <div class="brand-titles">
                 <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>

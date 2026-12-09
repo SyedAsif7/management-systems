@@ -90,14 +90,15 @@ img { max-width: 100%; height: auto; display: block; }
   text-decoration: none;
 }
 .brandmark {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  width: 60px;
+  height: 60px;
+  border-radius: 0;
+  overflow: visible;
+  border: none;
+  box-shadow: none;
   flex-shrink: 0;
-  background: var(--primary-dark);
+  background: transparent;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,8 +106,9 @@ img { max-width: 100%; height: auto; display: block; }
 .brandmark img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+  background: transparent;
 }
 .brand-titles {
   display: flex;
@@ -436,9 +438,12 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1fr;
+  max-width: 860px;
+  margin-inline: auto;
+  text-align: center;
   align-items: center;
-  gap: 48px;
+  gap: 32px;
   position: relative;
   z-index: 2;
 }
@@ -481,18 +486,20 @@ img { max-width: 100%; height: auto; display: block; }
   color: #D7ECE3;
   font-size: 1.12rem;
   line-height: 1.65;
-  max-width: 600px;
-  margin-bottom: 30px;
+  max-width: 660px;
+  margin: 0 auto 30px;
 }
 .hero-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
   flex-wrap: wrap;
   margin-bottom: 36px;
 }
 .hero-trust {
   display: flex;
+  justify-content: center;
   gap: 22px;
   flex-wrap: wrap;
   color: #BDDDD0;
@@ -1453,10 +1460,15 @@ img { max-width: 100%; height: auto; display: block; }
   font-size: 0.86rem;
 }
 .info-list-item:last-child { border-bottom: none; }
-.info-list-item i {
+.info-list-item i,
+.info-list-icon {
   color: var(--gold);
   font-size: 1.1rem;
   margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* ----------------- Course Detail Modal / Page ----------------- */
@@ -1615,11 +1627,11 @@ img { max-width: 100%; height: auto; display: block; }
 
 @media (max-width: 480px) {
   .navin {
-    height: 66px !important;
+    height: 70px !important;
   }
   .brandmark {
-    width: 38px !important;
-    height: 38px !important;
+    width: 48px !important;
+    height: 48px !important;
   }
   .brand-name {
     font-size: 0.94rem !important;
@@ -1658,7 +1670,7 @@ img { max-width: 100%; height: auto; display: block; }
     <!-- ZONE 1: BRAND IDENTITY -->
     <a class="brand" href="#home" data-page="home" title="AL-TAQWA Institute Home">
       <div class="brandmark">
-        <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Emblem">
+        <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
       </div>
       <div class="brand-titles">
         <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
@@ -1762,25 +1774,6 @@ img { max-width: 100%; height: auto; display: block; }
             <span>Verified Sanad & Certificates</span>
           </div>
         </div>
-
-        <div class="hero-visual">
-          <div class="hero-arch-card">
-            <img src="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}" alt="AL-TAQWA">
-            <h3>AL-TAQWA</h3>
-            <p>Institute of Islamic Studies</p>
-            <div style="font-size: 0.85rem; color: #D6EDE3; line-height: 1.6;">
-              Online Islamic Education worldwide with structured progress tracking, teacher mentorship, and recognized certificates.
-            </div>
-            <div class="hero-floating-badge badge-top-left">
-              <span>📖</span>
-              <div><b>12 Programs</b>Official Curriculum</div>
-            </div>
-            <div class="hero-floating-badge badge-bottom-right">
-              <span>✦</span>
-              <div><b>Global Live</b>Any Time Zone</div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -1817,28 +1810,36 @@ img { max-width: 100%; height: auto; display: block; }
 
         <div class="pathway-grid">
           <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'QT']) }}">
-            <div class="pathway-icon">📖</div>
+            <div class="pathway-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
             <h3>Qur'an & Tajweed</h3>
             <p>Master verse-by-verse Tafseer, precise pronunciation rules (Makharij & Sifaat), and intensive 4-year Hifz memorization.</p>
             <div class="pathway-meta">3 Certified Programs →</div>
           </div>
 
           <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'IS']) }}">
-            <div class="pathway-icon">🕌</div>
+            <div class="pathway-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 2.4 5 4.9 5 8v2H7v-2c0-3.1 2.5-5.6 5-8z"/><path d="M4 12h16v9H4z"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/><line x1="12" y1="2" x2="12" y2="1"/></svg>
+            </div>
             <h3>Islamic Studies</h3>
             <p>From the sublime Seerah of Prophet Muhammad ﷺ to Tawheed, Fiqh of Salah, and the comprehensive 4-Year Alima Course.</p>
             <div class="pathway-meta">4 Certified Programs →</div>
           </div>
 
           <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'AU']) }}">
-            <div class="pathway-icon">📜</div>
+            <div class="pathway-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
             <h3>Arabic & Urdu</h3>
             <p>Direct Quranic Arabic grammar (Nahw & Sarf), conversational Arabic, Noorani Qaida phonetics, and Urdu reading & writing.</p>
             <div class="pathway-meta">3 Certified Programs →</div>
           </div>
 
           <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'WS']) }}">
-            <div class="pathway-icon">🎙️</div>
+            <div class="pathway-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </div>
             <h3>Workshops & Short Courses</h3>
             <p>Practical intensive workshops including word-by-word Namaz translation for Khushoo and Islamic Public Speaking & Content Creation.</p>
             <div class="pathway-meta">2 Certified Programs →</div>
@@ -2058,19 +2059,31 @@ img { max-width: 100%; height: auto; display: block; }
         <!-- Credentials / Specs Row -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; background: #FAF9F5; border: 1px solid #ECE7DE; border-radius: 12px; padding: 12px 16px;">
           <div>
-            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">🎓 Credentials</div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; display:flex; align-items:center; gap:5px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              Credentials
+            </div>
             <div id="fModalCreds" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
           </div>
           <div>
-            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">⏳ Experience</div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; display:flex; align-items:center; gap:5px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14M5 22h14M6 2v5l6 5 6-5V2M6 22v-5l6-5 6 5v5"/></svg>
+              Experience
+            </div>
             <div id="fModalExp" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
           </div>
           <div>
-            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">🗣 Languages</div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; display:flex; align-items:center; gap:5px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              Languages
+            </div>
             <div id="fModalLang" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
           </div>
           <div>
-            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700;">👥 Cohort</div>
+            <div style="font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; display:flex; align-items:center; gap:5px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Cohort
+            </div>
             <div id="fModalCohort" style="font-size: 0.82rem; font-weight: 700; color: #063D2E; margin-top: 2px;"></div>
           </div>
         </div>
@@ -2203,25 +2216,33 @@ img { max-width: 100%; height: auto; display: block; }
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
           <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--gold);">
-            <div style="font-size: 1.8rem; margin-bottom: 10px;">🌐</div>
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: #ECFDF5; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
             <strong style="display: block; font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 6px;">Global Flexibility</strong>
             <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin: 0;">Morning, evening, and weekend batches synchronized across IST, BST/GMT, GST, and EST/CST.</p>
           </div>
 
           <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--gold);">
-            <div style="font-size: 1.8rem; margin-bottom: 10px;">👥</div>
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: #ECFDF5; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
             <strong style="display: block; font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 6px;">Separate Classrooms</strong>
             <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin: 0;">Brothers & Sisters study in independent, respectful online environments with dedicated female faculty for sisters.</p>
           </div>
 
           <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--gold);">
-            <div style="font-size: 1.8rem; margin-bottom: 10px;">🎓</div>
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: #ECFDF5; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
             <strong style="display: block; font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 6px;">Need-Based Aid</strong>
             <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin: 0;">Dedicated scholarship fund available for sincere seekers of knowledge enrolling in the 4-Year Alima Course.</p>
           </div>
 
           <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--gold);">
-            <div style="font-size: 1.8rem; margin-bottom: 10px;">💯</div>
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: #ECFDF5; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
             <strong style="display: block; font-size: 1.05rem; color: var(--primary-dark); margin-bottom: 6px;">100% Refundable</strong>
             <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin: 0;">Foundational workshops (like the Namaz Translation Workshop) refund 100% of the deposit upon passing evaluation.</p>
           </div>
@@ -2239,15 +2260,35 @@ img { max-width: 100%; height: auto; display: block; }
             <p>Connect directly with our administration and admissions counselors for any program, teacher consultation, or student verification support.</p>
 
             <div class="info-list-item">
-              <i>✉</i>
+              <span class="info-list-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
               <div>
-                <strong style="color:#FFFFFF; display:block;">Official Admissions Email</strong>
-                <a href="mailto:officialaltaqwa@gmail.com" style="color:var(--gold); font-weight: 600;">officialaltaqwa@gmail.com</a>
+                <strong style="color:#FFFFFF; display:block;">Official Phone &amp; WhatsApp</strong>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:2px;">
+                  <a href="tel:+919076999639" style="color:var(--gold); font-weight: 700;">+91 90769 99639</a>
+                  <a href="https://wa.me/919076999639" target="_blank" rel="noopener" style="color:#86EFAC; font-size:0.78rem; font-weight:700; text-decoration:underline;">WhatsApp Admissions ↗</a>
+                </div>
               </div>
             </div>
 
             <div class="info-list-item">
-              <i>🌐</i>
+              <span class="info-list-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <div>
+                <strong style="color:#FFFFFF; display:block;">Official Admissions Email</strong>
+                <div style="display:flex; flex-direction:column; gap:2px; margin-top:2px;">
+                  <a href="mailto:officialaltaqwa@gmail.com" style="color:var(--gold); font-weight: 600;">officialaltaqwa@gmail.com</a>
+                  <a href="mailto:admissions@altaqwauniversity.com" style="color:#D3E6DC; font-size:0.82rem; font-weight: 600;">admissions@altaqwauniversity.com</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-list-item">
+              <span class="info-list-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </span>
               <div>
                 <strong style="color:#FFFFFF; display:block;">Official Academy Website</strong>
                 <span style="color:#D3E6DC;">www.altaqwauniversity.com</span>
@@ -2255,7 +2296,9 @@ img { max-width: 100%; height: auto; display: block; }
             </div>
 
             <div class="info-list-item">
-              <i>⏰</i>
+              <span class="info-list-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
               <div>
                 <strong style="color:#FFFFFF; display:block;">Admissions Support Hours</strong>
                 <span style="color:#D3E6DC;">Monday – Saturday · Support across IST, BST, EST, and GST</span>
@@ -2263,7 +2306,9 @@ img { max-width: 100%; height: auto; display: block; }
             </div>
 
             <div class="info-list-item">
-              <i>🎓</i>
+              <span class="info-list-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </span>
               <div>
                 <strong style="color:#FFFFFF; display:block;">Certificate Verification</strong>
                 <a href="{{ route('storefront.verify_certificate') }}" style="color:var(--gold); font-weight: 600;">Verify Online Sanad ↗</a>
@@ -2456,7 +2501,7 @@ const courses = [
     duration: "2 Years",
     schedule: "Saturday & Sunday",
     eligibility: "Brothers & Sisters",
-    icon: "📖",
+    icon: "book",
     image: "{{ asset('assets/images/courses/tafseer-ul-quran.jpg') }}",
     short: "Verse-by-verse Qur’anic explanation, context of revelation (Asbab al-Nuzul), and practical daily lessons.",
     long: "Connect your heart with the divine words of Allah SWT. This 2-year weekend program provides deep verse-by-verse commentary, historical context, linguistic nuances, and actionable life lessons based on authentic classical Tafseer (Ibn Kathir, Ma'ariful Qur'an, and Jalalayn). Open to brothers and sisters globally with flexible weekend timings.",
@@ -2474,7 +2519,7 @@ const courses = [
     duration: "6 Months",
     schedule: "Saturday & Sunday",
     eligibility: "Brothers & Sisters",
-    icon: "🕌",
+    icon: "mosque",
     image: "{{ asset('assets/images/courses/seerat-un-nabi.jpg') }}",
     short: "Complete biography of Prophet Muhammad ﷺ from Makkah to Madinah with life lessons and contemporary relevance.",
     long: "A blessed 100% free community initiative walking through the sublime character, prophetic leadership, and milestones of the Beloved Messenger of Allah ﷺ. Covers the Meccan era, persecution, Hijrah, Madinan state-building, treaties, family life, and universal moral teachings for youth and adults.",
@@ -2485,14 +2530,14 @@ const courses = [
     name: "Free Namaz Translation Workshop",
     category: "Workshops & Short Courses",
     catCode: "WS",
-    fee: "₹99 (Refundable)",
-    feeFull: "₹99 (100% Refundable on ≥ 75% exam score)",
+    fee: "₹99 / month",
+    feeFull: "₹99 / month (100% Refundable on ≥ 75% exam score)",
     feeBadge: "100% Refundable",
     feeBadgeColor: "#C9A35A",
     duration: "3 Days",
     schedule: "Weekend Workshop",
     eligibility: "Brothers & Sisters",
-    icon: "🤲",
+    icon: "hands",
     image: "{{ asset('assets/images/courses/namaz-workshop.jpg') }}",
     short: "Word-for-word translation of Surah Al-Fatihah, Surahs, Tashahhud, and Salah Duas to attain true Khushu.",
     long: "Transform your daily Salah from physical motions into an intimate conversation with your Creator. In 3 intensive weekend sessions, master the word-by-word meaning of every recitation in Salah: Sana, Fatihah, Ruku/Sujud Adhkar, Tashahhud, Durood Ibrahim, and Qunoot. Registration fee is 100% refunded upon completing the final assessment with ≥75% score.",
@@ -2510,7 +2555,7 @@ const courses = [
     duration: "12 Months",
     schedule: "Saturday to Thursday",
     eligibility: "Brothers & Sisters",
-    icon: "◉",
+    icon: "book",
     image: "{{ asset('assets/images/courses/tajweed-e-quran.jpg') }}",
     short: "Makharij (articulation points), Sifaat, Noon/Meem Sakinah, Madd rules, and live recitation correction.",
     long: "Attain excellence in Quranic recitation according to the narration of Hafs 'an 'Asim. Learn the exact anatomical points of articulation (Makharij), essential and conditional characteristics (Sifaat al-Huroof), rules of Noon Sakinah & Tanween, Meem Sakinah, Mudood (prolongations), Waqf and Ibtida with daily live correction from certified Qaris.",
@@ -2528,7 +2573,7 @@ const courses = [
     duration: "5 Months",
     schedule: "Saturday & Sunday",
     eligibility: "Brothers & Sisters",
-    icon: "✍️",
+    icon: "pen",
     image: "{{ asset('assets/images/courses/urdu-reading-writing.jpg') }}",
     short: "Urdu alphabet (Huroof-e-Tahajji), letter joining, reading fluency, and writing practice for Islamic books.",
     long: "Specially structured for diaspora learners, beginners, and students of Islamic knowledge seeking direct access to classical Urdu Islamic texts, Tafseer commentaries, and Seerah collections. Progress from Huroof-e-Tahajji and ligature joining rules to fluid paragraph comprehension and graceful Nastaliq handwriting.",
@@ -2546,7 +2591,7 @@ const courses = [
     duration: "6 Months",
     schedule: "Saturday to Thursday",
     eligibility: "Brothers & Sisters",
-    icon: "📖",
+    icon: "book",
     image: "{{ asset('assets/images/courses/noorani-qaida.jpg') }}",
     short: "Beginner Qur’anic reading from Arabic letters and Harakat to Tanween, Sukoon, and Tashdeed.",
     long: "A proven, phonetics-based curriculum designed to take zero-level beginners to independent, accurate Qur'anic reading. Covers Arabic letters, short vowels (Harakat), Madd letters, Tanween, Sukoon, Tashdeed (Shaddah), and compound words with individual attention and gentle pacing for children, youth, and adult learners.",
@@ -2557,14 +2602,14 @@ const courses = [
     name: "Certificate in Islamic Public Speaking & Content Creation",
     category: "Workshops & Short Courses",
     catCode: "WS",
-    fee: "₹999 (One-Time)",
-    feeFull: "₹999 (One-Time Payment)",
-    feeBadge: "₹999 Once",
+    fee: "₹999 / month",
+    feeFull: "₹999 / month",
+    feeBadge: "₹999 / mo",
     feeBadgeColor: "#C9A35A",
     duration: "3 Months",
     schedule: "Saturday & Sunday",
     eligibility: "Brothers & Sisters",
-    icon: "🎙️",
+    icon: "mic",
     image: "{{ asset('assets/images/courses/public-speaking.jpg') }}",
     short: "Stage/camera confidence, Islamic storytelling, Dawah Reels/short-form videos, and vocal delivery.",
     long: "Empowering the next generation of Muslim creators and communicators. Learn how to craft inspiring talks, deliver impactful Jummah or community speeches, speak confidently on camera, script ethical Dawah Reels and podcasts, and use social media tools to present Islam with wisdom and beautiful preachings (Hikmah).",
@@ -2575,14 +2620,14 @@ const courses = [
     name: "Certificate in Basic Islamic Beliefs (Tawheed & Aqeedah)",
     category: "Islamic Studies",
     catCode: "IS",
-    fee: "₹499 (Refundable)",
-    feeFull: "₹499 (100% Refundable on ≥ 80% exam score)",
+    fee: "₹499 / month",
+    feeFull: "₹499 / month (100% Refundable on ≥ 80% exam score)",
     feeBadge: "100% Refundable",
     feeBadgeColor: "#C9A35A",
     duration: "3 Months",
     schedule: "Saturday & Sunday",
     eligibility: "Brothers & Sisters",
-    icon: "⚖️",
+    icon: "scale",
     image: "{{ asset('assets/images/courses/tawheed-aqeedah.jpg') }}",
     short: "Core foundations of Tawheed, Risalat, Akhirah, Imaan, and clearing common modern misconceptions.",
     long: "Anchor your faith upon unshakeable rational and scriptural foundations. Explore the categories of Tawheed (Rububiyyah, Uluhiyyah, Asma wa Sifaat), belief in Angels, Revealed Books, Messengers, Day of Judgement, and Divine Decree (Qadr). Clears doubts, atheist arguments, and ideological confusions facing contemporary Muslims. 100% refundable upon scoring ≥80% on the final exam.",
@@ -2593,14 +2638,14 @@ const courses = [
     name: "Certificate in Salah, Duas & Sunnah Lifestyle",
     category: "Islamic Studies",
     catCode: "IS",
-    fee: "₹499 (One-Time)",
-    feeFull: "₹499 (One-Time Payment)",
-    feeBadge: "₹499 Once",
+    fee: "₹499 / month",
+    feeFull: "₹499 / month",
+    feeBadge: "₹499 / mo",
     feeBadgeColor: "#063D2E",
     duration: "3 Months",
     schedule: "Saturday & Sunday",
     eligibility: "Brothers & Sisters",
-    icon: "✨",
+    icon: "star",
     image: "{{ asset('assets/images/courses/salah-sunnah-lifestyle.jpg') }}",
     short: "Step-by-step Wudu & Salah purification rules, common prayer mistakes, daily Masnoon Duas, and Sunnah habits.",
     long: "A practical guide to living the Sunnah from waking to sleeping. Covers the Fiqh of Taharah (Wudu, Ghusl, Tayammum, impure substances), detailed prayer postures and conditions, Sajdah Sahw, travelers' prayer (Qasr), and memorization of daily Masnoon morning/evening Duas for spiritual protection and peace of mind.",
@@ -2618,7 +2663,7 @@ const courses = [
     duration: "12 Months",
     schedule: "Saturday to Thursday",
     eligibility: "Brothers & Sisters",
-    icon: "📜",
+    icon: "scroll",
     image: "{{ asset('assets/images/courses/arabic-language.jpg') }}",
     short: "Arabic grammar (Nahw), morphology (Sarf), vocabulary building, and direct Qur’anic text comprehension.",
     long: "Unlock the language of the Noble Qur'an and Islamic tradition. Based on the renowned Madinah Arabic and classical Dars-e-Nizami introductory texts. Master grammatical rules (Nahw), verb roots and conjugation patterns (Sarf), Quranic idioms, and conversational drills to understand the Quran directly without relying on translations.",
@@ -2636,7 +2681,7 @@ const courses = [
     duration: "4 Years",
     schedule: "Saturday to Thursday",
     eligibility: "Brothers & Sisters",
-    icon: "۞",
+    icon: "book",
     image: "{{ asset('assets/images/courses/hifz-ul-quran.jpg') }}",
     short: "Complete Qur’an memorization following the structured Sabaq, Sabqi & Manzil daily listening system.",
     long: "An intensive online memorization sanctuary for dedicated seekers of the Qur'an. Students memorize under full-time certified Huffaz following the traditional three-tier discipline: Sabaq (new daily memorization), Sabqi (recent revision), and Manzil (continuous retention of old Juz). Includes individualized pacing, regular retention exams, and Sanad upon completion.",
@@ -2654,7 +2699,7 @@ const courses = [
     duration: "4 Years",
     schedule: "Saturday to Thursday",
     eligibility: "Sisters Only (Scholarships Available)",
-    icon: "✧",
+    icon: "star",
     image: "{{ asset('assets/images/courses/alima-course.jpg') }}",
     short: "Comprehensive 4-year curriculum covering Qur’an, Tafseer, Hadith, Fiqh, Usul, Arabic, Seerah, and Dawah training.",
     long: "A premier 4-year traditional Islamic scholarship journey exclusively for sisters delivered online by qualified female scholars (Alimat). The rigorous syllabus covers Tafseer (Jalalayn & Baydawi), Hadith (Mishkat & Sihah Sittah selections), Hanafi Fiqh (Quduri & Hidayah), Usul-ul-Fiqh, Arabic Nahw & Sarf, Mantiq, Balaghah, Seerah, and contemporary Dawah. Includes Half-Yearly & Yearly formal examinations with authenticated Alimiyyah certification upon graduation.",
@@ -2853,6 +2898,26 @@ const faqs = [
 ];
 
 /* 4. Render Components */
+function storefrontSvg(kind, color = "#D4AF37", size = 14) {
+  const icons = {
+    book: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    mosque: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2.5 2.4 5 4.9 5 8v2H7v-2c0-3.1 2.5-5.6 5-8z"/><path d="M4 12h16v9H4z"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg>`,
+    scroll: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>`,
+    mic: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`,
+    pen: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    star: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+    scale: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    hands: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+    calendar: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    clock: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+    users: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    cap: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+    hourglass: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14M5 22h14M6 2v5l6 5 6-5V2M6 22v-5l6-5 6 5v5"/></svg>`,
+    globe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`
+  };
+  return icons[kind] || icons.book;
+}
+
 function courseCard(c) {
   const isSisters = c.eligibility.toLowerCase().includes("sisters only");
   const isFree = c.fee.includes("0") || c.fee.toLowerCase().includes("free");
@@ -2862,7 +2927,7 @@ function courseCard(c) {
   return `
     <article class="course-card">
       <div class="course-top-banner" style="background-image: url('${c.image}');">
-        <span class="course-icon-badge">${c.icon}</span>
+        <span class="course-icon-badge" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:rgba(4,78,59,0.85);border:1px solid rgba(212,175,55,0.6);">${storefrontSvg(c.icon, '#D4AF37', 18)}</span>
         <div class="course-badges-wrap">
           <span class="course-pill pill-cat">${c.category}</span>
           <span class="course-pill ${feePillClass}">${c.feeBadge}</span>
@@ -2875,12 +2940,12 @@ function courseCard(c) {
 
         <div class="course-specs">
           <div class="specs-row">
-            <span>◷ Duration: <b>${c.duration}</b></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('clock', '#044E3B', 13)} Duration: <b>${c.duration}</b></span>
             <span class="course-price-highlight">${c.fee}</span>
           </div>
           <div class="specs-row">
-            <span>🗓 ${c.schedule}</span>
-            <span class="${isSisters ? 'sisters-badge' : ''}">${isSisters ? '🧕 Sisters Only' : '👥 Brothers & Sisters'}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('calendar', '#044E3B', 13)} ${c.schedule}</span>
+            <span class="${isSisters ? 'sisters-badge' : ''}" style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('users', '#044E3B', 13)} ${isSisters ? 'Sisters Only' : 'Brothers & Sisters'}</span>
           </div>
         </div>
 
@@ -2927,26 +2992,26 @@ function teacherCard(t) {
         <!-- Academic Credentials Panel -->
         <div class="teacher-stats-box">
           <div class="teacher-stat-item">
-            <span class="teacher-stat-label">🎓 Credentials</span>
+            <span class="teacher-stat-label" style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('cap', '#044E3B', 12)} Credentials</span>
             <span class="teacher-stat-val" title="${t.credentials}">${t.credentials}</span>
           </div>
           <div class="teacher-stat-item">
-            <span class="teacher-stat-label">⏳ Experience</span>
+            <span class="teacher-stat-label" style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('hourglass', '#044E3B', 12)} Experience</span>
             <span class="teacher-stat-val">${t.experience}</span>
           </div>
           <div class="teacher-stat-item">
-            <span class="teacher-stat-label">🗣 Languages</span>
+            <span class="teacher-stat-label" style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('globe', '#044E3B', 12)} Languages</span>
             <span class="teacher-stat-val">${t.languages}</span>
           </div>
           <div class="teacher-stat-item">
-            <span class="teacher-stat-label">👥 Cohort</span>
+            <span class="teacher-stat-label" style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('users', '#044E3B', 12)} Cohort</span>
             <span class="teacher-stat-val">${t.cohort}</span>
           </div>
         </div>
 
         <!-- Specialization Note -->
         <div style="background: rgba(201, 163, 90, 0.08); border-left: 2.5px solid var(--gold); border-radius: 6px; padding: 6px 10px; margin-bottom: 12px; font-size: 0.78rem;">
-          <strong style="color: var(--primary-dark); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; display: block; margin-bottom: 2px;">✦ Specialization</strong>
+          <strong style="color: var(--primary-dark); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; display: block; margin-bottom: 2px;">Specialization</strong>
           <span style="color: #2D3748; font-weight: 500;">${t.specialization}</span>
         </div>
 
@@ -2958,12 +3023,12 @@ function teacherCard(t) {
         <!-- Courses Assigned -->
         <div class="teacher-courses-section">
           <div class="teacher-courses-heading">
-            <span>📚 Assigned Programs</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">${storefrontSvg('book', '#044E3B', 13)} Assigned Programs</span>
           </div>
           <div class="teacher-courses-pills">
             ${t.courses.map(c => {
               const shortName = c.split("—")[0].split("(")[0].trim();
-              return `<span class="teacher-course-pill" data-detail="${c}" title="Click to view details for ${c}">📖 ${shortName}</span>`;
+              return `<span class="teacher-course-pill" data-detail="${c}" title="Click to view details for ${c}" style="display:inline-flex;align-items:center;gap:4px;">${storefrontSvg('book', '#044E3B', 12)} ${shortName}</span>`;
             }).join("")}
           </div>
         </div>
@@ -3052,8 +3117,8 @@ function openFacultyModal(slug) {
   const coursesWrap = document.getElementById("fModalCourses");
   if (coursesWrap) {
     coursesWrap.innerHTML = t.courses.map(c => `
-      <span class="teacher-course-pill" style="padding: 6px 14px; font-size: 0.8rem;" data-detail="${c}" onclick="closeFacultyModal();">
-        📖 ${c}
+      <span class="teacher-course-pill" style="padding: 6px 14px; font-size: 0.8rem; display:inline-flex; align-items:center; gap:5px;" data-detail="${c}" onclick="closeFacultyModal();">
+        ${storefrontSvg('book', '#044E3B', 13)} ${c}
       </span>
     `).join("");
   }

@@ -79,7 +79,12 @@ class EnrollmentController extends Controller
         }
 
         $coinsBalance = CoinService::getBalance($user);
-        $coinDiscount = CoinService::calculateDiscount($coinsBalance, (float) $course->selling_price);
+        $billingPlans = $this->razorpay->computeAllBillingPlans($course);
+        $planCoinDiscounts = [];
+        foreach ($billingPlans as $cycleKey => $planData) {
+            $planCoinDiscounts[$cycleKey] = CoinService::calculateDiscount($coinsBalance, (float) $planData['plan_price']);
+        }
+        $coinDiscount = $planCoinDiscounts[RazorpayService::BILLING_MONTHLY];
         $razorpayKey = $this->razorpay->getKey();
         $razorpayConfigured = $this->razorpay->isConfigured();
 
@@ -88,6 +93,8 @@ class EnrollmentController extends Controller
             'batch',
             'coinsBalance',
             'coinDiscount',
+            'billingPlans',
+            'planCoinDiscounts',
             'razorpayKey',
             'razorpayConfigured'
         ));
@@ -102,6 +109,7 @@ class EnrollmentController extends Controller
             'course_id' => 'required|integer|exists:my_classes,id',
             'use_coins' => 'nullable|boolean',
             'coupon_code' => 'nullable|string|max:50',
+            'billing_cycle' => 'nullable|in:monthly,half_yearly,yearly',
         ]);
 
         $user = Auth::user();
@@ -127,7 +135,8 @@ class EnrollmentController extends Controller
                 $user,
                 $course,
                 $request->boolean('use_coins'),
-                $validated['coupon_code'] ?? null
+                $validated['coupon_code'] ?? null,
+                $validated['billing_cycle'] ?? RazorpayService::BILLING_MONTHLY
             );
         } catch (\InvalidArgumentException $e) {
             return response()->json([
@@ -143,7 +152,12 @@ class EnrollmentController extends Controller
                 'amount' => 0,
                 'currency' => $pricing['currency'],
                 'pricing' => [
+                    'billing_cycle' => $pricing['billing_cycle'],
+                    'billing_months' => $pricing['billing_months'],
+                    'monthly_fee' => $pricing['monthly_fee'],
+                    'original_plan_price' => $pricing['original_plan_price'],
                     'base_price' => $pricing['base_price'],
+                    'plan_savings' => $pricing['plan_savings'],
                     'coupon_discount' => $pricing['coupon_discount'],
                     'coin_discount' => $pricing['coin_discount'],
                     'coins_used' => $pricing['coins_used'],
@@ -174,7 +188,12 @@ class EnrollmentController extends Controller
                 'amount' => $order['amount'],
                 'currency' => $order['currency'],
                 'pricing' => [
+                    'billing_cycle' => $pricing['billing_cycle'],
+                    'billing_months' => $pricing['billing_months'],
+                    'monthly_fee' => $pricing['monthly_fee'],
+                    'original_plan_price' => $pricing['original_plan_price'],
                     'base_price' => $pricing['base_price'],
+                    'plan_savings' => $pricing['plan_savings'],
                     'coupon_discount' => $pricing['coupon_discount'],
                     'coin_discount' => $pricing['coin_discount'],
                     'coins_used' => $pricing['coins_used'],
@@ -204,6 +223,7 @@ class EnrollmentController extends Controller
             'course_id' => 'required|integer|exists:my_classes,id',
             'use_coins' => 'nullable|boolean',
             'coupon_code' => 'nullable|string|max:50',
+            'billing_cycle' => 'nullable|in:monthly,half_yearly,yearly',
             'razorpay_order_id' => 'nullable|string|max:100',
             'razorpay_payment_id' => 'nullable|string|max:100',
             'razorpay_signature' => 'nullable|string|max:256',
@@ -248,7 +268,8 @@ class EnrollmentController extends Controller
                 $user,
                 $course,
                 $request->boolean('use_coins'),
-                $validated['coupon_code'] ?? null
+                $validated['coupon_code'] ?? null,
+                $validated['billing_cycle'] ?? RazorpayService::BILLING_MONTHLY
             );
         } catch (\InvalidArgumentException $e) {
             return response()->json([
@@ -334,13 +355,14 @@ class EnrollmentController extends Controller
             ], 422);
         }
 
-        // Recompute expected pricing using the exact coins/coupon bound to the Razorpay order
+        // Recompute expected pricing using the exact coins/coupon/billing cycle bound to the Razorpay order
         try {
             $authoritativePricing = $this->razorpay->calculateCheckoutPricing(
                 $user,
                 $course,
                 ($notes['use_coins'] ?? '0') === '1',
-                !empty($notes['coupon_code']) ? $notes['coupon_code'] : null
+                !empty($notes['coupon_code']) ? $notes['coupon_code'] : null,
+                !empty($notes['billing_cycle']) ? $notes['billing_cycle'] : ($validated['billing_cycle'] ?? RazorpayService::BILLING_MONTHLY)
             );
         } catch (\InvalidArgumentException $e) {
             return response()->json([
@@ -467,13 +489,21 @@ class EnrollmentController extends Controller
                     $lockedCoupon->increment('used_count');
                 }
 
+                $billingCycle = $pricing['billing_cycle'] ?? RazorpayService::BILLING_MONTHLY;
+                $billingMonths = $course->fee_type === 'free' ? null : (int) ($pricing['billing_months'] ?? 1);
+                $enrollmentFeeType = $course->fee_type ?: 'one_time';
+                if (!in_array($course->fee_type, ['free', 'refundable_deposit'], true) && $billingCycle !== RazorpayService::BILLING_MONTHLY) {
+                    $enrollmentFeeType = $billingCycle;
+                }
+
                 $this->payRepo->processRazorpayEnrollment(
                     $lockedUser->id,
                     $course->id,
                     $batch ? $batch->id : null,
                     $referenceId,
                     $pricing['payable'],
-                    $course->fee_type ?: 'one_time'
+                    $enrollmentFeeType,
+                    $billingMonths
                 );
             });
         } catch (\DomainException $e) {

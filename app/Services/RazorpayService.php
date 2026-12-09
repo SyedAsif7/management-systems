@@ -11,6 +11,91 @@ class RazorpayService
 {
     protected const BASE_URL = 'https://api.razorpay.com/v1';
 
+    public const BILLING_MONTHLY = 'monthly';
+    public const BILLING_HALF_YEARLY = 'half_yearly';
+    public const BILLING_YEARLY = 'yearly';
+
+    /**
+     * Normalize and validate the checkout billing cycle key.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function normalizeBillingCycle(?string $billingCycle = null): string
+    {
+        $cycle = strtolower(trim((string) ($billingCycle ?: self::BILLING_MONTHLY)));
+
+        if (!in_array($cycle, [self::BILLING_MONTHLY, self::BILLING_HALF_YEARLY, self::BILLING_YEARLY], true)) {
+            throw new \InvalidArgumentException('Unsupported billing plan selected.');
+        }
+
+        return $cycle;
+    }
+
+    /**
+     * Authoritatively compute plan duration and pricing for a billing cycle.
+     * Annual billing provides 2 months free (~16.67% discount, e.g. ₹600/mo -> ₹7,200 struck through to ₹6,000/yr)
+     * unless overridden on the course model.
+     */
+    public function computeBillingPlan(MyClass $course, ?string $billingCycle = self::BILLING_MONTHLY): array
+    {
+        $cycle = $this->normalizeBillingCycle($billingCycle);
+        $monthlyFee = max(0.0, round((float) $course->selling_price, 2));
+
+        if ($cycle === self::BILLING_HALF_YEARLY) {
+            $months = 6;
+            $label = '6-Month Plan (Half-Yearly)';
+            $shortLabel = '6 Months';
+            $originalPrice = round($monthlyFee * 6, 2);
+            $override = isset($course->half_yearly_price) ? (float) $course->half_yearly_price : 0.0;
+            $planPrice = $monthlyFee <= 0 ? 0.0 : ($override > 0 ? round($override, 2) : $originalPrice);
+            $discountLabel = $planPrice < $originalPrice ? 'Semi-Annual Savings' : null;
+        } elseif ($cycle === self::BILLING_YEARLY) {
+            $months = 12;
+            $label = 'Annual Plan (12 Months)';
+            $shortLabel = '12 Months';
+            $originalPrice = round($monthlyFee * 12, 2);
+            $override = isset($course->yearly_price) ? (float) $course->yearly_price : 0.0;
+            // 2 months free = 10x monthly fee (equivalent to round(monthly_fee * 12 * (6000 / 7200)))
+            $planPrice = $monthlyFee <= 0 ? 0.0 : ($override > 0 ? round($override, 2) : round($monthlyFee * 10, 2));
+            $discountLabel = $monthlyFee > 0 ? '2 Months Free' : null;
+        } else {
+            $months = 1;
+            $label = 'Monthly Plan (1 Month)';
+            $shortLabel = '1 Month';
+            $originalPrice = $monthlyFee;
+            $planPrice = $monthlyFee;
+            $discountLabel = null;
+        }
+
+        $savings = max(0.0, round($originalPrice - $planPrice, 2));
+        $savingsPct = $originalPrice > 0 ? (int) round(($savings / $originalPrice) * 100) : 0;
+
+        return [
+            'cycle' => $cycle,
+            'months' => $months,
+            'label' => $label,
+            'short_label' => $shortLabel,
+            'monthly_fee' => $monthlyFee,
+            'original_price' => $originalPrice,
+            'plan_price' => $planPrice,
+            'savings' => $savings,
+            'savings_pct' => $savingsPct,
+            'discount_label' => $discountLabel,
+        ];
+    }
+
+    /**
+     * Compute all three supported billing plans for checkout display.
+     */
+    public function computeAllBillingPlans(MyClass $course): array
+    {
+        return [
+            self::BILLING_MONTHLY => $this->computeBillingPlan($course, self::BILLING_MONTHLY),
+            self::BILLING_HALF_YEARLY => $this->computeBillingPlan($course, self::BILLING_HALF_YEARLY),
+            self::BILLING_YEARLY => $this->computeBillingPlan($course, self::BILLING_YEARLY),
+        ];
+    }
+
     /**
      * Determine whether both Razorpay public key and webhook/API secret are configured.
      */
@@ -43,9 +128,15 @@ class RazorpayService
      *
      * @throws \InvalidArgumentException when a supplied coupon is invalid or inapplicable
      */
-    public function calculateCheckoutPricing(User $user, MyClass $course, bool $useCoins = false, ?string $couponCode = null): array
-    {
-        $basePrice = max(0.0, round((float) $course->selling_price, 2));
+    public function calculateCheckoutPricing(
+        User $user,
+        MyClass $course,
+        bool $useCoins = false,
+        ?string $couponCode = null,
+        ?string $billingCycle = self::BILLING_MONTHLY
+    ): array {
+        $plan = $this->computeBillingPlan($course, $billingCycle);
+        $basePrice = $plan['plan_price'];
         $coupon = null;
         $normalizedCouponCode = null;
         $couponDiscount = 0.0;
@@ -88,6 +179,12 @@ class RazorpayService
         $payable = max(0.0, round($afterCoupon - $coinDiscount, 2));
 
         return [
+            'billing_cycle' => $plan['cycle'],
+            'billing_months' => $plan['months'],
+            'billing_label' => $plan['label'],
+            'monthly_fee' => $plan['monthly_fee'],
+            'original_plan_price' => $plan['original_price'],
+            'plan_savings' => $plan['savings'],
             'base_price' => $basePrice,
             'coupon' => $coupon,
             'coupon_code' => $normalizedCouponCode,
@@ -131,6 +228,8 @@ class RazorpayService
                 'notes' => [
                     'user_id' => (string) $user->id,
                     'course_id' => (string) $course->id,
+                    'billing_cycle' => (string) ($pricing['billing_cycle'] ?? self::BILLING_MONTHLY),
+                    'billing_months' => (string) ($pricing['billing_months'] ?? 1),
                     'use_coins' => $pricing['coins_used'] > 0 ? '1' : '0',
                     'coupon_code' => (string) ($pricing['coupon_code'] ?? ''),
                     'expected_paise' => (string) $pricing['payable_paise'],

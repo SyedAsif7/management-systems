@@ -60,14 +60,7 @@
                     <!-- Course Details Card (Matching Design 1 & 2, Sisters-only portrait image) -->
                     @php
                         $isSistersOnly = ($course->gender_eligibility === 'sisters_only');
-                        $feeTitle = 'Course Fee';
-                        if ($course->fee_type === 'monthly_subscription') {
-                            $feeTitle = 'Monthly Fee';
-                        } elseif ($course->fee_type === 'refundable_deposit') {
-                            $feeTitle = 'Refundable Deposit';
-                        } elseif ($course->fee_type === 'free' || $sellingPrice == 0) {
-                            $feeTitle = 'Program Fee';
-                        }
+                        $feeTitle = ($course->fee_type === 'free' || $sellingPrice == 0) ? 'Program Fee' : 'Monthly Fee';
                     @endphp
 
                     <div class="d-flex align-items-center mb-3" style="gap: 14px;">
@@ -106,7 +99,7 @@
                                         @if($course->fee_type === 'free' || $sellingPrice == 0)
                                             <span class="cd-pill-emerald">₹0 (100% Free)</span>
                                         @else
-                                            <span class="cd-pill-emerald">₹{{ number_format($sellingPrice, 0) }}</span>
+                                            <span class="cd-pill-emerald">₹{{ number_format($sellingPrice, 0) }} / month</span>
                                         @endif
                                     </span>
                                 </div>
@@ -241,7 +234,10 @@
                     @if($course->faculties && $course->faculties->isNotEmpty())
                         <div class="mb-4">
                             <h5 class="font-weight-bold mb-3" style="color: #063D2E; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                                <span>✦</span> Assigned Faculty &amp; Mentors
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A35A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                Assigned Faculty &amp; Mentors
                             </h5>
                             <div class="d-flex flex-column" style="gap: 12px;">
                                 @foreach($course->faculties as $fac)
@@ -256,10 +252,25 @@
                                                     <span class="badge" style="background: #063D2E; color: #DFBA6B; font-size: 11px; padding: 3px 8px; border-radius: 4px;">{{ $fac->pivot->role_title ?: $fac->designation }}</span>
                                                 </div>
                                                 <span class="d-block text-muted small" style="font-size: 12.5px;">{{ $fac->department }}</span>
-                                                <div class="d-flex flex-wrap text-muted mt-1" style="gap: 12px; font-size: 11.5px;">
-                                                    @if($fac->credentials)<span>🎓 {{ $fac->credentials }}</span>@endif
-                                                    @if($fac->experience)<span>⏳ {{ $fac->experience }}</span>@endif
-                                                    @if($fac->cohort)<span>👥 {{ $fac->cohort }}</span>@endif
+                                                <div class="d-flex flex-wrap text-muted mt-1" style="gap: 12px; font-size: 11.5px; align-items: center;">
+                                                    @if($fac->credentials)
+                                                        <span class="d-inline-flex align-items-center" style="gap: 4px;">
+                                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#064E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                                            {{ $fac->credentials }}
+                                                        </span>
+                                                    @endif
+                                                    @if($fac->experience)
+                                                        <span class="d-inline-flex align-items-center" style="gap: 4px;">
+                                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#064E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14M5 22h14M6 2v5l6 5 6-5V2M6 22v-5l6-5 6 5v5"/></svg>
+                                                            {{ $fac->experience }}
+                                                        </span>
+                                                    @endif
+                                                    @if($fac->cohort)
+                                                        <span class="d-inline-flex align-items-center" style="gap: 4px;">
+                                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#064E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                                            {{ $fac->cohort }}
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div>
@@ -335,6 +346,9 @@
                         <div class="d-flex align-items-center" style="gap: 10px;">
                             <span class="font-weight-bold" style="font-size: 26px; color: #28a745; line-height: 1;">
                                 ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
+                                @if($sellingPrice > 0)
+                                    <span style="font-size: 14px; font-weight: 600; color: #4B5563;">/ month</span>
+                                @endif
                             </span>
                             @if($discountPct > 0)
                                 <span class="badge text-white font-weight-bold" style="background: #28a745; font-size: 12px; padding: 4px 8px; border-radius: 4px;">

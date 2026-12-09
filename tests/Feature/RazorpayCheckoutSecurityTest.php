@@ -708,4 +708,134 @@ class RazorpayCheckoutSecurityTest extends TestCase
         $this->assertEquals(500, $this->otherStudent->fresh()->coins_balance);
         Http::assertNothingSent();
     }
+
+    public function test_billing_cycle_pricing_calculates_monthly_half_yearly_and_annual_discount_server_side()
+    {
+        $subCourse = MyClass::create([
+            'name' => 'Alima Monthly Scholarship',
+            'slug' => 'alima-monthly-scholarship',
+            'fee_type' => 'monthly_subscription',
+            'mrp_price' => 1200.00,
+            'selling_price' => 600.00,
+            'is_published' => true,
+        ]);
+
+        Section::create([
+            'name' => 'Sisters Batch',
+            'my_class_id' => $subCourse->id,
+        ]);
+
+        // Verify ₹600/mo -> ₹600 monthly, ₹3,600 half-yearly, and ₹7,200 -> ₹6,000 yearly (2 months free)
+        $razorpay = app(\App\Services\RazorpayService::class);
+        $monthlyPlan = $razorpay->computeBillingPlan($subCourse, 'monthly');
+        $halfYearlyPlan = $razorpay->computeBillingPlan($subCourse, 'half_yearly');
+        $yearlyPlan = $razorpay->computeBillingPlan($subCourse, 'yearly');
+
+        $this->assertEquals(600.00, $monthlyPlan['plan_price']);
+        $this->assertEquals(3600.00, $halfYearlyPlan['plan_price']);
+        $this->assertEquals(7200.00, $yearlyPlan['original_price']);
+        $this->assertEquals(6000.00, $yearlyPlan['plan_price']);
+        $this->assertEquals(1200.00, $yearlyPlan['savings']);
+
+        // Create yearly Razorpay order and verify tampered client amount is ignored (expects ₹6,000 = 600000 paise)
+        Http::fake([
+            'https://api.razorpay.com/v1/orders' => Http::response([
+                'id' => 'order_yearly_6000',
+                'amount' => 600000,
+                'currency' => 'INR',
+                'status' => 'created',
+            ], 200),
+            'https://api.razorpay.com/v1/orders/order_yearly_6000' => Http::response([
+                'id' => 'order_yearly_6000',
+                'amount' => 600000,
+                'currency' => 'INR',
+                'status' => 'paid',
+                'notes' => [
+                    'user_id' => (string) $this->student->id,
+                    'course_id' => (string) $subCourse->id,
+                    'billing_cycle' => 'yearly',
+                    'billing_months' => '12',
+                    'use_coins' => '0',
+                    'coupon_code' => '',
+                ],
+            ], 200),
+            'https://api.razorpay.com/v1/payments/pay_yearly_6000' => Http::response([
+                'id' => 'pay_yearly_6000',
+                'order_id' => 'order_yearly_6000',
+                'amount' => 600000,
+                'currency' => 'INR',
+                'status' => 'captured',
+            ], 200),
+        ]);
+
+        $orderRes = $this->actingAs($this->student)->postJson(route('enrollments.create_order'), [
+            'course_id' => $subCourse->id,
+            'billing_cycle' => 'yearly',
+            'use_coins' => false,
+            'amount' => 100, // client tamper must be ignored
+        ]);
+
+        $orderRes->assertStatus(200)
+            ->assertJson([
+                'status' => 'created',
+                'order_id' => 'order_yearly_6000',
+                'amount' => 600000,
+                'pricing' => [
+                    'billing_cycle' => 'yearly',
+                    'billing_months' => 12,
+                    'original_plan_price' => 7200.00,
+                    'base_price' => 6000.00,
+                    'plan_savings' => 1200.00,
+                    'payable' => 6000.00,
+                ],
+            ]);
+
+        // Coupon endpoint also calculates against selected billing_cycle
+        Coupon::create([
+            'code' => 'YEAR10',
+            'discount' => 10,
+            'type' => 'percentage',
+            'min_order_amount' => 5000,
+            'status' => 'active',
+        ]);
+
+        $couponMonthlyFail = $this->postJson(route('public.coupons.apply'), [
+            'code' => 'YEAR10',
+            'course_slug' => $subCourse->slug,
+            'billing_cycle' => 'monthly',
+        ]);
+        $couponMonthlyFail->assertStatus(422);
+
+        $couponYearlyPass = $this->postJson(route('public.coupons.apply'), [
+            'code' => 'YEAR10',
+            'course_slug' => $subCourse->slug,
+            'billing_cycle' => 'yearly',
+        ]);
+        $couponYearlyPass->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'discount_amount' => 600.0,
+                'new_total' => 5400.0,
+            ]);
+
+        // Capture yearly payment and verify enrollment stores ₹6,000 & yearly tenure
+        $signature = hash_hmac('sha256', 'order_yearly_6000|pay_yearly_6000', self::TEST_SECRET);
+        $captureRes = $this->actingAs($this->student)->postJson(route('enrollments.capture_razorpay'), [
+            'course_id' => $subCourse->id,
+            'billing_cycle' => 'yearly',
+            'razorpay_order_id' => 'order_yearly_6000',
+            'razorpay_payment_id' => 'pay_yearly_6000',
+            'razorpay_signature' => $signature,
+        ]);
+
+        $captureRes->assertStatus(200)->assertJson(['status' => 'success']);
+
+        $this->assertDatabaseHas('enrollments', [
+            'student_id' => $this->student->id,
+            'my_class_id' => $subCourse->id,
+            'order_id' => 'pay_yearly_6000',
+            'amount_paid' => 6000.00,
+            'fee_type' => 'yearly',
+        ]);
+    }
 }

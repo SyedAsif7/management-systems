@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SupportTeam;
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\MyClass;
+use App\Services\RazorpayService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -132,8 +133,13 @@ class CouponController extends Controller
             if (!$course) {
                 return response()->json(['success' => false, 'message' => 'Course not found.'], 404);
             }
-            // Always derive course amount from authoritative DB record when course_slug is supplied
-            $amount = (float) $course->selling_price;
+            // Always derive course amount from authoritative DB record + billing cycle when course_slug is supplied
+            try {
+                $plan = app(RazorpayService::class)->computeBillingPlan($course, $request->input('billing_cycle'));
+                $amount = (float) $plan['plan_price'];
+            } catch (\InvalidArgumentException $e) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
         }
 
         $coupon = Coupon::where('code', $code)->first();
