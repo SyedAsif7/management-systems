@@ -12,13 +12,13 @@
     $batch = $course->sections->first();
 @endphp
 
-<!-- Top Breadcrumb Bar (Matching Image 6) -->
-<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #2E7D32 0%, #43A047 50%, #6A1B9A 100%); color: #FFFFFF; font-size: 13.5px;">
+<!-- Top Breadcrumb Bar -->
+<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #03251C 0%, #063D2E 55%, #0B5742 100%); border-bottom: 1.5px solid rgba(201, 163, 90, 0.55); color: #E2EEE8; font-size: 13.5px;">
     <div class="container d-flex align-items-center">
-        <a href="{{ route('home') }}" class="text-white text-decoration-none mr-1"><i class="fas fa-home mr-1"></i> Home</a>
-        <span class="mx-1">/</span>
-        <a href="{{ route('storefront.courses') }}" class="text-white text-decoration-none mr-1">Course List</a>
-        <span class="mx-1">/</span>
+        <a href="{{ route('home') }}" class="text-decoration-none mr-1" style="color: #DFBA6B; font-weight: 600;"><i class="fas fa-home mr-1"></i> Home</a>
+        <span class="mx-1" style="color: #8CA99D;">/</span>
+        <a href="{{ route('storefront.courses') }}" class="text-decoration-none mr-1" style="color: #DFBA6B; font-weight: 600;">Course List</a>
+        <span class="mx-1" style="color: #8CA99D;">/</span>
         <span class="text-white font-weight-bold">Course Detail</span>
     </div>
 </div>

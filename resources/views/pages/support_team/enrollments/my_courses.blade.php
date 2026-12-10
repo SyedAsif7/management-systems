@@ -3,79 +3,505 @@
 
 @section('content')
 
-<div class="card">
-    <div class="card-header header-elements-inline" style="background-color: #064E3B; color: #fff;">
-        <h5 class="card-title text-white font-weight-bold">
-            <i class="icon-graduation2 mr-2 text-warning"></i> My Enrolled Programs & Active Batches
-        </h5>
-        <a href="{{ route('storefront.courses') }}" class="btn btn-warning btn-sm font-weight-bold">
-            <i class="icon-plus2 mr-1"></i> Browse More Courses
+<style>
+    .mc-hero-banner {
+        background: linear-gradient(135deg, #03251C 0%, #063D2E 60%, #0B5742 100%);
+        border: 2px solid #C9A35A;
+        border-radius: 16px;
+        padding: 24px 26px;
+        color: #FFFFFF;
+        box-shadow: 0 10px 26px rgba(6, 61, 46, 0.16);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+    .mc-hero-banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(201, 163, 90, 0.16) 1px, transparent 1px);
+        background-size: 22px 22px;
+        pointer-events: none;
+    }
+    .mc-hero-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .mc-eyebrow {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #DFBA6B;
+        margin-bottom: 5px;
+    }
+    .mc-hero-title {
+        font-family: 'Playfair Display', 'Amiri', Georgia, serif;
+        font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+        font-weight: 700;
+        color: #FFFFFF;
+        margin: 0 0 5px;
+        line-height: 1.25;
+    }
+    .mc-hero-sub {
+        color: #D3E6DC;
+        font-size: 0.88rem;
+        margin: 0;
+        max-width: 600px;
+    }
+    .mc-browse-btn {
+        background: linear-gradient(135deg, #C9A35A 0%, #DFBA6B 100%);
+        color: #03251C !important;
+        border: none;
+        border-radius: 9999px;
+        padding: 10px 22px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 4px 14px rgba(201, 163, 90, 0.35);
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    .mc-browse-btn:hover {
+        background: linear-gradient(135deg, #DFBA6B 0%, #EBD08C 100%);
+        transform: translateY(-1px);
+    }
+
+    /* Quick Summary Pills Row */
+    .mc-summary-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+    .mc-summary-box {
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 14px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: 0 4px 14px rgba(6, 61, 46, 0.04);
+    }
+    .mc-summary-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #ECFDF5;
+        color: #063D2E;
+        border: 1px solid #A7F3D0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 1.1rem;
+    }
+    .mc-summary-icon--gold {
+        background: #FCF7E8;
+        color: #8C6A23;
+        border-color: rgba(201, 163, 90, 0.45);
+    }
+    .mc-summary-val {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #063D2E;
+        line-height: 1.1;
+    }
+    .mc-summary-lbl {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #5F7369;
+        margin-top: 2px;
+    }
+
+    /* Course Cards */
+    .mc-card {
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(6, 61, 46, 0.06);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    .mc-grid .mc-card {
+        height: 100%;
+    }
+    .mc-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(6, 61, 46, 0.11);
+        border-color: #C9A35A;
+    }
+    .mc-card--featured {
+        border-top: 4px solid #C9A35A;
+        height: auto;
+    }
+    .mc-thumb-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #063D2E;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    .mc-thumb-wrap--side {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        height: 100%;
+    }
+    .mc-thumb-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .mc-status-pill {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 9999px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .mc-duration-pill {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: rgba(3, 37, 28, 0.85);
+        color: #F7E7B4;
+        border: 1px solid rgba(201, 163, 90, 0.5);
+        backdrop-filter: blur(4px);
+    }
+    .mc-card-body {
+        padding: 20px 22px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .mc-course-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: #063D2E;
+        margin: 0 0 6px;
+        line-height: 1.3;
+    }
+    .mc-course-sub {
+        color: #5F7369;
+        font-size: 0.86rem;
+        line-height: 1.5;
+        margin: 0 0 14px;
+    }
+    .mc-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .mc-meta-chip {
+        background: #FAF9F5;
+        border: 1px solid #EFECE4;
+        border-radius: 10px;
+        padding: 8px 12px;
+    }
+    .mc-meta-label {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #5F7369;
+        margin-bottom: 2px;
+    }
+    .mc-meta-val {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #14261F;
+    }
+    .mc-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding-top: 14px;
+        border-top: 1.5px solid #EFECE4;
+    }
+    .mc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 9999px;
+        padding: 8px 16px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .mc-btn-primary {
+        background: linear-gradient(135deg, #063D2E 0%, #0B5742 100%);
+        color: #FFFFFF !important;
+        border: 1.5px solid #063D2E;
+        box-shadow: 0 3px 10px rgba(6, 61, 46, 0.2);
+    }
+    .mc-btn-primary:hover {
+        background: #0B5742;
+        transform: translateY(-1px);
+    }
+    .mc-btn-live {
+        background: #ECFDF5;
+        color: #065F46 !important;
+        border: 1.5px solid #A7F3D0;
+    }
+    .mc-btn-live:hover {
+        background: #D1FAE5;
+        border-color: #059669;
+    }
+    .mc-btn-cert {
+        background: #FCF7E8;
+        color: #8C6A23 !important;
+        border: 1.5px solid rgba(201, 163, 90, 0.65);
+    }
+    .mc-btn-cert:hover {
+        background: #F5E6BC;
+        color: #03251C !important;
+    }
+    .mc-empty-card {
+        background: #FFFFFF;
+        border: 1.5px solid #E5E0D5;
+        border-radius: 18px;
+        padding: 48px 24px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(6, 61, 46, 0.05);
+    }
+    @media (max-width: 767.98px) {
+        .mc-hero-banner {
+            padding: 18px;
+        }
+        .mc-summary-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .mc-meta-grid {
+            grid-template-columns: 1fr;
+        }
+        .mc-thumb-wrap--side {
+            min-height: 180px;
+            aspect-ratio: 16 / 9;
+        }
+        .mc-btn {
+            flex: 1 1 auto;
+        }
+    }
+</style>
+
+{{-- Hero Banner --}}
+<div class="mc-hero-banner">
+    <div class="mc-hero-inner">
+        <div>
+            <span class="mc-eyebrow">Student Learning Portal</span>
+            <h2 class="mc-hero-title">My Enrolled Programs &amp; Active Batches</h2>
+            <p class="mc-hero-sub">Access your enrolled Islamic studies classrooms, join scheduled live sessions, and view verified Sanad certificates.</p>
+        </div>
+        <a href="{{ route('storefront.courses') }}" class="mc-browse-btn">
+            <i class="icon-plus2"></i> Browse More Courses
         </a>
     </div>
+</div>
 
-    <div class="card-body">
-        <div class="row">
-            @forelse($enrollments as $enr)
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card border shadow-sm h-100">
-                        <img src="{{ $enr->course && $enr->course->thumbnail_url ? $enr->course->thumbnail_url : 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=600&q=80' }}" 
-                             class="card-img-top" 
-                             style="height: 150px; object-fit: cover;" 
-                             alt="Course">
-                        <div class="card-body d-flex flex-column justify-content-between">
-                            <div>
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="badge badge-success text-uppercase">{{ $enr->status }}</span>
-                                    <span class="small text-muted">{{ $enr->course ? $enr->course->duration_label : '' }}</span>
+@if($enrollments->isNotEmpty())
+    {{-- Quick Summary Row --}}
+    <div class="mc-summary-row">
+        <div class="mc-summary-box">
+            <span class="mc-summary-icon"><i class="icon-books"></i></span>
+            <div>
+                <div class="mc-summary-val">{{ $enrollments->count() }}</div>
+                <div class="mc-summary-lbl">Enrolled {{ \Illuminate\Support\Str::plural('Program', $enrollments->count()) }}</div>
+            </div>
+        </div>
+        <div class="mc-summary-box">
+            <span class="mc-summary-icon mc-summary-icon--gold"><i class="icon-checkmark-circle"></i></span>
+            <div>
+                <div class="mc-summary-val">{{ $enrollments->where('status', 'active')->count() }}</div>
+                <div class="mc-summary-lbl">Active Batches</div>
+            </div>
+        </div>
+        <div class="mc-summary-box">
+            <span class="mc-summary-icon"><i class="icon-certificate"></i></span>
+            <div>
+                <div class="mc-summary-val">{{ $enrollments->whereNotNull('order_id')->count() }}</div>
+                <div class="mc-summary-lbl">Tracked Certificates</div>
+            </div>
+        </div>
+    </div>
+
+    @if($enrollments->count() === 1)
+        @php $enr = $enrollments->first(); @endphp
+        <div class="mc-card mc-card--featured">
+            <div class="row no-gutters align-items-stretch">
+                <div class="col-md-5">
+                    <div class="mc-thumb-wrap mc-thumb-wrap--side">
+                        <img src="{{ $enr->course && $enr->course->thumbnail_url ? asset(ltrim($enr->course->thumbnail_url, '/')) : asset('assets/images/courses/tafseer-ul-quran.jpg') }}"
+                             onerror="this.src='{{ asset('assets/images/courses/tafseer-ul-quran.jpg') }}'"
+                             class="mc-thumb-img"
+                             alt="{{ $enr->course ? $enr->course->name : 'Course' }}">
+                        <span class="mc-status-pill">{{ strtoupper($enr->status) }}</span>
+                        @if($enr->course && $enr->course->duration_label)
+                            <span class="mc-duration-pill">{{ $enr->course->duration_label }}</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="col-md-7 d-flex">
+                    <div class="mc-card-body w-100">
+                        <div>
+                            <h3 class="mc-course-title">{{ $enr->course ? $enr->course->name : 'Program' }}</h3>
+                            @if($enr->course && $enr->course->subtitle)
+                                <p class="mc-course-sub">{{ \Illuminate\Support\Str::limit($enr->course->subtitle, 140) }}</p>
+                            @endif
+
+                            <div class="mc-meta-grid">
+                                <div class="mc-meta-chip">
+                                    <span class="mc-meta-label">Assigned Cohort</span>
+                                    <span class="mc-meta-val">{{ $enr->batch ? $enr->batch->name : 'General Community Batch' }}</span>
                                 </div>
-                                <h6 class="font-weight-bold text-dark mb-1">
-                                    {{ $enr->course ? $enr->course->name : 'Program' }}
-                                </h6>
-                                <p class="small text-muted mb-3">
-                                    Batch: <strong>{{ $enr->batch ? $enr->batch->name : 'Active Cohort' }}</strong>
-                                </p>
+                                <div class="mc-meta-chip">
+                                    <span class="mc-meta-label">Schedule &amp; Mode</span>
+                                    <span class="mc-meta-val">{{ $enr->course && $enr->course->class_days ? $enr->course->class_days : 'Live Interactive Classes' }}</span>
+                                </div>
                                 @if($enr->valid_until)
-                                    <div class="small text-info mb-2">
-                                        <i class="icon-alarm mr-1"></i> Valid Until: {{ $enr->valid_until->format('d M, Y') }}
+                                    <div class="mc-meta-chip">
+                                        <span class="mc-meta-label">Access Valid Until</span>
+                                        <span class="mc-meta-val">{{ \Carbon\Carbon::parse($enr->valid_until)->format('d M, Y') }}</span>
                                     </div>
                                 @endif
                                 @if($enr->eligible_for_refund)
-                                    <div class="badge badge-info p-2 mb-2 d-block text-left">
-                                        <i class="icon-checkmark-circle mr-1"></i> <strong>Refund Eligible!</strong> Status: {{ ucfirst($enr->refund_status) }}
+                                    <div class="mc-meta-chip" style="background: #ECFDF5; border-color: #A7F3D0;">
+                                        <span class="mc-meta-label" style="color: #065F46;">Refund Guarantee</span>
+                                        <span class="mc-meta-val" style="color: #065F46;">Eligible ({{ ucfirst($enr->refund_status) }})</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="mc-actions">
+                            @if($enr->course && $enr->course->slug)
+                                <a href="{{ route('storefront.course_detail', $enr->course->slug) }}" class="mc-btn mc-btn-primary">
+                                    <i class="icon-book3"></i> Enter Course
+                                </a>
+                            @endif
+                            <a href="{{ route('live_sessions.index') }}" class="mc-btn mc-btn-live">
+                                <i class="icon-video-camera"></i> Live Classes
+                            </a>
+                            @if($enr->order_id)
+                                <a href="{{ route('storefront.verify_certificate', $enr->order_id) }}" class="mc-btn mc-btn-cert" target="_blank">
+                                    <i class="icon-certificate"></i> View Certificate
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @else
+        <div class="row mc-grid">
+            @foreach($enrollments as $enr)
+                <div class="col-md-6 col-xl-4 mb-4">
+                    <div class="mc-card">
+                        <div class="mc-thumb-wrap">
+                            <img src="{{ $enr->course && $enr->course->thumbnail_url ? asset(ltrim($enr->course->thumbnail_url, '/')) : asset('assets/images/courses/tafseer-ul-quran.jpg') }}"
+                                 onerror="this.src='{{ asset('assets/images/courses/tafseer-ul-quran.jpg') }}'"
+                                 class="mc-thumb-img"
+                                 alt="{{ $enr->course ? $enr->course->name : 'Course' }}">
+                            <span class="mc-status-pill">{{ strtoupper($enr->status) }}</span>
+                            @if($enr->course && $enr->course->duration_label)
+                                <span class="mc-duration-pill">{{ $enr->course->duration_label }}</span>
+                            @endif
+                        </div>
+                        <div class="mc-card-body">
+                            <div>
+                                <h4 class="mc-course-title" style="font-size: 1.08rem;">{{ $enr->course ? $enr->course->name : 'Program' }}</h4>
+                                <div class="mc-meta-grid mt-2" style="grid-template-columns: 1fr;">
+                                    <div class="mc-meta-chip">
+                                        <span class="mc-meta-label">Assigned Cohort</span>
+                                        <span class="mc-meta-val">{{ $enr->batch ? $enr->batch->name : 'Active Cohort' }}</span>
+                                    </div>
+                                    @if($enr->valid_until)
+                                        <div class="mc-meta-chip">
+                                            <span class="mc-meta-label">Valid Until</span>
+                                            <span class="mc-meta-val">{{ \Carbon\Carbon::parse($enr->valid_until)->format('d M, Y') }}</span>
+                                        </div>
+                                    @endif
+                                </div>
+                                @if($enr->eligible_for_refund)
+                                    <div class="mt-2 p-2 rounded small font-weight-bold" style="background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;">
+                                        <i class="icon-checkmark-circle mr-1"></i> Refund Eligible ({{ ucfirst($enr->refund_status) }})
                                     </div>
                                 @endif
                             </div>
 
-                            <div class="pt-3 border-top mt-2">
+                            <div class="mc-actions">
                                 @if($enr->course && $enr->course->slug)
-                                    <a href="{{ route('storefront.course_detail', $enr->course->slug) }}" class="btn btn-sm btn-primary btn-block font-weight-bold shadow-sm mb-1">
-                                        <i class="icon-book3 mr-1"></i> Enter Course
+                                    <a href="{{ route('storefront.course_detail', $enr->course->slug) }}" class="mc-btn mc-btn-primary">
+                                        <i class="icon-book3"></i> Enter Course
                                     </a>
                                 @endif
-                                <a href="{{ route('live_sessions.index') }}" class="btn btn-sm btn-success btn-block font-weight-bold shadow-sm mb-1">
-                                    <i class="icon-video-camera mr-1"></i> Live Classes
+                                <a href="{{ route('live_sessions.index') }}" class="mc-btn mc-btn-live">
+                                    <i class="icon-video-camera"></i> Live Classes
                                 </a>
                                 @if($enr->order_id)
-                                    <a href="{{ route('storefront.verify_certificate', $enr->order_id) }}" class="btn btn-sm btn-outline-dark btn-block" target="_blank">
-                                        <i class="icon-certificate mr-1"></i> View Certificate
+                                    <a href="{{ route('storefront.verify_certificate', $enr->order_id) }}" class="mc-btn mc-btn-cert" target="_blank">
+                                        <i class="icon-certificate"></i> View Certificate
                                     </a>
                                 @endif
                             </div>
                         </div>
                     </div>
                 </div>
-            @empty
-                <div class="col-12 text-center py-5">
-                    <i class="icon-books icon-3x text-muted mb-3"></i>
-                    <h5 class="font-weight-bold text-muted">You are not currently enrolled in any courses.</h5>
-                    <p class="text-muted small">Explore our 12 certified Islamic courses and enroll today.</p>
-                    <a href="{{ route('storefront.courses') }}" class="btn btn-warning font-weight-bold">
-                        Browse Course Catalog
-                    </a>
-                </div>
-            @endforelse
+            @endforeach
         </div>
+    @endif
+@else
+    <div class="mc-empty-card">
+        <div class="mb-3 d-inline-flex align-items-center justify-content-center" style="width: 64px; height: 64px; border-radius: 18px; background: #ECFDF5; color: #063D2E; border: 1.5px solid #A7F3D0; font-size: 1.8rem;">
+            <i class="icon-books"></i>
+        </div>
+        <h4 class="font-weight-bold mb-2" style="color: #063D2E; font-family: 'Playfair Display', Georgia, serif;">You are not currently enrolled in any courses.</h4>
+        <p class="text-muted small mb-4">Explore our 12 certified Islamic courses and begin your guided studies today.</p>
+        <a href="{{ route('storefront.courses') }}" class="mc-browse-btn">
+            Browse Course Catalog
+        </a>
     </div>
-</div>
+@endif
 
 @endsection

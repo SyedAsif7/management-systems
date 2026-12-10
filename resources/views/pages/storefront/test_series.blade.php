@@ -4,11 +4,11 @@
 
 @section('content')
 
-<!-- Top Breadcrumb Bar (Matching Image 3) -->
-<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #2E7D32 0%, #43A047 50%, #6A1B9A 100%); color: #FFFFFF; font-size: 13.5px;">
+<!-- Top Breadcrumb Bar -->
+<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #03251C 0%, #063D2E 55%, #0B5742 100%); border-bottom: 1.5px solid rgba(201, 163, 90, 0.55); color: #E2EEE8; font-size: 13.5px;">
     <div class="container d-flex align-items-center">
-        <a href="{{ route('home') }}" class="text-white text-decoration-none mr-1"><i class="fas fa-home mr-1"></i> Home</a>
-        <span class="mx-1">/</span>
+        <a href="{{ route('home') }}" class="text-decoration-none mr-1" style="color: #DFBA6B; font-weight: 600;"><i class="fas fa-home mr-1"></i> Home</a>
+        <span class="mx-1" style="color: #8CA99D;">/</span>
         <span class="text-white font-weight-bold">Test Series List</span>
     </div>
 </div>
@@ -57,8 +57,8 @@
                     <rect x="8" y="14" width="70" height="78" rx="8" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2.5"/>
                     <rect x="14" y="20" width="58" height="66" rx="4" fill="#FFFFFF"/>
                     <!-- Clip at Top -->
-                    <rect x="28" y="6" width="30" height="16" rx="4" fill="#6A1B9A"/>
-                    <circle cx="43" cy="14" r="3" fill="#FFFFFF"/>
+                    <rect x="28" y="6" width="30" height="16" rx="4" fill="#063D2E"/>
+                    <circle cx="43" cy="14" r="3" fill="#DFBA6B"/>
                     <!-- Sheet Lines -->
                     <circle cx="24" cy="36" r="2.5" fill="#9CA3AF"/>
                     <rect x="32" y="34" width="30" height="4" rx="2" fill="#E5E7EB"/>
@@ -70,7 +70,7 @@
                     <path d="M56 70 L72 86 L56 86 Z" fill="#D1D5DB"/>
                 </svg>
             </div>
-            <h4 class="font-weight-bold mb-2" style="color: #28a745; font-size: 1.35rem;">No Test</h4>
+            <h4 class="font-weight-bold mb-2" style="color: #063D2E; font-size: 1.35rem;">No Test</h4>
             <p class="text-muted" style="font-size: 14.5px;">There is no test to show you right now.</p>
         </div>
     @endif

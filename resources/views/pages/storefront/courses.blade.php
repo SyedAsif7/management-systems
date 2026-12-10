@@ -4,11 +4,11 @@
 
 @section('content')
 
-<!-- Top Breadcrumb Bar (Matching Image 2) -->
-<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #2E7D32 0%, #43A047 50%, #6A1B9A 100%); color: #FFFFFF; font-size: 13.5px;">
+<!-- Top Breadcrumb Bar -->
+<div class="breadcrumb-banner py-2 px-3" style="background: linear-gradient(90deg, #03251C 0%, #063D2E 55%, #0B5742 100%); border-bottom: 1.5px solid rgba(201, 163, 90, 0.55); color: #E2EEE8; font-size: 13.5px;">
     <div class="container d-flex align-items-center">
-        <a href="{{ route('home') }}" class="text-white text-decoration-none mr-1"><i class="fas fa-home mr-1"></i> Home</a>
-        <span class="mx-1">/</span>
+        <a href="{{ route('home') }}" class="text-decoration-none mr-1" style="color: #DFBA6B; font-weight: 600;"><i class="fas fa-home mr-1"></i> Home</a>
+        <span class="mx-1" style="color: #8CA99D;">/</span>
         <span class="text-white font-weight-bold">Course List</span>
     </div>
 </div>
@@ -31,14 +31,14 @@
     <!-- Category Filter Chips -->
     <div class="d-flex flex-wrap mb-4" style="gap: 8px;">
         <a href="{{ route('storefront.courses') }}" 
-           class="btn btn-sm px-3 py-1 font-weight-bold {{ empty($categoryCode) ? 'btn-success text-white' : 'btn-outline-secondary' }}"
-           style="border-radius: 999px; font-size: 12.5px; {{ empty($categoryCode) ? 'background: #28a745; border-color: #28a745;' : 'border-color: #CBD5E0; color: #4A5568;' }}">
+           class="btn btn-sm px-3 py-1 font-weight-bold {{ empty($categoryCode) ? 'text-white' : 'btn-outline-secondary' }}"
+           style="border-radius: 999px; font-size: 12.5px; {{ empty($categoryCode) ? 'background: #063D2E; border-color: #063D2E;' : 'background: #FFFFFF; border-color: #D5DDD9; color: #2D433A;' }}">
             All Courses ({{ count($courses) }})
         </a>
         @foreach($categories as $cat)
             <a href="{{ route('storefront.courses', ['category' => $cat->code]) }}" 
-               class="btn btn-sm px-3 py-1 font-weight-bold {{ $categoryCode === $cat->code ? 'btn-success text-white' : 'btn-outline-secondary' }}"
-               style="border-radius: 999px; font-size: 12.5px; {{ $categoryCode === $cat->code ? 'background: #28a745; border-color: #28a745;' : 'border-color: #CBD5E0; color: #4A5568;' }}">
+               class="btn btn-sm px-3 py-1 font-weight-bold {{ $categoryCode === $cat->code ? 'text-white' : 'btn-outline-secondary' }}"
+               style="border-radius: 999px; font-size: 12.5px; {{ $categoryCode === $cat->code ? 'background: #063D2E; border-color: #063D2E;' : 'background: #FFFFFF; border-color: #D5DDD9; color: #2D433A;' }}">
                 {{ $cat->name }}
             </a>
         @endforeach
