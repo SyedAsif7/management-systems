@@ -80,23 +80,24 @@
     .mc-summary-row {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-        margin-bottom: 22px;
+        gap: 10px;
+        margin-bottom: 18px;
     }
     .mc-summary-box {
         background: #FFFFFF;
         border: 1.5px solid #E5E0D5;
-        border-radius: 14px;
-        padding: 14px 18px;
+        border-radius: 12px;
+        padding: 10px 14px;
         display: flex;
         align-items: center;
-        gap: 14px;
-        box-shadow: 0 4px 14px rgba(6, 61, 46, 0.04);
+        gap: 10px;
+        min-width: 0;
+        box-shadow: 0 3px 10px rgba(6, 61, 46, 0.04);
     }
     .mc-summary-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
         background: #ECFDF5;
         color: #063D2E;
         border: 1px solid #A7F3D0;
@@ -104,7 +105,7 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        font-size: 1.1rem;
+        font-size: 0.95rem;
     }
     .mc-summary-icon--gold {
         background: #FCF7E8;
@@ -113,18 +114,21 @@
     }
     .mc-summary-val {
         font-family: 'Playfair Display', Georgia, serif;
-        font-size: 1.35rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: #063D2E;
-        line-height: 1.1;
+        line-height: 1.05;
     }
     .mc-summary-lbl {
-        font-size: 0.72rem;
+        font-size: 0.67rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.04em;
         color: #5F7369;
         margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     /* Course Cards */
@@ -310,8 +314,31 @@
             padding: 18px;
         }
         .mc-summary-row {
-            grid-template-columns: 1fr;
-            gap: 10px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .mc-summary-box {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 9px 6px;
+            gap: 5px;
+            border-radius: 11px;
+        }
+        .mc-summary-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+        }
+        .mc-summary-val {
+            font-size: 1.05rem;
+        }
+        .mc-summary-lbl {
+            font-size: 0.58rem;
+            letter-spacing: 0.02em;
+            max-width: 100%;
         }
         .mc-meta-grid {
             grid-template-columns: 1fr;
@@ -345,23 +372,23 @@
     <div class="mc-summary-row">
         <div class="mc-summary-box">
             <span class="mc-summary-icon"><i class="icon-books"></i></span>
-            <div>
+            <div style="min-width: 0; max-width: 100%;">
                 <div class="mc-summary-val">{{ $enrollments->count() }}</div>
-                <div class="mc-summary-lbl">Enrolled {{ \Illuminate\Support\Str::plural('Program', $enrollments->count()) }}</div>
+                <div class="mc-summary-lbl">{{ \Illuminate\Support\Str::plural('Program', $enrollments->count()) }}</div>
             </div>
         </div>
         <div class="mc-summary-box">
             <span class="mc-summary-icon mc-summary-icon--gold"><i class="icon-checkmark-circle"></i></span>
-            <div>
+            <div style="min-width: 0; max-width: 100%;">
                 <div class="mc-summary-val">{{ $enrollments->where('status', 'active')->count() }}</div>
-                <div class="mc-summary-lbl">Active Batches</div>
+                <div class="mc-summary-lbl">Active</div>
             </div>
         </div>
         <div class="mc-summary-box">
             <span class="mc-summary-icon"><i class="icon-certificate"></i></span>
-            <div>
+            <div style="min-width: 0; max-width: 100%;">
                 <div class="mc-summary-val">{{ $enrollments->whereNotNull('order_id')->count() }}</div>
-                <div class="mc-summary-lbl">Tracked Certificates</div>
+                <div class="mc-summary-lbl">Certificates</div>
             </div>
         </div>
     </div>
