@@ -27,10 +27,3 @@
         <i class="icon-certificate"></i> <span>Grades & Transcript</span>
     </a>
 </li>
-
-{{--Personalized Notifications Inbox--}}
-<li class="nav-item">
-    <a href="{{ route('notifications.index') }}" class="nav-link {{ Route::is('notifications.*') ? 'active' : '' }}">
-        <i class="icon-bell2"></i> <span>Notifications</span>
-    </a>
-</li>
