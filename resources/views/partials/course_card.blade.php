@@ -4,6 +4,8 @@
     $effectiveMrp = $course->effective_mrp;
     $discountPct = $course->discount_percentage;
     $thumb = ltrim($course->thumbnail_url ?: 'assets/images/courses/tafseer-ul-quran.jpg', '/');
+    $isFree = ($course->fee_type === 'free' || $sellingPrice == 0);
+    $isOneTime = in_array($course->fee_type, ['one_time', 'refundable_deposit'], true);
 @endphp
 <article class="unified-course-card" style="width: 100%; background: #FFFFFF; border: 1.5px solid #E5E7EB; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s;">
     <div>
@@ -26,8 +28,8 @@
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 17px; font-weight: 700; color: #28a745; line-height: 1.2;">
                         ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
-                        @if($sellingPrice > 0)
-                            <span style="font-size: 12px; font-weight: 600; color: #4B5563;">/ month</span>
+                        @if(!$isFree && $sellingPrice > 0)
+                            <span style="font-size: 12px; font-weight: 600; color: #4B5563;">{{ $isOneTime ? 'One-Time' : '/ month' }}</span>
                         @endif
                     </span>
                     @if($discountPct > 0)

@@ -60,7 +60,9 @@
                     <!-- Course Details Card (Matching Design 1 & 2, Sisters-only portrait image) -->
                     @php
                         $isSistersOnly = ($course->gender_eligibility === 'sisters_only');
-                        $feeTitle = ($course->fee_type === 'free' || $sellingPrice == 0) ? 'Program Fee' : 'Monthly Fee';
+                        $isFreeCourse = ($course->fee_type === 'free' || $sellingPrice == 0);
+                        $isOneTimeCourse = in_array($course->fee_type, ['one_time', 'refundable_deposit'], true);
+                        $feeTitle = $isFreeCourse ? 'Program Fee' : ($isOneTimeCourse ? 'Course Fee' : 'Monthly Fee');
                     @endphp
 
                     <div class="d-flex align-items-center mb-3" style="gap: 14px;">
@@ -96,8 +98,12 @@
                                     <span class="cd-spec-label">{{ $feeTitle }}</span>
                                     <span class="cd-spec-sep">|</span>
                                     <span class="cd-spec-val">
-                                        @if($course->fee_type === 'free' || $sellingPrice == 0)
+                                        @if($isFreeCourse)
                                             <span class="cd-pill-emerald">₹0 (100% Free)</span>
+                                        @elseif($course->fee_type === 'refundable_deposit')
+                                            <span class="cd-pill-emerald">₹{{ number_format($sellingPrice, 0) }} (One-Time · Refundable)</span>
+                                        @elseif($isOneTimeCourse)
+                                            <span class="cd-pill-emerald">₹{{ number_format($sellingPrice, 0) }} (One-Time Fee)</span>
                                         @else
                                             <span class="cd-pill-emerald">₹{{ number_format($sellingPrice, 0) }} / month</span>
                                         @endif
@@ -346,8 +352,8 @@
                         <div class="d-flex align-items-center" style="gap: 10px;">
                             <span class="font-weight-bold" style="font-size: 26px; color: #28a745; line-height: 1;">
                                 ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
-                                @if($sellingPrice > 0)
-                                    <span style="font-size: 14px; font-weight: 600; color: #4B5563;">/ month</span>
+                                @if(!$isFreeCourse && $sellingPrice > 0)
+                                    <span style="font-size: 14px; font-weight: 600; color: #4B5563;">{{ $isOneTimeCourse ? 'One-Time' : '/ month' }}</span>
                                 @endif
                             </span>
                             @if($discountPct > 0)

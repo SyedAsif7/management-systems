@@ -509,7 +509,7 @@
                 @endif
             </div>
 
-            @if((float) $course->selling_price > 0)
+            @if($course->fee_type === 'monthly_subscription' && (float) $course->selling_price > 0)
                 <div class="co-card co-plan-card" id="billingPlanSelectorCard">
                     <div class="co-plan-head">
                         <h3 class="co-plan-title">Select Billing Tenure</h3>

@@ -52,6 +52,8 @@
                                 <select class="form-control select" name="fee_type">
                                     <option {{ $c->fee_type == 'one_time' ? 'selected' : '' }} value="one_time">One-Time Course Fee</option>
                                     <option {{ $c->fee_type == 'monthly_subscription' ? 'selected' : '' }} value="monthly_subscription">Monthly Subscription</option>
+                                    <option {{ $c->fee_type == 'refundable_deposit' ? 'selected' : '' }} value="refundable_deposit">Refundable Deposit (One-Time)</option>
+                                    <option {{ $c->fee_type == 'free' ? 'selected' : '' }} value="free">Free Program (₹0)</option>
                                 </select>
                             </div>
                         </div>

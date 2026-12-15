@@ -44,7 +44,7 @@
                                     <td>
                                         @if($c->selling_price && $c->selling_price > 0)
                                             <span class="font-weight-semibold text-success">₹{{ number_format($c->selling_price, 0) }}</span>
-                                            <small class="text-muted d-block">{{ $c->fee_type == 'monthly_subscription' ? '/ month' : 'one-time' }}</small>
+                                            <small class="text-muted d-block">{{ $c->fee_type == 'monthly_subscription' ? '/ month' : ($c->fee_type == 'refundable_deposit' ? 'one-time (refundable)' : 'one-time') }}</small>
                                         @else
                                             <span class="badge badge-success">Free</span>
                                         @endif
@@ -136,6 +136,8 @@
                                         <select class="form-control select" name="fee_type">
                                             <option value="one_time">One-Time Course Fee</option>
                                             <option value="monthly_subscription">Monthly Subscription</option>
+                                            <option value="refundable_deposit">Refundable Deposit (One-Time)</option>
+                                            <option value="free">Free Program (₹0)</option>
                                         </select>
                                     </div>
                                 </div>

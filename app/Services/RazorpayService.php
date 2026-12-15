@@ -40,6 +40,28 @@ class RazorpayService
     {
         $cycle = $this->normalizeBillingCycle($billingCycle);
         $monthlyFee = max(0.0, round((float) $course->selling_price, 2));
+        $isRecurringSubscription = ($course->fee_type === 'monthly_subscription');
+
+        if (!$isRecurringSubscription) {
+            $label = $course->fee_type === 'free' || $monthlyFee <= 0
+                ? 'Free Program'
+                : ($course->fee_type === 'refundable_deposit'
+                    ? 'Refundable Course Deposit (One-Time)'
+                    : 'One-Time Course Fee');
+
+            return [
+                'cycle' => self::BILLING_MONTHLY,
+                'months' => 1,
+                'label' => $label,
+                'short_label' => 'Full Course',
+                'monthly_fee' => $monthlyFee,
+                'original_price' => $monthlyFee,
+                'plan_price' => $monthlyFee,
+                'savings' => 0.0,
+                'savings_pct' => 0,
+                'discount_label' => null,
+            ];
+        }
 
         if ($cycle === self::BILLING_HALF_YEARLY) {
             $months = 6;

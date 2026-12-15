@@ -2701,6 +2701,54 @@ const courses = [
   }
 ];
 
+@php
+  $liveCoursesSync = $featuredCourses->map(function ($fc) {
+      $p = (float) $fc->selling_price;
+      $isFree = ($fc->fee_type === 'free' || $p == 0);
+      $isOneTime = in_array($fc->fee_type, ['one_time', 'refundable_deposit'], true);
+      if ($isFree) {
+          $feeLabel = '₹0 (Free)';
+          $feeFullLabel = '₹0 (Completely Free — Community Initiative)';
+          $badge = '100% FREE';
+      } elseif ($fc->fee_type === 'refundable_deposit') {
+          $feeLabel = '₹' . number_format($p, 0) . ' One-Time';
+          $feeFullLabel = '₹' . number_format($p, 0) . ' One-Time (100% Refundable)';
+          $badge = '100% Refundable';
+      } elseif ($isOneTime) {
+          $feeLabel = '₹' . number_format($p, 0) . ' One-Time';
+          $feeFullLabel = '₹' . number_format($p, 0) . ' (One-Time Course Fee)';
+          $badge = '₹' . number_format($p, 0) . ' One-Time';
+      } else {
+          $feeLabel = '₹' . number_format($p, 0) . ' / month';
+          $feeFullLabel = '₹' . number_format($p, 0) . ' / month (Monthly Subscription)';
+          $badge = '₹' . number_format($p, 0) . ' / mo';
+      }
+      return [
+          'id' => $fc->id,
+          'name' => $fc->name,
+          'slug' => $fc->slug,
+          'fee' => $feeLabel,
+          'feeFull' => $feeFullLabel,
+          'feeBadge' => $badge,
+          'duration' => $fc->duration_label ?: '',
+          'schedule' => $fc->class_days ?: '',
+      ];
+  })->values();
+@endphp
+const liveCoursesSync = @json($liveCoursesSync);
+liveCoursesSync.forEach(function (lc) {
+  const target = courses.find(function (c) { return c.id === lc.id || c.slug === lc.slug; });
+  if (target) {
+    target.name = lc.name;
+    target.slug = lc.slug;
+    target.fee = lc.fee;
+    target.feeFull = lc.feeFull;
+    target.feeBadge = lc.feeBadge;
+    if (lc.duration) target.duration = lc.duration;
+    if (lc.schedule) target.schedule = lc.schedule;
+  }
+});
+
 /* 2. Faculty / Teachers Database (Unified 7 Scholars) */
 const teachers = [
   {

@@ -838,4 +838,57 @@ class RazorpayCheckoutSecurityTest extends TestCase
             'fee_type' => 'yearly',
         ]);
     }
+
+    public function test_one_time_course_shows_one_time_label_and_never_multiplies_checkout_plan()
+    {
+        $oneTimeCourse = MyClass::create([
+            'name' => 'Certificate in Islamic Public Speaking & Content Creation',
+            'slug' => 'certificate-in-islamic-public-speaking-content-creation',
+            'fee_type' => 'one_time',
+            'mrp_price' => 1999.00,
+            'selling_price' => 999.00,
+            'is_published' => true,
+        ]);
+
+        Section::create([
+            'name' => 'Speaking Cohort',
+            'my_class_id' => $oneTimeCourse->id,
+        ]);
+
+        // Storefront card & course detail show One-Time, never / month
+        $cardHtml = view('partials.course_card', [
+            'course' => $oneTimeCourse,
+            'userEnrolledCourseIds' => [],
+        ])->render();
+        $this->assertStringContainsString('999', $cardHtml);
+        $this->assertStringContainsString('One-Time', $cardHtml);
+        $this->assertStringNotContainsString('/ month', $cardHtml);
+
+        $oneTimeCourse->setRelation('faculties', collect());
+        $oneTimeCourse->setRelation('sections', collect());
+        $oneTimeCourse->setRelation('category', null);
+
+        $detailHtml = view('pages.storefront.course_detail', [
+            'course' => $oneTimeCourse,
+            'relatedCourses' => collect(),
+            'isEnrolled' => false,
+            'liveSessions' => collect(),
+        ])->render();
+        $this->assertStringContainsString('Course Fee', $detailHtml);
+        $this->assertStringContainsString('One-Time', $detailHtml);
+        $this->assertStringNotContainsString('/ month', $detailHtml);
+
+        // Checkout hides multi-month billing tenure selector for one_time courses
+        $checkoutRes = $this->actingAs($this->student)->get(route('enrollments.checkout', $oneTimeCourse->slug));
+        $checkoutRes->assertStatus(200);
+        $checkoutRes->assertSee('One-Time Course Fee');
+        $checkoutRes->assertDontSee('billingPlanSelectorCard');
+
+        // Server-side plan calculation keeps flat ₹999 even if billing_cycle=yearly is tampered
+        $razorpay = app(\App\Services\RazorpayService::class);
+        $yearlyAttempt = $razorpay->computeBillingPlan($oneTimeCourse, 'yearly');
+        $this->assertEquals(999.00, $yearlyAttempt['plan_price']);
+        $this->assertEquals(1, $yearlyAttempt['months']);
+        $this->assertEquals('One-Time Course Fee', $yearlyAttempt['label']);
+    }
 }
