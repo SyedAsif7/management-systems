@@ -228,7 +228,9 @@
                 <div class="dropdown-menu dropdown-menu-right">
                     @php
                         $sr = Qs::userIsStudent() ? Qs::findStudentRecord(Auth::user()->id) : null;
-                        $profileUrl = ($sr && isset($sr->id)) ? route('students.show', Qs::hash($sr->id)) : route('users.show', Qs::hash(Auth::user()->id));
+                        $profileUrl = ($sr && isset($sr->id))
+                            ? route('students.show', Qs::hash($sr->id))
+                            : (Qs::userIsStudent() ? route('my_account') : route('users.show', Qs::hash(Auth::user()->id)));
                     @endphp
                     <a href="{{ $profileUrl }}" class="dropdown-item"><i class="icon-user-plus"></i> My profile</a>
                     <div class="dropdown-divider"></div>

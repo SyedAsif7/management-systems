@@ -30,9 +30,12 @@ class PersonalizedNotificationTest extends TestCase
             $table->string('name');
             $table->string('email')->unique();
             $table->string('username')->nullable()->unique();
+            $table->string('phone')->nullable();
+            $table->string('code')->nullable();
             $table->string('user_type')->default('student');
             $table->string('password');
             $table->integer('coins_balance')->default(0);
+            $table->timestamp('email_verified_at')->nullable();
             $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
@@ -114,6 +117,61 @@ class PersonalizedNotificationTest extends TestCase
             $this->assertStringContainsString("Not Saved, {$first}", $errorHtml);
             $this->assertStringContainsString('Record could not be saved.', $errorHtml);
             session()->forget('flash_danger');
+        }
+    }
+
+    public function test_new_student_signup_and_login_fit_under_browser_cookie_limit_and_open_dashboard()
+    {
+        Config::set('session.driver', 'cookie');
+
+        // Ensure coin_transactions table exists for welcome bonus during registration
+        if (!Schema::hasTable('coin_transactions')) {
+            Schema::create('coin_transactions', function (Blueprint $table) {
+                $table->increments('id');
+                $table->unsignedInteger('user_id');
+                $table->integer('amount');
+                $table->string('type')->nullable();
+                $table->string('action')->nullable();
+                $table->string('description')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        $regRes = $this->post('/register', [
+            'name' => 'New Seeker',
+            'email' => 'NewSeeker@altaqwa.test',
+            'phone' => '+919076999639',
+            'password' => 'seeker123',
+            'password_confirmation' => 'seeker123',
+        ]);
+
+        $regRes->assertRedirect('/dashboard');
+        $this->assertAuthenticated();
+
+        // Verify no session cookie exceeds the 4096-byte browser cookie limit
+        foreach ($regRes->headers->getCookies() as $cookie) {
+            if (strpos($cookie->getName(), 'session') !== false) {
+                $this->assertLessThan(3500, strlen($cookie->__toString()), 'Registration session cookie exceeds safe browser size');
+            }
+        }
+
+        // Logout then log back in with uppercase/spaced email
+        $this->post('/logout');
+        $this->assertGuest();
+
+        $loginRes = $this->post('/login', [
+            'identity' => '  NEWSEEKER@altaqwa.test ',
+            'password' => 'seeker123',
+        ]);
+
+        $loginRes->assertRedirect('/dashboard');
+        $this->assertAuthenticated();
+        $loginRes->assertSessionHas('notify_type', 'login_success');
+
+        foreach ($loginRes->headers->getCookies() as $cookie) {
+            if (strpos($cookie->getName(), 'session') !== false) {
+                $this->assertLessThan(3500, strlen($cookie->__toString()), 'Login session cookie exceeds safe browser size');
+            }
         }
     }
 }

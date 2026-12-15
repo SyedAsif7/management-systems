@@ -53,9 +53,13 @@ class LoginController extends Controller
      * */
     public function username()
     {
-        $identity = request()->identity;
-        $field = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        request()->merge([$field => $identity]);
+        $identity = trim((string) (request()->identity ?: request()->username ?: request()->email));
+        $isEmail = filter_var($identity, FILTER_VALIDATE_EMAIL) !== false;
+        $field = $isEmail ? 'email' : 'username';
+        if ($isEmail) {
+            $identity = strtolower($identity);
+        }
+        request()->merge([$field => $identity, 'identity' => $identity]);
         return $field;
     }
 
@@ -68,8 +72,12 @@ class LoginController extends Controller
     public function login(\Illuminate\Http\Request $request)
     {
         try {
-            $identity = $request->input('identity') ?: $request->input('username') ?: $request->input('login');
-            $field = filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+            $identity = trim((string) ($request->input('identity') ?: $request->input('username') ?: $request->input('login') ?: $request->input('email')));
+            $isEmail = filter_var($identity, FILTER_VALIDATE_EMAIL) !== false;
+            $field = $isEmail ? 'email' : 'username';
+            if ($isEmail) {
+                $identity = strtolower($identity);
+            }
             $request->merge([$field => $identity, 'identity' => $identity]);
 
             $this->validateLogin($request);
@@ -88,8 +96,13 @@ class LoginController extends Controller
             $this->incrementLoginAttempts($request);
 
             return $this->sendFailedLoginResponse($request);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('Login error: ' . $e->getMessage());
+            session()->flash('notify_type', 'error');
+            session()->flash('notify_title', 'Not Logged In — Error');
+            session()->flash('notify_msg', 'Authentication notice: ' . $e->getMessage());
             return redirect()->back()
                 ->withInput($request->only('identity', $this->username(), 'remember'))
                 ->withErrors([$this->username() => 'Authentication notice: ' . $e->getMessage()]);
@@ -107,8 +120,7 @@ class LoginController extends Controller
 
         $displayName = $user->name ?: 'Learner';
         $roleName = $user->user_type ? ucwords(str_replace('_', ' ', $user->user_type)) : 'Student';
-        $coinSvg = trim(view('partials.coin_icon', ['size' => 14])->render());
-        $coinsText = isset($user->coins_balance) && $user->coins_balance > 0 ? " · {$coinSvg} {$user->coins_balance} Taqwa Coins" : '';
+        $coinsText = isset($user->coins_balance) && $user->coins_balance > 0 ? " · {$user->coins_balance} Taqwa Coins" : '';
 
         session()->flash('notify_type', 'login_success');
         session()->flash('notify_title', "Assalamu Alaikum, {$displayName}!");
