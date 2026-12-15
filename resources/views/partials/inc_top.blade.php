@@ -1,4 +1,4 @@
-<link rel="icon" href="{{ asset('global_assets/images/favicon.png') }}">
+<link rel="icon" type="image/png" href="{{ asset('assets/images/altaqwa-logo-transparent.png') }}">
 
 {{--<!-- Global stylesheets -->--}}
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,300,100,500,700,900" rel="stylesheet" type="text/css">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v={{ time() }}">
+<link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261215">
 <style>
     body {
         font-family: 'Outfit', sans-serif !important;

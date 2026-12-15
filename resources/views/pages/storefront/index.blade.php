@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#063D2E">
-<link rel="icon" type="image/jpeg" href="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}">
+<link rel="icon" type="image/png" href="{{ asset('assets/images/altaqwa-logo-transparent.png') }}">
 @include('partials.pwa_head')
 <title>AL-TAQWA Institute of Islamic Studies — Global Online Islamic Academy</title>
 
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261215">
 
 <style>
 /* ==========================================================================
@@ -2432,7 +2432,7 @@ img { max-width: 100%; height: auto; display: block; }
     <div class="footer-grid">
       <div class="footer-col">
         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
-          <img src="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}" alt="AL-TAQWA" style="width: 44px; height: 44px; border-radius: 8px; border: 1.5px solid var(--gold);">
+          <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA" style="width: 52px; height: 52px; object-fit: contain; background: transparent; border: none; border-radius: 0; box-shadow: none;">
           <div>
             <strong style="color: #FFFFFF; font-size: 1.15rem; display: block; line-height: 1.1;">AL-TAQWA</strong>
             <small style="color: #BED8CC; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;">Institute of Islamic Studies</small>

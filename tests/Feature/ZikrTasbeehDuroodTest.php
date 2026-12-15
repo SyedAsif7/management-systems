@@ -93,6 +93,29 @@ class ZikrTasbeehDuroodTest extends TestCase
         $this->assertEquals(2, ZikrLog::where('user_id', $this->student->id)->count());
     }
 
+    public function test_durood_counters_format_to_k_at_thousand_and_l_at_lakh()
+    {
+        ZikrLog::create([
+            'user_id' => $this->student->id,
+            'zikr_type' => 'durood_sharif',
+            'count' => 99460,
+        ]);
+
+        $resK = $this->actingAs($this->student)->get('/zikr-durood?tab=durood');
+        $resK->assertStatus(200);
+        $resK->assertSee('>99.4K<', false);
+
+        ZikrLog::create([
+            'user_id' => $this->student->id,
+            'zikr_type' => 'durood_sharif',
+            'count' => 540,
+        ]);
+
+        $resL = $this->actingAs($this->student)->get('/zikr-durood?tab=durood');
+        $resL->assertStatus(200);
+        $resL->assertSee('>1L<', false);
+    }
+
     protected function createSchema()
     {
         Schema::create('users', function (Blueprint $table) {

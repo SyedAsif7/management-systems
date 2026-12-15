@@ -8,7 +8,7 @@
     <title>@yield('title', 'AL-TAQWA Institute — Online Islamic Academy')</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="{{ asset('global_assets/images/altaqwa_emblem.jpg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/altaqwa-logo-transparent.png') }}">
     @include('partials.pwa_head')
 
     <!-- Google Fonts -->
@@ -19,7 +19,7 @@
     <!-- Bootstrap 4.6 & Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261215">
 
     <style>
         /* ==========================================================================
@@ -482,7 +482,7 @@
             <div class="footer-grid">
                 <div class="footer-col">
                     <div class="d-flex align-items-center mb-3" style="gap: 12px;">
-                        <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA" style="width: 44px; height: 44px; border-radius: 8px; border: 1.5px solid var(--gold); background: #000000; object-fit: cover;">
+                        <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA" style="width: 52px; height: 52px; object-fit: contain; background: transparent; border: none; border-radius: 0; box-shadow: none;">
                         <div>
                             <strong style="color: #FFFFFF; font-size: 1.15rem; display: block; line-height: 1.1; font-family: var(--font-sans);">AL-TAQWA</strong>
                             <small style="color: #BED8CC; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;">Institute of Islamic Studies</small>

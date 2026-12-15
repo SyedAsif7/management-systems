@@ -76,8 +76,8 @@
 
 <div class="card">
     <div class="card-header header-elements-inline" style="background: #063D2E; color: #FFFFFF; border-bottom: 2px solid #C9A35A;">
-        <h5 class="card-title font-weight-bold" style="color: #FFFFFF;">
-            <i class="icon-coins mr-2" style="color: #C9A35A;"></i> Taqwa Coins Management &amp; Oversight
+        <h5 class="card-title font-weight-bold d-inline-flex align-items-center" style="color: #FFFFFF; gap: 8px;">
+            @include('partials.coin_icon', ['size' => 20]) Taqwa Coins Management &amp; Oversight
         </h5>
         <div class="header-elements">
             <button type="button" class="btn btn-sm btn-gold mr-2 font-weight-bold" data-toggle="modal" data-target="#awardCoinModal">
@@ -207,12 +207,12 @@
                             </span>
                         </td>
                         <td class="text-center">
-                            <button type="button" class="btn btn-xs btn-outline-dark font-weight-bold open-adjust-btn"
+                            <button type="button" class="btn btn-xs btn-outline-dark font-weight-bold open-adjust-btn d-inline-flex align-items-center" style="gap: 4px;"
                                     data-id="{{ $u->id }}"
                                     data-name="{{ $u->name }}"
                                     data-role="{{ $u->user_type }}"
                                     data-balance="{{ $u->coins_balance }}">
-                                <i class="icon-coins mr-1 text-warning"></i> Set / Award
+                                @include('partials.coin_icon', ['size' => 13]) Set / Award
                             </button>
                             <a href="{{ route('coins.admin_history', $u->id) }}" class="btn btn-xs btn-light" title="View Transaction Ledger">
                                 <i class="icon-history"></i>
@@ -243,8 +243,8 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: 2px solid #C9A35A;">
             <div class="modal-header" style="background: #063D2E; color: #FFFFFF;">
-                <h5 class="modal-title font-weight-bold" style="color: #FFFFFF;">
-                    <i class="icon-coins text-warning mr-2"></i> Award / Set Taqwa Coins
+                <h5 class="modal-title font-weight-bold d-inline-flex align-items-center" style="color: #FFFFFF; gap: 8px;">
+                    @include('partials.coin_icon', ['size' => 19]) Award / Set Taqwa Coins
                 </h5>
                 <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
             </div>

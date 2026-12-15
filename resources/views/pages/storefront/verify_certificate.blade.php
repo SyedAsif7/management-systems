@@ -228,10 +228,10 @@
                             </div>
 
                             <div class="mb-2">
-                                <img src="{{ asset('assets/images/altaqwa-logo.png') }}"
-                                     onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'"
+                                <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}"
+                                     onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'"
                                      alt="AL-TAQWA Institute Emblem"
-                                     style="width: 58px; height: 58px; border-radius: 10px; border: 2px solid #C9A35A; object-fit: cover; background: #000000;">
+                                     style="width: 68px; height: 68px; border-radius: 0; border: none; object-fit: contain; background: transparent; box-shadow: none; display: inline-block;">
                             </div>
 
                             <h2 style="font-family: var(--font-serif); font-size: clamp(1.15rem, 3vw, 1.55rem); font-weight: 700; color: #063D2E; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px;">

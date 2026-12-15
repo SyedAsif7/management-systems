@@ -30,8 +30,8 @@
             <option value="1">Hanafi</option>
             <option value="0">Shafi</option>
           </select>
-          <button id="prayerGpsBtn" class="prayer-gps-btn" title="Use current GPS location">
-            📍 Auto Detect
+          <button type="button" id="prayerGpsBtn" class="prayer-gps-btn" title="Use current GPS location">
+            📍 Use My GPS Location
           </button>
         </div>
 
@@ -282,9 +282,9 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
-@media (max-width: 576px) {
-  .prayer-grid {
-    grid-template-columns: repeat(2, 1fr);
+@media (max-width: 767px) {
+  .altaqwa-prayer-widget {
+    overflow-x: hidden;
   }
   .prayer-header {
     flex-direction: column;
@@ -292,12 +292,47 @@
   }
   .prayer-controls {
     width: 100%;
+    max-width: 100%;
     flex-direction: column;
     align-items: stretch;
   }
   .prayer-select-wrap {
-    justify-content: space-between;
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+  .prayer-select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+  .prayer-school-select {
+    width: auto;
+    min-width: 92px;
+  }
+  .prayer-gps-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+    min-height: 40px;
+  }
+  .prayer-countdown-box {
+    width: 100%;
+    text-align: center;
+  }
+}
+@media (max-width: 576px) {
+  .prayer-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>
-<script src="{{ asset('assets/js/altaqwa-prayer.js') }}?v=4"></script>
+<script src="{{ asset('assets/js/altaqwa-prayer.js') }}?v=5"></script>

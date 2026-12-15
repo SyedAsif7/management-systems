@@ -16,7 +16,7 @@
                         
                         <div class="card-body p-4 pb-2">
                             <div class="text-center mb-3">
-                                <img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" alt="AL-TAQWA Logo" style="width: 76px; height: 76px; border-radius: 16px; border: 2.5px solid #C9A35A; box-shadow: 0 6px 18px rgba(0,0,0,0.25); background: #000000; object-fit: cover;" class="mb-2 mt-1">
+                                <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Logo" style="width: 80px; height: 80px; border-radius: 0; border: none; box-shadow: none; background: transparent; object-fit: contain;" class="mb-2 mt-1 mx-auto d-block">
                                 <h4 class="mb-0 font-weight-bold" style="color: #063D2E; letter-spacing: 0.5px; font-family: var(--font-serif, Georgia, serif);">PASSWORD RECOVERY</h4>
                                 <span class="d-block text-muted small" style="letter-spacing: 0.3px;">Reset Password via Secure 6-Digit Email OTP</span>
                             </div>

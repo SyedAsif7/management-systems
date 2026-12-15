@@ -24,9 +24,9 @@
 
         {{--Background Logo--}}
         <div style="position: relative;  text-align: center; ">
-            <img src="{{ asset('assets/images/altaqwa-logo.png') }}"
-                 onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'"
-                 style="max-width: 350px; max-height:350px; margin-top: 60px; position:absolute ; opacity: 0.08; margin-left: auto;margin-right: auto; left: 0; right: 0;"/>
+            <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}"
+                 onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'"
+                 style="max-width: 350px; max-height:350px; margin-top: 60px; position:absolute ; opacity: 0.08; margin-left: auto;margin-right: auto; left: 0; right: 0; background: transparent; border: none;"/>
         </div>
 
         {{--Receipt No --}}

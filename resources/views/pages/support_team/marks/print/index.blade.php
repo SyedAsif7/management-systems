@@ -9,7 +9,7 @@
         {{--    Logo N School Details--}}
         <table width="100%">
             <tr>
-                <td><img src="{{ asset('assets/images/altaqwa-logo.png') }}" onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'" style="max-height: 80px; border-radius: 8px;"></td>
+                <td><img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" style="max-height: 80px; object-fit: contain; background: transparent; border: none; border-radius: 0;"></td>
 
                 <td style="text-align: center; ">
                     <strong><span style="color: #063D2E; font-size: 25px;">{{ strtoupper(Qs::getSetting('system_name')) }}</span></strong><br/>
@@ -28,9 +28,9 @@
 
         {{--Background Logo--}}
         <div style="position: relative;  text-align: center; ">
-            <img src="{{ asset('assets/images/altaqwa-logo.png') }}"
-                 onerror="this.src='{{ asset('global_assets/images/altaqwa_emblem.jpg') }}'"
-                 style="max-width: 450px; max-height:450px; margin-top: 60px; position:absolute; opacity: 0.08; margin-left: auto; margin-right: auto; left: 0; right: 0;" />
+            <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}"
+                 onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'"
+                 style="max-width: 450px; max-height:450px; margin-top: 60px; position:absolute; opacity: 0.08; margin-left: auto; margin-right: auto; left: 0; right: 0; background: transparent; border: none;" />
         </div>
 
         {{--<!-- SHEET BEGINS HERE-->--}}

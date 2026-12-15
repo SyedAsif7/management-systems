@@ -147,7 +147,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="icon-coins icon-2x d-block mb-2 text-muted"></i>
+                                <div class="mb-2">@include('partials.coin_icon', ['size' => 30])</div>
                                 No coin transactions logged yet.
                             </td>
                         </tr>

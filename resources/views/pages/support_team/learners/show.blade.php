@@ -56,8 +56,7 @@
                         <span class="text-dark">{{ $learner->phone ?: 'No phone added' }}</span>
                     </div>
                     <div class="d-flex align-items-center mb-2">
-                        <i class="icon-coins mr-2" style="color: #DFBA6B; font-size: 16px;"></i>
-                        <span class="text-dark font-weight-bold">@include('partials.coin_icon', ['size' => 15]) {{ $learner->coins_balance ?? 0 }} Taqwa Coins</span>
+                        <span class="text-dark font-weight-bold d-inline-flex align-items-center" style="gap: 6px;">@include('partials.coin_icon', ['size' => 17]) {{ $learner->coins_balance ?? 0 }} Taqwa Coins</span>
                     </div>
                     <div class="d-flex align-items-center">
                         <i class="icon-calendar52 text-muted mr-2" style="font-size: 16px;"></i>

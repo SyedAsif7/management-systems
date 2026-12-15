@@ -58,25 +58,6 @@
         background: rgba(201, 163, 90, 0.14);
         color: #F7E7B4 !important;
     }
-    .top-coin-pill {
-        background: rgba(201, 163, 90, 0.16);
-        border: 1px solid rgba(201, 163, 90, 0.7);
-        color: #F7E7B4 !important;
-        font-size: 0.82rem;
-        font-weight: 700;
-        border-radius: 9999px;
-        padding: 6px 13px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        white-space: nowrap;
-        text-decoration: none !important;
-        transition: background 0.18s ease;
-    }
-    .top-coin-pill:hover {
-        background: rgba(201, 163, 90, 0.28);
-        color: #FFFFFF !important;
-    }
     .top-bell-link {
         width: 36px;
         height: 36px;
@@ -135,10 +116,6 @@
             font-size: 0.78rem;
             padding: 6px 8px !important;
         }
-        .top-coin-pill {
-            font-size: 0.76rem;
-            padding: 5px 10px;
-        }
     }
     @media (max-width: 767.98px) {
         .top-main-navbar {
@@ -175,11 +152,6 @@
             width: 32px !important;
             height: 32px !important;
         }
-        .top-mobile-coin {
-            padding: 4px 8px !important;
-            font-size: 0.74rem !important;
-            gap: 4px !important;
-        }
     }
 </style>
 <div class="navbar navbar-expand-md navbar-dark px-2 px-md-3 py-2 top-main-navbar">
@@ -194,11 +166,6 @@
     </div>
 
     <div class="d-md-none d-flex align-items-center flex-shrink-0 top-mobile-actions" style="gap: 6px;">
-        @if(Auth::check() && Qs::userIsStudent())
-        <a href="{{ route('storefront.leaderboard') }}" class="top-coin-pill top-mobile-coin" title="View Coins Leaderboard">
-            @include('partials.coin_icon', ['size' => 14]) <span>{{ Auth::user()->coins_balance ?? 0 }}</span>
-        </a>
-        @endif
         @auth
         <a href="{{ route('notifications.index') }}" class="position-relative text-decoration-none top-bell-link top-mobile-bell" aria-label="Notifications" title="Notifications" style="width: 32px; height: 32px; border-radius: 8px;">
             <i class="icon-bell2"></i>
@@ -226,14 +193,6 @@
         </ul>
 
         <ul class="navbar-nav ml-md-auto align-items-md-center" style="gap: 8px;">
-
-            @if(Auth::check() && Qs::userIsStudent())
-            <li class="nav-item d-flex align-items-center">
-                <a href="{{ route('storefront.leaderboard') }}" class="top-coin-pill" title="View Coins Leaderboard">
-                    @include('partials.coin_icon', ['size' => 16]) <span>{{ Auth::user()->coins_balance ?? 0 }} Coins</span>
-                </a>
-            </li>
-            @endif
 
             @auth
             <li class="nav-item d-flex align-items-center">

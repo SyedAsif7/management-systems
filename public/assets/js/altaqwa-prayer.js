@@ -642,18 +642,18 @@
       const gpsBtn = document.getElementById("prayerGpsBtn");
       if (gpsBtn && navigator.geolocation) {
         if (this.currentCityKey === "gps") {
-          gpsBtn.textContent = "📍 GPS Active";
+          gpsBtn.textContent = "📍 GPS Location Active";
         }
         gpsBtn.addEventListener("click", () => {
-          gpsBtn.textContent = "Detecting...";
+          gpsBtn.textContent = "📍 Detecting GPS...";
           navigator.geolocation.getCurrentPosition(
             (pos) => {
               this.setGpsLocation(pos.coords.latitude, pos.coords.longitude);
-              gpsBtn.textContent = "📍 GPS Active";
+              gpsBtn.textContent = "📍 GPS Location Active";
             },
             () => {
               alert("Location access denied or unavailable.");
-              gpsBtn.textContent = "📍 Auto Detect";
+              gpsBtn.textContent = "📍 Use My GPS Location";
             }
           );
         });

@@ -445,10 +445,24 @@
         </div>
 
         {{-- TAB 2: DUROOD PARTICIPATION --}}
+        @php
+            $formatDuroodCount = function ($num) {
+                $n = (int) $num;
+                if ($n >= 100000) {
+                    $val = floor(($n / 100000) * 10) / 10;
+                    return (fmod($val, 1.0) == 0.0 ? (string) (int) $val : number_format($val, 1, '.', '')) . 'L';
+                }
+                if ($n >= 1000) {
+                    $val = floor(($n / 1000) * 10) / 10;
+                    return (fmod($val, 1.0) == 0.0 ? (string) (int) $val : number_format($val, 1, '.', '')) . 'K';
+                }
+                return (string) $n;
+            };
+        @endphp
         <div class="zk-panel {{ $activeTab === 'durood' ? 'active' : '' }}" id="zk-panel-durood" role="tabpanel">
             <div class="zk-gold-hero">
                 <div class="zk-gold-date">TODAY &middot; {{ strtoupper(\Carbon\Carbon::now()->format('D j M')) }}</div>
-                <div class="zk-gold-count" id="duroodTodayDisplay">{{ (int) $duroodToday }}</div>
+                <div class="zk-gold-count" id="duroodTodayDisplay" title="{{ number_format((int) $duroodToday) }}">{{ $formatDuroodCount($duroodToday) }}</div>
                 <div class="zk-gold-sub">Durood Shareef recited today</div>
             </div>
 
@@ -477,11 +491,11 @@
             <div class="zk-stats-grid">
                 <div class="zk-stat-card">
                     <div class="zk-stat-label">THIS MONTH</div>
-                    <div class="zk-stat-value" id="duroodMonthDisplay">{{ (int) $duroodMonth }}</div>
+                    <div class="zk-stat-value" id="duroodMonthDisplay" title="{{ number_format((int) $duroodMonth) }}">{{ $formatDuroodCount($duroodMonth) }}</div>
                 </div>
                 <div class="zk-stat-card">
                     <div class="zk-stat-label">ALL TIME</div>
-                    <div class="zk-stat-value" id="duroodAllTimeDisplay">{{ (int) $duroodAllTime }}</div>
+                    <div class="zk-stat-value" id="duroodAllTimeDisplay" title="{{ number_format((int) $duroodAllTime) }}">{{ $formatDuroodCount($duroodAllTime) }}</div>
                 </div>
             </div>
         </div>
@@ -529,6 +543,19 @@ document.addEventListener("DOMContentLoaded", function () {
         toastTimer = setTimeout(function () {
             toastEl.classList.remove("show");
         }, 2500);
+    }
+
+    function formatDuroodCount(num) {
+        var n = parseInt(num, 10) || 0;
+        if (n >= 100000) {
+            var lVal = Math.floor((n / 100000) * 10) / 10;
+            return (lVal % 1 === 0 ? lVal.toFixed(0) : lVal.toFixed(1)) + "L";
+        }
+        if (n >= 1000) {
+            var kVal = Math.floor((n / 1000) * 10) / 10;
+            return (kVal % 1 === 0 ? kVal.toFixed(0) : kVal.toFixed(1)) + "K";
+        }
+        return String(n);
     }
 
     function updateTasbeehDisplay() {
@@ -587,13 +614,16 @@ document.addEventListener("DOMContentLoaded", function () {
                     updateTasbeehDisplay();
                 }
                 if (typeof data.durood_today === "number" && duroodTodayEl) {
-                    duroodTodayEl.textContent = data.durood_today;
+                    duroodTodayEl.textContent = formatDuroodCount(data.durood_today);
+                    duroodTodayEl.setAttribute("title", data.durood_today.toLocaleString());
                 }
                 if (typeof data.durood_month === "number" && duroodMonthEl) {
-                    duroodMonthEl.textContent = data.durood_month;
+                    duroodMonthEl.textContent = formatDuroodCount(data.durood_month);
+                    duroodMonthEl.setAttribute("title", data.durood_month.toLocaleString());
                 }
                 if (typeof data.durood_all_time === "number" && duroodAllTimeEl) {
-                    duroodAllTimeEl.textContent = data.durood_all_time;
+                    duroodAllTimeEl.textContent = formatDuroodCount(data.durood_all_time);
+                    duroodAllTimeEl.setAttribute("title", data.durood_all_time.toLocaleString());
                 }
             }
             if (callback) callback(data);
