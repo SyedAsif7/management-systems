@@ -43,46 +43,25 @@
 
 <div id="altaqwaToastContainer" class="altaqwa-toast-container" aria-live="polite" aria-atomic="true">
     @if($notifyType && $notifyMsg)
+        @php
+            $toastSvgMap = [
+                'login_success' => ['bg' => 'icon-bg-login', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>'],
+                'logout_success' => ['bg' => 'icon-bg-logout', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'],
+                'signup_success' => ['bg' => 'icon-bg-signup', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>'],
+                'course_enrolled' => ['bg' => 'icon-bg-enroll', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'],
+                'payment_done' => ['bg' => 'icon-bg-payment', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'],
+                'success' => ['bg' => 'icon-bg-enroll', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'],
+                'error' => ['bg' => 'icon-bg-error', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'],
+                'warning' => ['bg' => 'icon-bg-warning', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'],
+            ];
+            $toastIconMeta = $toastSvgMap[$notifyType] ?? ['bg' => 'icon-bg-default', 'svg' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'];
+        @endphp
         <div class="altaqwa-toast-item toast-{{ $notifyType }}" id="serverFlashToast" data-duration="5500" role="alert">
             <div class="altaqwa-toast-body">
                 <div class="altaqwa-toast-icon-wrap">
-                    @if($notifyType === 'login_success')
-                        <div class="toast-icon-circle icon-bg-login">
-                            <i class="fas fa-sign-in-alt"></i>
-                        </div>
-                    @elseif($notifyType === 'logout_success')
-                        <div class="toast-icon-circle icon-bg-logout">
-                            <i class="fas fa-sign-out-alt"></i>
-                        </div>
-                    @elseif($notifyType === 'signup_success')
-                        <div class="toast-icon-circle icon-bg-signup">
-                            <i class="fas fa-award"></i>
-                        </div>
-                    @elseif($notifyType === 'course_enrolled')
-                        <div class="toast-icon-circle icon-bg-enroll">
-                            <i class="fas fa-graduation-cap"></i>
-                        </div>
-                    @elseif($notifyType === 'payment_done')
-                        <div class="toast-icon-circle icon-bg-payment">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                    @elseif($notifyType === 'success')
-                        <div class="toast-icon-circle icon-bg-enroll">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                    @elseif($notifyType === 'error')
-                        <div class="toast-icon-circle icon-bg-error">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
-                    @elseif($notifyType === 'warning')
-                        <div class="toast-icon-circle icon-bg-warning">
-                            <i class="fas fa-bell"></i>
-                        </div>
-                    @else
-                        <div class="toast-icon-circle icon-bg-default">
-                            <i class="fas fa-info-circle"></i>
-                        </div>
-                    @endif
+                    <div class="toast-icon-circle {{ $toastIconMeta['bg'] }}">
+                        {!! $toastIconMeta['svg'] !!}
+                    </div>
                 </div>
 
                 <div class="altaqwa-toast-content">
@@ -341,34 +320,24 @@ window.AltaqwaNotify = {
         const message = options.message || '';
         const duration = options.duration || 5500;
 
-        let iconHtml = '<i class="fas fa-info-circle"></i>';
-        let iconClass = 'icon-bg-default';
-
-        if (type === 'login_success' || type === 'login') {
-            iconHtml = '<i class="fas fa-sign-in-alt"></i>';
-            iconClass = 'icon-bg-login';
-        } else if (type === 'logout_success' || type === 'logout') {
-            iconHtml = '<i class="fas fa-sign-out-alt"></i>';
-            iconClass = 'icon-bg-logout';
-        } else if (type === 'signup_success' || type === 'signup') {
-            iconHtml = '<i class="fas fa-award"></i>';
-            iconClass = 'icon-bg-signup';
-        } else if (type === 'course_enrolled' || type === 'enroll') {
-            iconHtml = '<i class="fas fa-graduation-cap"></i>';
-            iconClass = 'icon-bg-enroll';
-        } else if (type === 'payment_done' || type === 'payment') {
-            iconHtml = '<i class="fas fa-check-circle"></i>';
-            iconClass = 'icon-bg-payment';
-        } else if (type === 'error' || type === 'danger') {
-            iconHtml = '<i class="fas fa-exclamation-triangle"></i>';
-            iconClass = 'icon-bg-error';
-        } else if (type === 'warning') {
-            iconHtml = '<i class="fas fa-bell"></i>';
-            iconClass = 'icon-bg-warning';
-        } else if (type === 'success') {
-            iconHtml = '<i class="fas fa-check"></i>';
-            iconClass = 'icon-bg-enroll';
-        }
+        const svgMap = {
+            login: { bg: 'icon-bg-login', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>' },
+            logout: { bg: 'icon-bg-logout', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' },
+            signup: { bg: 'icon-bg-signup', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>' },
+            enroll: { bg: 'icon-bg-enroll', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' },
+            payment: { bg: 'icon-bg-payment', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' },
+            success: { bg: 'icon-bg-enroll', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>' },
+            error: { bg: 'icon-bg-error', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' },
+            warning: { bg: 'icon-bg-warning', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' },
+            info: { bg: 'icon-bg-default', svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' }
+        };
+        const typeAliases = {
+            login_success: 'login', logout_success: 'logout', signup_success: 'signup',
+            course_enrolled: 'enroll', payment_done: 'payment', danger: 'error'
+        };
+        const chosen = svgMap[typeAliases[type] || type] || svgMap.info;
+        const iconHtml = chosen.svg;
+        const iconClass = chosen.bg;
 
         const container = document.getElementById('altaqwaToastContainer');
         if (!container) return;
