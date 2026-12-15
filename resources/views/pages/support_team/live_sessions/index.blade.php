@@ -553,7 +553,11 @@
                     <div class="lc-card-white">
                         <div class="lc-action-row">
                             <span class="lc-helper-text">{{ $card['helper_text'] }}</span>
-                            <a href="{{ $card['join_url'] }}" class="lc-join-btn">Join Class</a>
+                            @if(!empty($card['can_join']))
+                                <a href="{{ $card['join_url'] }}" class="lc-join-btn">Join Class</a>
+                            @else
+                                <button type="button" class="lc-join-btn" disabled aria-disabled="true" style="opacity: 0.55; cursor: not-allowed;">Join Class</button>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -561,7 +565,7 @@
 
             @if($isDemoLive)
                 <p class="lc-demo-caption">
-                    Sample classes (demo) · class ke baad notes aur test yahin dikhte hain
+                    Sample classes (demo) · Teacher notes and class tests appear here when enabled by the teacher
                 </p>
             @endif
         </div>
@@ -623,7 +627,7 @@
 
             @if($isDemoUpcoming)
                 <p class="lc-demo-caption">
-                    Sample classes (demo) · class ke baad notes aur test yahin dikhte hain
+                    Sample classes (demo) · Teacher notes and class tests appear here when enabled by the teacher
                 </p>
             @endif
         </div>
@@ -655,6 +659,22 @@
                                 <button type="button" class="lc-staff-btn" data-toggle="modal" data-target="#attachRecordingModal{{ $card['id'] }}">
                                     Add Notes / Replay
                                 </button>
+                                <form action="{{ route('live_sessions.update_toggles', $card['id']) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="notes_enabled" value="{{ !empty($card['notes_enabled']) ? '0' : '1' }}">
+                                    <button type="submit" class="lc-staff-btn" style="{{ !empty($card['notes_enabled']) ? 'border-color: #22C55E; color: #86EFAC !important;' : '' }}">
+                                        Notes: {{ !empty($card['notes_enabled']) ? 'ON' : 'OFF' }}
+                                    </button>
+                                </form>
+                                <form action="{{ route('live_sessions.update_toggles', $card['id']) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="test_enabled" value="{{ !empty($card['test_enabled']) ? '0' : '1' }}">
+                                    <button type="submit" class="lc-staff-btn" style="{{ !empty($card['test_enabled']) ? 'border-color: #D4AF37; color: #FDE68A !important;' : '' }}">
+                                        Test: {{ !empty($card['test_enabled']) ? 'ON' : 'OFF' }}
+                                    </button>
+                                </form>
                                 <form action="{{ route('live_sessions.destroy', $card['id']) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this live session?');">
                                     @csrf
                                     @method('DELETE')
@@ -664,7 +684,8 @@
                         @endif
                     </div>
 
-                    {{-- Teacher Notes White Section --}}
+                    {{-- Teacher Notes White Section (Only visible when Teacher enables & attaches notes/PDF/replay) --}}
+                    @if(!empty($card['has_notes']) && !empty($card['notes']))
                     <div class="lc-card-white">
                         <div class="lc-notes-label">TEACHER NOTES</div>
                         @foreach($card['notes'] as $note)
@@ -707,8 +728,10 @@
                             </div>
                         @endforeach
                     </div>
+                    @endif
 
-                    {{-- Dark Emerald Class Test Footer Strip --}}
+                    {{-- Dark Emerald Class Test Footer Strip (Only visible when Teacher enables Class Test) --}}
+                    @if(!empty($card['has_test']))
                     @php
                         $savedScore = $latestScores[$card['test_key']] ?? null;
                     @endphp
@@ -733,12 +756,13 @@
                         </div>
                         <a href="{{ $card['test_url'] }}" class="lc-join-btn">Start Test</a>
                     </div>
+                    @endif
                 </div>
             @endforeach
 
             @if($isDemoCompleted)
                 <p class="lc-demo-caption">
-                    Sample classes (demo) · class ke baad notes aur test yahin dikhte hain
+                    Sample classes (demo) · Teacher notes and class tests appear here when enabled by the teacher
                 </p>
             @endif
         </div>
@@ -783,6 +807,24 @@
                             <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
                         </div>
                         <div class="modal-body text-dark">
+                            <input type="hidden" name="notes_enabled_submitted" value="1">
+                            <input type="hidden" name="test_enabled_submitted" value="1">
+
+                            <div class="p-2 mb-3 rounded" style="background: #F4EFE6; border: 1px solid #C9A35A;">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="notes_enabled" value="1" id="notesEnabledCheck{{ $s->id }}" {{ $s->notes_enabled ? 'checked' : '' }}>
+                                    <label class="form-check-label font-weight-bold text-dark" for="notesEnabledCheck{{ $s->id }}">
+                                        Enable &amp; Send Teacher Notes / PDF to Students
+                                    </label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" name="test_enabled" value="1" id="testEnabledCheck{{ $s->id }}" {{ $s->test_enabled ? 'checked' : '' }}>
+                                    <label class="form-check-label font-weight-bold text-dark" for="testEnabledCheck{{ $s->id }}">
+                                        Enable Class Test for Students
+                                    </label>
+                                </div>
+                            </div>
+
                             <div class="form-group">
                                 <label class="font-weight-bold">Recording URL (optional):</label>
                                 <input type="url" name="recording_url" class="form-control" placeholder="https://..." value="{{ $s->recording_url }}">
@@ -795,9 +837,19 @@
                                 <label class="font-weight-bold">Note Title (optional):</label>
                                 <input type="text" name="note_title" class="form-control" placeholder="e.g. Surah Al-Baqarah — Class Summary">
                             </div>
-                            <div class="form-group mb-0">
+                            <div class="form-group">
                                 <label class="font-weight-bold">Note Summary Text (optional):</label>
-                                <textarea name="note_content" rows="4" class="form-control" placeholder="Enter class takeaways for students..."></textarea>
+                                <textarea name="note_content" rows="3" class="form-control" placeholder="Enter class takeaways for students..."></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-7 form-group mb-0">
+                                    <label class="font-weight-bold">Class Test Title (optional):</label>
+                                    <input type="text" name="test_title" class="form-control" value="{{ $s->test_title ?: 'Class Test' }}">
+                                </div>
+                                <div class="col-md-5 form-group mb-0">
+                                    <label class="font-weight-bold">Test Duration (min):</label>
+                                    <input type="number" name="test_duration_minutes" class="form-control" value="{{ $s->test_duration_minutes ?: 10 }}" min="2" max="180">
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -866,10 +918,24 @@
                             <label class="font-weight-bold">Room ID (optional):</label>
                             <input type="text" name="live_room_id" class="form-control font-monospace" placeholder="altaqwa-room-name">
                         </div>
-                        <div class="form-group mb-0">
+                        <div class="form-group">
                             <label class="font-weight-bold">YouTube / Recording URL (optional):</label>
                             <input type="url" name="recording_url" class="form-control" placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=...">
                             <small class="text-muted">Paste an Unlisted YouTube link for class replay (you can also add this later via Notes / Replay).</small>
+                        </div>
+                        <div class="p-2 rounded" style="background: #F4EFE6; border: 1px solid #C9A35A;">
+                            <div class="form-check mb-1">
+                                <input class="form-check-input" type="checkbox" name="notes_enabled" value="1" id="schedNotesEnabled">
+                                <label class="form-check-label font-weight-bold text-dark" for="schedNotesEnabled">
+                                    Enable Teacher Notes / PDF (optional)
+                                </label>
+                            </div>
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="test_enabled" value="1" id="schedTestEnabled">
+                                <label class="form-check-label font-weight-bold text-dark" for="schedTestEnabled">
+                                    Enable Class Test after session (optional)
+                                </label>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">

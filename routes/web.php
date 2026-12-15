@@ -114,6 +114,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('test/{key}', 'LiveSessionController@classTest')->name('live_sessions.test');
             Route::post('test/{key}/submit', 'LiveSessionController@submitClassTest')->name('live_sessions.test_submit');
             Route::patch('{session_id}/status', 'LiveSessionController@updateStatus')->name('live_sessions.update_status')->middleware('teamSAT');
+            Route::patch('{session_id}/toggles', 'LiveSessionController@updateToggles')->name('live_sessions.update_toggles')->middleware('teamSAT');
             Route::put('recording/{session_id}', 'LiveSessionController@updateRecording')->name('live_sessions.update_recording')->middleware('teamSAT');
             Route::delete('{session_id}', 'LiveSessionController@destroy')->name('live_sessions.destroy')->middleware('teamSAT');
         });

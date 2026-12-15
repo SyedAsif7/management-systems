@@ -24,6 +24,7 @@ class LiveSessionController extends Controller
 
     public function index(Request $request)
     {
+        $this->ensureToggleColumnsExist();
         $user = Auth::user();
         $isStaff = in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
 
@@ -110,6 +111,8 @@ class LiveSessionController extends Controller
 
     public function store(Request $request)
     {
+        $this->ensureToggleColumnsExist();
+
         $validated = $request->validate([
             'section_id' => 'required|exists:sections,id',
             'title' => 'required|string|max:255',
@@ -125,6 +128,10 @@ class LiveSessionController extends Controller
             'notes_pdf_url' => 'nullable|url',
             'note_title' => 'nullable|string|max:180',
             'note_content' => 'nullable|string|max:4000',
+            'notes_enabled' => 'nullable|boolean',
+            'test_enabled' => 'nullable|boolean',
+            'test_title' => 'nullable|string|max:180',
+            'test_duration_minutes' => 'nullable|integer|min:2|max:180',
         ]);
 
         $section = Section::with('teacher')->find($validated['section_id']);
@@ -149,7 +156,7 @@ class LiveSessionController extends Controller
         if (!empty($validated['note_title']) || !empty($validated['note_content'])) {
             $teacherNotes[] = [
                 'id' => 'note-custom-1',
-                'title' => $validated['note_title'] ?: ($validated['title'] . ' — Class Summary'),
+                'title' => $validated['note_title'] ?: ($validated['title'] . ' — Class Notes'),
                 'type' => 'notes',
                 'meta' => 'Notes · 1 min read',
                 'content' => $validated['note_content'] ?: 'Key points and class notes from this live halqa.',
@@ -157,10 +164,20 @@ class LiveSessionController extends Controller
             ];
         }
 
+        $hasProvidedNotes = !empty($teacherNotes) || !empty($validated['notes_pdf_url']) || !empty($validated['recording_url']);
+        $notesEnabled = $request->has('notes_enabled')
+            ? $request->boolean('notes_enabled')
+            : $hasProvidedNotes;
+        $testEnabled = $request->boolean('test_enabled', false);
+
         $optionalFields = [
             'duration_minutes' => (int) ($validated['duration_minutes'] ?? 60),
             'teacher_name' => $validated['teacher_name'] ?? ($section && $section->teacher ? $section->teacher->name : Auth::user()->name),
             'teacher_notes' => !empty($teacherNotes) ? $teacherNotes : null,
+            'notes_enabled' => $notesEnabled,
+            'test_enabled' => $testEnabled,
+            'test_title' => !empty($validated['test_title']) ? $validated['test_title'] : null,
+            'test_duration_minutes' => !empty($validated['test_duration_minutes']) ? (int) $validated['test_duration_minutes'] : 10,
         ];
 
         $payload = $this->filterExistingColumns('live_sessions', array_merge($payload, $optionalFields));
@@ -198,6 +215,14 @@ class LiveSessionController extends Controller
             return redirect()->route('live_sessions.index')->with('flash_danger', 'Session not found.');
         }
 
+        $user = Auth::user();
+        $isStaff = $user && in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
+        if (!$isStaff && $session->status !== 'live') {
+            return redirect()
+                ->route('live_sessions.index', ['tab' => $this->resolveCategory($session)])
+                ->with('flash_danger', 'Join Class is only enabled while the class is live.');
+        }
+
         return view('pages.support_team.live_sessions.room', compact('session'));
     }
 
@@ -229,24 +254,59 @@ class LiveSessionController extends Controller
         return view('pages.support_team.live_sessions.room', compact('session'));
     }
 
+    public function updateToggles(Request $request, $id)
+    {
+        $this->ensureToggleColumnsExist();
+        $session = LiveSession::findOrFail($id);
+
+        $data = [];
+        $messages = [];
+
+        if ($request->has('notes_enabled')) {
+            $notesEnabled = $request->boolean('notes_enabled');
+            $data['notes_enabled'] = $notesEnabled;
+            $messages[] = 'Teacher Notes ' . ($notesEnabled ? 'enabled' : 'hidden');
+        }
+
+        if ($request->has('test_enabled')) {
+            $testEnabled = $request->boolean('test_enabled');
+            $data['test_enabled'] = $testEnabled;
+            $messages[] = 'Class Test ' . ($testEnabled ? 'enabled' : 'hidden');
+        }
+
+        if (!empty($data)) {
+            $session->update($this->filterExistingColumns('live_sessions', $data));
+        }
+
+        $tab = $this->resolveCategory($session);
+        return redirect()
+            ->route('live_sessions.index', ['tab' => $tab])
+            ->with('flash_success', !empty($messages) ? implode(' & ', $messages) . ' for students.' : 'Session updated.');
+    }
+
     public function updateRecording(Request $request, $id)
     {
+        $this->ensureToggleColumnsExist();
+
         $validated = $request->validate([
             'recording_url' => 'nullable|url',
             'notes_pdf_url' => 'nullable|url',
             'note_title' => 'nullable|string|max:180',
             'note_content' => 'nullable|string|max:4000',
+            'test_title' => 'nullable|string|max:180',
+            'test_duration_minutes' => 'nullable|integer|min:2|max:180',
         ]);
 
         $session = LiveSession::findOrFail($id);
 
         $data = [
-            'recording_url' => $validated['recording_url'] ?? $session->recording_url,
-            'notes_pdf_url' => $validated['notes_pdf_url'] ?? $session->notes_pdf_url,
+            'recording_url' => array_key_exists('recording_url', $validated) ? $validated['recording_url'] : $session->recording_url,
+            'notes_pdf_url' => array_key_exists('notes_pdf_url', $validated) ? $validated['notes_pdf_url'] : $session->notes_pdf_url,
             'status' => 'completed',
         ];
 
-        if (!empty($validated['note_title']) || !empty($validated['note_content'])) {
+        $addedNewNote = !empty($validated['note_title']) || !empty($validated['note_content']);
+        if ($addedNewNote) {
             $existingNotes = is_array($session->teacher_notes ?? null) ? $session->teacher_notes : [];
             $existingNotes[] = [
                 'id' => 'note-' . ($id . '-' . (count($existingNotes) + 1)),
@@ -259,12 +319,28 @@ class LiveSessionController extends Controller
             $data['teacher_notes'] = $existingNotes;
         }
 
+        if ($request->has('notes_enabled_submitted')) {
+            $data['notes_enabled'] = $request->boolean('notes_enabled');
+        } elseif ($addedNewNote || !empty($validated['notes_pdf_url']) || !empty($validated['recording_url'])) {
+            $data['notes_enabled'] = true;
+        }
+
+        if ($request->has('test_enabled_submitted')) {
+            $data['test_enabled'] = $request->boolean('test_enabled');
+        }
+        if (!empty($validated['test_title'])) {
+            $data['test_title'] = $validated['test_title'];
+        }
+        if (!empty($validated['test_duration_minutes'])) {
+            $data['test_duration_minutes'] = (int) $validated['test_duration_minutes'];
+        }
+
         $filtered = $this->filterExistingColumns('live_sessions', $data);
         $session->update($filtered);
 
         return redirect()
             ->route('live_sessions.index', ['tab' => 'completed'])
-            ->with('flash_success', 'Notes & recording updated successfully!');
+            ->with('flash_success', 'Notes, replay & test settings updated successfully!');
     }
 
     public function destroy($id)
@@ -422,25 +498,17 @@ class LiveSessionController extends Controller
         $notes = [];
         if (is_array($s->teacher_notes ?? null) && count($s->teacher_notes) > 0) {
             $notes = $s->teacher_notes;
-        } else {
+        }
+
+        if (!empty($s->notes_pdf_url)) {
             $notes[] = [
-                'id' => 'session-' . $s->id . '-summary',
-                'title' => $s->title . ' — Class Summary',
-                'type' => 'notes',
-                'meta' => 'Notes · 1 min read',
-                'content' => 'Key takeaways and revision points from "' . $s->title . '" (' . ($courseName ?: $batchName) . '). Review these points carefully before attempting the Class Test.',
-                'url' => null,
+                'id' => 'session-' . $s->id . '-pdf',
+                'title' => ($courseName ?: $s->title) . ' — Study PDF',
+                'type' => 'pdf',
+                'meta' => 'PDF · Study Material',
+                'content' => null,
+                'url' => $s->notes_pdf_url,
             ];
-            if (!empty($s->notes_pdf_url)) {
-                $notes[] = [
-                    'id' => 'session-' . $s->id . '-pdf',
-                    'title' => ($courseName ?: $s->title) . ' — Study PDF',
-                    'type' => 'pdf',
-                    'meta' => 'PDF · Study Material',
-                    'content' => null,
-                    'url' => $s->notes_pdf_url,
-                ];
-            }
         }
 
         if (!empty($s->recording_url)) {
@@ -454,6 +522,10 @@ class LiveSessionController extends Controller
             ];
         }
 
+        $notesEnabled = (bool) ($s->notes_enabled ?? false);
+        $hasVisibleNotes = $notesEnabled && count($notes) > 0;
+        $hasVisibleTest = (bool) ($s->test_enabled ?? false);
+
         $questionsCount = is_array($s->test_questions ?? null) && count($s->test_questions) > 0
             ? count($s->test_questions)
             : 5;
@@ -463,17 +535,22 @@ class LiveSessionController extends Controller
             'id' => $s->id,
             'is_demo' => false,
             'category' => $category,
+            'can_join' => ($category === 'live' && $s->status === 'live'),
             'title' => $s->title,
             'teacher_name' => $teacherName,
             'batch_name' => $courseName ?: $batchName,
             'subtitle' => $teacherName . ' · ' . $batchName,
             'time_meta' => $timeMeta,
             'badge_label' => $category === 'live' ? 'LIVE' : ($category === 'completed' ? 'ENDED' : 'UPCOMING'),
-            'helper_text' => $category === 'live' ? 'Class chal rahi hai' : 'Class shuru hone par yahan Join aayega',
+            'helper_text' => $category === 'live' ? 'Class is in progress' : 'Join button activates when the class goes live',
             'join_url' => route('live_sessions.join', $s->id),
             'recording_url' => $s->recording_url,
             'notes_pdf_url' => $s->notes_pdf_url,
-            'notes' => $notes,
+            'notes_enabled' => $notesEnabled,
+            'has_notes' => $hasVisibleNotes,
+            'notes' => $hasVisibleNotes ? $notes : [],
+            'test_enabled' => $hasVisibleTest,
+            'has_test' => $hasVisibleTest,
             'test_key' => 'session-' . $s->id,
             'test_title' => $s->test_title ?: 'Class Test',
             'test_meta' => $questionsCount . ' questions · ' . $testDuration . ' min',
@@ -493,11 +570,12 @@ class LiveSessionController extends Controller
                     'id' => 'demo-live-tajweed',
                     'is_demo' => true,
                     'category' => 'live',
+                    'can_join' => true,
                     'title' => 'Tajweed Practice',
                     'subtitle' => 'Ustaad Abdullah · Tajweed Batch',
                     'time_meta' => 'Started 10 min ago · 60 min',
                     'badge_label' => 'LIVE',
-                    'helper_text' => 'Class chal rahi hai',
+                    'helper_text' => 'Class is in progress',
                     'join_url' => route('live_sessions.smart_join', 'altaqwa-tajweed-practice'),
                 ],
             ],
@@ -506,21 +584,23 @@ class LiveSessionController extends Controller
                     'id' => 'demo-upcoming-basics',
                     'is_demo' => true,
                     'category' => 'upcoming',
+                    'can_join' => false,
                     'title' => 'Islamic Basics Class',
                     'subtitle' => 'Ustaadah Maryam · Basics Batch',
                     'time_meta' => 'Tomorrow, 6:00 PM · 45 min',
                     'badge_label' => 'UPCOMING',
-                    'helper_text' => 'Class shuru hone par yahan Join aayega',
+                    'helper_text' => 'Join button activates when the class goes live',
                 ],
                 [
                     'id' => 'demo-upcoming-tafseer',
                     'is_demo' => true,
                     'category' => 'upcoming',
+                    'can_join' => false,
                     'title' => 'Tafseer-e-Quran',
                     'subtitle' => 'Mufti Salman · Tafseer Batch',
                     'time_meta' => 'Friday, 7:00 PM · 60 min',
                     'badge_label' => 'UPCOMING',
-                    'helper_text' => 'Class shuru hone par yahan Join aayega',
+                    'helper_text' => 'Join button activates when the class goes live',
                 ],
             ],
             'completed' => [
@@ -528,10 +608,12 @@ class LiveSessionController extends Controller
                     'id' => 'demo-completed-tafseer',
                     'is_demo' => true,
                     'category' => 'completed',
+                    'can_join' => false,
                     'title' => 'Tafseer-e-Quran',
                     'subtitle' => 'Mufti Salman · Tafseer Batch',
                     'time_meta' => 'Today, 7:30 PM · 60 min',
                     'badge_label' => 'ENDED',
+                    'has_notes' => true,
                     'notes' => [
                         [
                             'id' => 'demo-note-baqarah',
@@ -550,6 +632,7 @@ class LiveSessionController extends Controller
                             'url' => null,
                         ],
                     ],
+                    'has_test' => true,
                     'test_key' => 'tafseer-e-quran',
                     'test_title' => 'Class Test',
                     'test_meta' => '5 questions · 10 min',
@@ -559,10 +642,12 @@ class LiveSessionController extends Controller
                     'id' => 'demo-completed-tajweed',
                     'is_demo' => true,
                     'category' => 'completed',
+                    'can_join' => false,
                     'title' => 'Tajweed Practice',
                     'subtitle' => 'Ustaad Abdullah · Tajweed Batch',
                     'time_meta' => 'Yesterday, 6:00 PM · 60 min',
                     'badge_label' => 'ENDED',
+                    'has_notes' => true,
                     'notes' => [
                         [
                             'id' => 'demo-note-qalqalah',
@@ -573,6 +658,7 @@ class LiveSessionController extends Controller
                             'url' => null,
                         ],
                     ],
+                    'has_test' => false,
                     'test_key' => 'tajweed-practice',
                     'test_title' => 'Class Test',
                     'test_meta' => '5 questions · 10 min',
@@ -666,6 +752,12 @@ class LiveSessionController extends Controller
                 return null;
             }
 
+            $user = Auth::user();
+            $isStaff = $user && in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
+            if (!$isStaff && empty($session->test_enabled)) {
+                return null;
+            }
+
             $batchLabel = $session->batch ? $session->batch->name : 'Batch';
             $questions = is_array($session->test_questions ?? null) && count($session->test_questions) > 0
                 ? $session->test_questions
@@ -681,6 +773,32 @@ class LiveSessionController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * Auto-add notes_enabled / test_enabled columns if remote DB hasn't run artisan migrate yet
+     */
+    protected function ensureToggleColumnsExist()
+    {
+        try {
+            if (!Schema::hasTable('live_sessions')) {
+                return;
+            }
+            $needNotes = !Schema::hasColumn('live_sessions', 'notes_enabled');
+            $needTest = !Schema::hasColumn('live_sessions', 'test_enabled');
+            if ($needNotes || $needTest) {
+                Schema::table('live_sessions', function ($table) use ($needNotes, $needTest) {
+                    if ($needNotes) {
+                        $table->boolean('notes_enabled')->default(false);
+                    }
+                    if ($needTest) {
+                        $table->boolean('test_enabled')->default(false);
+                    }
+                });
+            }
+        } catch (\Throwable $e) {
+            // Non-fatal fallback
+        }
     }
 
     /**

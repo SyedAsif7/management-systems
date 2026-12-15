@@ -418,7 +418,7 @@
                 <span class="ct-score-pct" id="ctScorePct">0%</span>
             </div>
             <h2 style="margin: 0 0 6px; font-size: 1.25rem;">Test Complete!</h2>
-            <p style="margin: 0; color: #B8D0C6; font-size: 0.88rem;" id="ctResultSub">Aapka Class Test record kar liya gaya hai.</p>
+            <p style="margin: 0; color: #B8D0C6; font-size: 0.88rem;" id="ctResultSub">Your Class Test score has been recorded.</p>
         </div>
 
         <div class="ct-review-list" id="ctReviewList"></div>
@@ -441,10 +441,10 @@
 {{-- Leave Confirmation Modal --}}
 <div class="ct-modal-backdrop" id="ctLeaveModal" role="dialog" aria-modal="true" aria-labelledby="ctLeaveMsg">
     <div class="ct-modal-box">
-        <p class="ct-modal-msg" id="ctLeaveMsg">Test beech mein chhod dein? Aapke jawab save nahi honge.</p>
+        <p class="ct-modal-msg" id="ctLeaveMsg">Leave the test now? Your answers will not be saved.</p>
         <div class="ct-modal-actions">
-            <button type="button" id="ctWapasBtn" class="ct-btn-wapas">Wapas</button>
-            <a href="{{ $backUrl }}" id="ctConfirmLeaveBtn" class="ct-btn-leave">Chhod dein</a>
+            <button type="button" id="ctWapasBtn" class="ct-btn-wapas">Go Back</button>
+            <a href="{{ $backUrl }}" id="ctConfirmLeaveBtn" class="ct-btn-leave">Leave Test</a>
         </div>
     </div>
 </div>

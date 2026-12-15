@@ -19,16 +19,20 @@ class LiveSession extends Eloquent
         'recording_url',
         'notes_pdf_url',
         'teacher_notes',
+        'notes_enabled',
         'test_title',
         'test_duration_minutes',
         'test_questions',
+        'test_enabled',
         'status', // scheduled, live, completed
     ];
 
     protected $casts = [
         'session_date' => 'date',
         'teacher_notes' => 'array',
+        'notes_enabled' => 'boolean',
         'test_questions' => 'array',
+        'test_enabled' => 'boolean',
         'duration_minutes' => 'integer',
         'test_duration_minutes' => 'integer',
     ];

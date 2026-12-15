@@ -88,10 +88,10 @@ class LiveClassesAndTestTest extends TestCase
         $res->assertSee('Live Classes');
         $res->assertSee('Tajweed Practice');
         $res->assertSee('Ustaad Abdullah · Tajweed Batch');
-        $res->assertSee('Class chal rahi hai');
+        $res->assertSee('Class is in progress');
         $res->assertSee('Join Class');
         $res->assertSee('Islamic Basics Class');
-        $res->assertSee('Class shuru hone par yahan Join aayega');
+        $res->assertSee('Join button activates when the class goes live');
         $res->assertSee('Remind me');
         $res->assertSee('TEACHER NOTES');
         $res->assertSee('Surah Al-Baqarah — Class Summary');
@@ -100,7 +100,10 @@ class LiveClassesAndTestTest extends TestCase
         $res->assertSee('Class Test');
         $res->assertSee('5 questions · 10 min');
         $res->assertSee('Start Test');
-        $res->assertSee('Sample classes (demo) · class ke baad notes aur test yahin dikhte hain');
+        $res->assertSee('Sample classes (demo) · Teacher notes and class tests appear here when enabled by the teacher');
+        $res->assertDontSee('Class chal rahi hai');
+        $res->assertDontSee('Class shuru hone par yahan Join aayega');
+        $res->assertDontSee('class ke baad notes aur test yahin dikhte hain');
     }
 
     public function test_enrolled_student_sees_real_sessions_grouped_by_tab_status()
@@ -132,6 +135,17 @@ class LiveClassesAndTestTest extends TestCase
             'duration_minutes' => 60,
             'status' => 'completed',
             'notes_pdf_url' => 'https://example.com/tafseer-notes.pdf',
+            'notes_enabled' => true,
+            'test_enabled' => true,
+        ]);
+
+        $completedPlain = LiveSession::create([
+            'section_id' => $this->section->id,
+            'title' => 'Session Without Notes Or Test',
+            'session_date' => Carbon::yesterday(),
+            'start_time' => '5:00 PM',
+            'duration_minutes' => 60,
+            'status' => 'completed',
         ]);
 
         $res = $this->actingAs($this->studentEnrolled)->get('/live_sessions?tab=completed');
@@ -140,7 +154,18 @@ class LiveClassesAndTestTest extends TestCase
         $res->assertSee('Live Tajweed Workshop');
         $res->assertSee('Upcoming Surah Baqarah Class');
         $res->assertSee('Tafseer Session Completed');
+        $res->assertSee('Session Without Notes Or Test');
         $res->assertSee(route('live_sessions.test', 'session-' . $completed->id), false);
+        $res->assertDontSee(route('live_sessions.test', 'session-' . $completedPlain->id), false);
+
+        // Verify upcoming class cannot be joined by student until status becomes 'live'
+        $upcomingSession = LiveSession::where('title', 'Upcoming Surah Baqarah Class')->firstOrFail();
+        $blockedJoin = $this->actingAs($this->studentEnrolled)->get('/live_sessions/join/' . $upcomingSession->id);
+        $blockedJoin->assertRedirect();
+
+        // Verify unenabled test cannot be opened by student directly
+        $blockedTest = $this->actingAs($this->studentEnrolled)->get('/live_sessions/test/session-' . $completedPlain->id);
+        $blockedTest->assertRedirect();
     }
 
     public function test_class_test_screen_renders_and_grades_submission_accurately()
@@ -153,9 +178,9 @@ class LiveClassesAndTestTest extends TestCase
         $page->assertSee('Question 1 of 5');
         $page->assertSee('10:00');
         $page->assertSee('Surah Al-Baqarah is which surah of the Qur’an?');
-        $page->assertSee('Test beech mein chhod dein? Aapke jawab save nahi honge.');
-        $page->assertSee('Wapas');
-        $page->assertSee('Chhod dein');
+        $page->assertSee('Leave the test now? Your answers will not be saved.');
+        $page->assertSee('Go Back');
+        $page->assertSee('Leave Test');
 
         $submit = $this->actingAs($this->studentNew)->postJson('/live_sessions/test/tafseer-e-quran/submit', [
             'answers' => [0 => 1, 1 => 1, 2 => 2, 3 => 1, 4 => 1],
@@ -201,8 +226,21 @@ class LiveClassesAndTestTest extends TestCase
         $teacherNotes->assertRedirect(route('live_sessions.index', ['tab' => 'completed']));
         $fresh = $session->fresh();
         $this->assertEquals('completed', $fresh->status);
+        $this->assertTrue((bool) $fresh->notes_enabled);
+        $this->assertFalse((bool) $fresh->test_enabled);
         $this->assertNotEmpty($fresh->teacher_notes);
         $this->assertEquals('Fiqh Notes Summary', $fresh->teacher_notes[0]['title']);
+
+        // When teacher hides Notes and enables Class Test, student view reflects toggles
+        $this->actingAs($this->teacher)->patch('/live_sessions/' . $session->id . '/toggles', [
+            'notes_enabled' => 0,
+            'test_enabled' => 1,
+        ])->assertRedirect(route('live_sessions.index', ['tab' => 'completed']));
+
+        $studentAfterToggle = $this->actingAs($this->studentEnrolled)->get('/live_sessions?tab=completed');
+        $studentAfterToggle->assertStatus(200);
+        $studentAfterToggle->assertDontSee('Fiqh Notes Summary');
+        $studentAfterToggle->assertSee(route('live_sessions.test', 'session-' . $session->id), false);
     }
 
     public function test_teacher_can_create_completed_session_with_youtube_recording_url()
@@ -287,9 +325,11 @@ class LiveClassesAndTestTest extends TestCase
             $table->string('recording_url')->nullable();
             $table->string('notes_pdf_url')->nullable();
             $table->json('teacher_notes')->nullable();
+            $table->boolean('notes_enabled')->default(false);
             $table->string('test_title')->nullable();
             $table->unsignedInteger('test_duration_minutes')->nullable()->default(10);
             $table->json('test_questions')->nullable();
+            $table->boolean('test_enabled')->default(false);
             $table->string('status')->default('scheduled');
             $table->timestamps();
         });

@@ -235,9 +235,15 @@
                             </div>
                         </div>
                         <div class="mt-2 mt-md-0">
-                            <a href="{{ route('live_sessions.join', $sess->id) }}" class="btn btn-sm btn-success px-3 font-weight-semibold dash-quick-btn" style="border-radius: 8px;">
-                                <i class="icon-video-camera mr-1"></i> Join Class
-                            </a>
+                            @if($sess->status === 'live')
+                                <a href="{{ route('live_sessions.join', $sess->id) }}" class="btn btn-sm btn-success px-3 font-weight-semibold dash-quick-btn" style="border-radius: 8px;">
+                                    <i class="icon-video-camera mr-1"></i> Join Class
+                                </a>
+                            @else
+                                <button type="button" class="btn btn-sm btn-secondary px-3 font-weight-semibold" disabled aria-disabled="true" style="border-radius: 8px; opacity: 0.65; cursor: not-allowed;" title="Join Class enables once the teacher starts the live class">
+                                    <i class="icon-clock mr-1"></i> Starts Soon
+                                </button>
+                            @endif
                         </div>
                     </div>
                     @empty
