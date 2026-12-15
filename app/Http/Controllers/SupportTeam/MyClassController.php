@@ -51,7 +51,7 @@ class MyClassController extends Controller
 
         $this->my_class->createSection($s);
 
-        return Qs::jsonStoreOk();
+        return Qs::json('Saved! New course "' . $mc->name . '" has been created.');
     }
 
     public function edit($id)
@@ -72,7 +72,7 @@ class MyClassController extends Controller
 
         $this->my_class->update($id, $data);
 
-        return Qs::jsonUpdateOk();
+        return Qs::json('Saved! Course "' . ($req->name ?: 'Course') . '" changes and fee settings have been updated.');
     }
 
     public function destroy($id)

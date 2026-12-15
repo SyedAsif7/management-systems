@@ -75,39 +75,22 @@
     }
 
 
-    {{--Notifications--}}
+    {{-- Notifications unified with AL-TAQWA Personal Toast Engine --}}
 
-    @if (session('pop_error'))
-    pop({msg : '{{ session('pop_error') }}', type : 'error'});
-    @endif
-
-    @if (session('pop_warning'))
-    pop({msg : '{{ session('pop_warning') }}', type : 'warning'});
-    @endif
-
- @if (session('pop_success'))
-    pop({msg : '{{ session('pop_success') }}', type : 'success', title: 'GREAT!!'});
-    @endif
-
-    @if (session('flash_info'))
-      flash({msg : '{{ session('flash_info') }}', type : 'info'});
-    @endif
-
-    @if (session('flash_success'))
-      flash({msg : '{{ session('flash_success') }}', type : 'success'});
-    @endif
-
-    @if (session('flash_warning'))
-      flash({msg : '{{ session('flash_warning') }}', type : 'warning'});
-    @endif
-
-     @if (session('flash_error') || session('flash_danger'))
-      flash({msg : '{{ session('flash_error') ?: session('flash_danger') }}', type : 'danger'});
-    @endif
-
-    {{--End Notifications--}}
+    function getNotificationContext(form) {
+        if (form && form.length) {
+            var cardTitle = form.closest('.card').find('.card-title').first().text().trim();
+            if (cardTitle) return cardTitle.replace(/\s+/g, ' ');
+        }
+        var pageHeading = $('#page-header .page-title h4 span').first().text().trim();
+        return pageHeading ? pageHeading.replace(/\s+/g, ' ') : '';
+    }
 
     function pop(data){
+        if (window.AltaqwaNotify && typeof window.AltaqwaNotify.personalize === 'function') {
+            window.AltaqwaNotify.personalize(data.type || 'info', data.msg || '', data.title || '');
+            return;
+        }
         swal({
             title: data.title ? data.title : 'Oops...',
             text: data.msg,
@@ -116,6 +99,11 @@
     }
 
     function flash(data){
+        var normalizedType = data.type === 'danger' ? 'error' : (data.type || 'info');
+        if (window.AltaqwaNotify && typeof window.AltaqwaNotify.personalize === 'function') {
+            window.AltaqwaNotify.personalize(normalizedType, data.msg || '', data.context || '');
+            return;
+        }
         new PNotify({
             text: data.msg,
             type: data.type,
@@ -221,11 +209,14 @@
             contentType:false,
             data:new FormData(form[0])
         };
+        var ctxLabel = getNotificationContext(form);
         var req = $.ajax(ajaxOptions);
         req.done(function(resp){
-            resp.ok && resp.msg
-               ? flash({msg:resp.msg, type:'success'})
-               : flash({msg:resp.msg, type:'danger'});
+            if (resp && resp.ok) {
+                flash({ msg: resp.msg || '', type: 'success', context: ctxLabel });
+            } else {
+                flash({ msg: (resp && resp.msg) ? resp.msg : 'Your changes could not be saved.', type: 'danger', context: ctxLabel });
+            }
             hideAjaxAlert();
             enableBtn(btn);
             formType == 'store' ? clearForm(form) : '';
@@ -233,16 +224,44 @@
             return resp;
         });
         req.fail(function(e){
+            var first = (window.AltaqwaNotifyUser && window.AltaqwaNotifyUser.firstName) ? (', ' + window.AltaqwaNotifyUser.firstName) : '';
             if (e.status == 422){
-                var errors = e.responseJSON.errors;
+                var errors = (e.responseJSON && e.responseJSON.errors) ? e.responseJSON.errors : { error: [(e.responseJSON && e.responseJSON.message) || 'Please check the form inputs and try again.'] };
                 displayAjaxErr(errors);
+                var firstErr = '';
+                $.each(errors, function(k, v){ if (!firstErr) firstErr = Array.isArray(v) ? v[0] : v; });
+                if (window.AltaqwaNotify) {
+                    window.AltaqwaNotify.show({
+                        type: 'error',
+                        title: 'Not Saved' + first,
+                        message: firstErr || 'Could not save your changes. Please review the form errors.'
+                    });
+                }
+            } else if (e.status == 401 || e.status == 419) {
+                var authMsg = 'You are not logged in or your session expired. Please log in again before saving.';
+                displayAjaxErr([authMsg]);
+                if (window.AltaqwaNotify) {
+                    window.AltaqwaNotify.show({ type: 'warning', title: 'Not Logged In / Session Expired', message: authMsg });
+                }
+            } else if (e.status == 403) {
+                var permMsg = (e.responseJSON && e.responseJSON.message) || 'You do not have permission to save this change.';
+                displayAjaxErr([permMsg]);
+                if (window.AltaqwaNotify) {
+                    window.AltaqwaNotify.show({ type: 'error', title: 'Permission Denied' + first, message: permMsg });
+                }
+            } else if (e.status == 404) {
+                var notFoundMsg = 'Requested record or resource was not found. Changes were not saved.';
+                displayAjaxErr([notFoundMsg]);
+                if (window.AltaqwaNotify) {
+                    window.AltaqwaNotify.show({ type: 'error', title: 'Not Saved — Not Found' + first, message: notFoundMsg });
+                }
+            } else {
+                var srvMsg = (e.responseJSON && e.responseJSON.message) || 'Your changes could not be saved due to a server error. Please check for duplicate entries or try again.';
+                displayAjaxErr([srvMsg]);
+                if (window.AltaqwaNotify) {
+                    window.AltaqwaNotify.show({ type: 'error', title: 'Not Saved — Server Error' + first, message: srvMsg });
+                }
             }
-           if(e.status == 500){
-               displayAjaxErr([e.status + ' ' + e.statusText + ' Please Check for Duplicate entry or Contact School Administrator/IT Personnel'])
-           }
-            if(e.status == 404){
-               displayAjaxErr([e.status + ' ' + e.statusText + ' - Requested Resource or Record Not Found'])
-           }
             enableBtn(btn);
             return e.status;
         });
@@ -279,6 +298,28 @@
     function clearForm(form){
         form.find('.select, .select-search').val([]).select2({ placeholder: 'Select...'});
         form[0].reset();
+    }
+
+    // Global safety fallback for inline AJAX calls that fail with auth/server errors without showing their own alert
+    if (window.jQuery) {
+        $(document).ajaxError(function(event, jqXHR, settings, thrownError) {
+            if (!jqXHR || jqXHR.status === 0 || thrownError === 'abort') return;
+            if ($('#altaqwaToastContainer .altaqwa-toast-item').length > 0) return;
+            if (!window.AltaqwaNotify) return;
+            if (jqXHR.status === 401 || jqXHR.status === 419) {
+                window.AltaqwaNotify.show({
+                    type: 'warning',
+                    title: 'Not Logged In / Session Expired',
+                    message: 'Please log in again to save or view this update.'
+                });
+            } else if (jqXHR.status === 403) {
+                window.AltaqwaNotify.show({
+                    type: 'error',
+                    title: 'Permission Denied',
+                    message: (jqXHR.responseJSON && jqXHR.responseJSON.message) || 'You are not authorized for this action.'
+                });
+            }
+        });
     }
 
 

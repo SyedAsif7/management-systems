@@ -231,7 +231,8 @@ class MyAccountController extends Controller
 
         $this->user->update($user->id, $d);
 
-        $redirect = back()->with('flash_success', 'Your account profile details have been updated.');
+        $firstName = explode(' ', trim($user->name ?: 'Learner'))[0];
+        $redirect = back()->with('flash_success', "Saved, {$firstName}! Your account profile details have been updated.");
         if ($photoNotice) {
             $redirect->with('flash_info', $photoNotice);
         }
@@ -241,17 +242,19 @@ class MyAccountController extends Controller
 
     public function change_pass(UserChangePass $req)
     {
-        $user_id = Auth::user()->id;
-        $my_pass = Auth::user()->password;
+        $user = Auth::user();
+        $firstName = explode(' ', trim($user->name ?: 'Learner'))[0];
+        $user_id = $user->id;
+        $my_pass = $user->password;
         $old_pass = $req->current_password;
         $new_pass = $req->password;
 
         if (password_verify($old_pass, $my_pass)) {
             $data['password'] = Hash::make($new_pass);
             $this->user->update($user_id, $data);
-            return back()->with('flash_success', __('msg.p_reset'));
+            return back()->with('flash_success', "Saved, {$firstName}! Your password has been changed securely.");
         }
 
-        return back()->with('flash_danger', __('msg.p_reset_fail'));
+        return back()->with('flash_danger', "Not Saved, {$firstName}! Your current password did not match.");
     }
 }

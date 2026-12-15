@@ -121,6 +121,20 @@ class LoginController extends Controller
     }
 
     /**
+     * Personalize failed login ("not logged in") toast alongside standard field validation.
+     */
+    protected function sendFailedLoginResponse(\Illuminate\Http\Request $request)
+    {
+        session()->flash('notify_type', 'error');
+        session()->flash('notify_title', 'Not Logged In — Sign-In Failed');
+        session()->flash('notify_msg', 'Incorrect username, email, or password. Please verify your credentials and try again.');
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            $this->username() => [trans('auth.failed')],
+        ]);
+    }
+
+    /**
      * The user has logged out of the application.
      *
      * @param  \Illuminate\Http\Request  $request

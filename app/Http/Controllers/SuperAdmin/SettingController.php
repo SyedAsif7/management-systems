@@ -47,7 +47,8 @@ class SettingController extends Controller
             $this->setting->update('logo', $logo_path);
         }
 
-        return back()->with('flash_success', __('msg.update_ok'));
+        $adminFirst = explode(' ', trim((auth()->user()->name ?? '') ?: 'Admin'))[0];
+        return back()->with('flash_success', "Saved, {$adminFirst}! Institute settings and academic session have been updated.");
 
     }
 }

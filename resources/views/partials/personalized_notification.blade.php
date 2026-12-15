@@ -3,28 +3,39 @@
     $notifyType = session('notify_type');
     $notifyTitle = session('notify_title');
     $notifyMsg = session('notify_msg');
+    $authUser = Auth::user();
+    $authFirstName = $authUser && !empty($authUser->name)
+        ? explode(' ', trim($authUser->name))[0]
+        : null;
+    $authRoleLabel = $authUser && !empty($authUser->user_type)
+        ? ucwords(str_replace('_', ' ', $authUser->user_type))
+        : null;
 
     // Auto-detect standard Laravel flash variables if custom notify session isn't explicitly set
     if (!$notifyType) {
         if (session('status')) {
             $notifyType = 'success';
-            $notifyTitle = 'Notice';
+            $notifyTitle = $authFirstName ? "Saved, {$authFirstName}!" : 'Notice';
             $notifyMsg = session('status');
         } elseif (session('flash_success') || session('pop_success')) {
             $notifyType = 'success';
-            $notifyTitle = 'Alhamdulillah!';
+            $notifyTitle = $authFirstName ? "Alhamdulillah, {$authFirstName}! Saved" : 'Alhamdulillah! Saved';
             $notifyMsg = session('flash_success') ?: session('pop_success');
+        } elseif (session('flash_info')) {
+            $notifyType = 'info';
+            $notifyTitle = $authFirstName ? "Update for {$authFirstName}" : 'Notice';
+            $notifyMsg = session('flash_info');
         } elseif (session('flash_danger') || session('flash_error') || session('pop_error')) {
             $notifyType = 'error';
-            $notifyTitle = 'Error';
+            $notifyTitle = $authFirstName ? "Not Saved, {$authFirstName}" : 'Action Could Not Be Completed';
             $notifyMsg = session('flash_danger') ?: (session('flash_error') ?: session('pop_error'));
         } elseif (session('flash_warning') || session('pop_warning')) {
             $notifyType = 'warning';
-            $notifyTitle = 'Attention';
+            $notifyTitle = $authFirstName ? "Attention, {$authFirstName}" : 'Attention Required';
             $notifyMsg = session('flash_warning') ?: session('pop_warning');
         } elseif (isset($errors) && $errors->any()) {
             $notifyType = 'error';
-            $notifyTitle = 'Please Check Your Input';
+            $notifyTitle = $authFirstName ? "Changes Not Saved, {$authFirstName}" : 'Please Check Your Input';
             $notifyMsg = $errors->first();
         }
     }
@@ -53,6 +64,10 @@
                         </div>
                     @elseif($notifyType === 'payment_done')
                         <div class="toast-icon-circle icon-bg-payment">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    @elseif($notifyType === 'success')
+                        <div class="toast-icon-circle icon-bg-enroll">
                             <i class="fas fa-check-circle"></i>
                         </div>
                     @elseif($notifyType === 'error')
@@ -241,8 +256,10 @@
 .toast-course_enrolled { border-left: 4px solid #16A34A; }
 .toast-payment_done { border-left: 4px solid #10B981; }
 .toast-error { border-left: 4px solid #EF4444; }
+.toast-danger { border-left: 4px solid #EF4444; }
 .toast-warning { border-left: 4px solid #F59E0B; }
 .toast-success { border-left: 4px solid #16A34A; }
+.toast-info { border-left: 4px solid #C9A35A; }
 
 /* Progress Bar */
 .altaqwa-toast-progress {
@@ -276,9 +293,49 @@
 </style>
 
 <script>
+window.AltaqwaNotifyUser = {!! json_encode(['authenticated' => (bool) $authUser, 'name' => $authUser ? $authUser->name : null, 'firstName' => $authFirstName, 'role' => $authRoleLabel]) !!};
+
 window.AltaqwaNotify = {
+    personalize: function(type, rawMessage, sectionLabel) {
+        const u = window.AltaqwaNotifyUser || {};
+        const first = u.firstName || '';
+        const ctx = (sectionLabel || '').trim();
+        let title = 'AL-TAQWA Institute';
+        let message = rawMessage || '';
+
+        if (type === 'success') {
+            title = first ? ('Saved, ' + first + '!') : 'Changes Saved';
+            if (!message || /^(Record Updated Successfully|Record Created Successfully|Updated Successfully)$/i.test(message.trim())) {
+                message = ctx
+                    ? ('Your changes to "' + ctx + '" have been saved successfully.')
+                    : 'Your changes have been saved successfully.';
+            }
+        } else if (type === 'error' || type === 'danger') {
+            title = first ? ('Not Saved, ' + first) : 'Not Saved — Error';
+            if (!message) {
+                message = ctx
+                    ? ('Could not save your changes to "' + ctx + '". Please check the highlighted fields.')
+                    : 'Could not save your changes. Please try again.';
+            }
+        } else if (type === 'warning') {
+            title = first ? ('Attention, ' + first) : 'Attention Required';
+        } else {
+            title = first ? ('Update for ' + first) : 'AL-TAQWA Notice';
+        }
+
+        return this.show({ type: type, title: title, message: message });
+    },
+
     // Show a dynamic toast notification from JavaScript or AJAX responses
     show: function(options) {
+        if (typeof options === 'string') {
+            options = {
+                type: options,
+                title: arguments[1] || 'AL-TAQWA Institute',
+                message: arguments[2] || '',
+                duration: arguments[3] || 5500
+            };
+        }
         const type = options.type || 'info';
         const title = options.title || 'AL-TAQWA Institute';
         const message = options.message || '';
@@ -482,7 +539,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (Array.isArray(data.unpushed)) {
                     data.unpushed.forEach(function(item) {
                         const toastType = item.priority === 'urgent' ? 'warning' : (item.priority === 'important' ? 'success' : 'info');
-                        AltaqwaNotify.show(toastType, item.title, item.message, 7500);
+                        AltaqwaNotify.show({ type: toastType, title: item.title, message: item.message, duration: 7500 });
                         triggerNativePush(item);
                     });
                 }

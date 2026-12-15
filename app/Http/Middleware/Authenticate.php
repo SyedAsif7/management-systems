@@ -14,6 +14,13 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
-        return route('login');
+        if (!$request->expectsJson()) {
+            if ($request->hasSession()) {
+                $request->session()->flash('notify_type', 'warning');
+                $request->session()->flash('notify_title', 'Not Logged In');
+                $request->session()->flash('notify_msg', 'Please log in to your AL-TAQWA account to access this dashboard.');
+            }
+            return route('login');
+        }
     }
 }
