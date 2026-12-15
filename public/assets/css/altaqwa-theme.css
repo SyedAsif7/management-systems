@@ -455,12 +455,6 @@
     padding: 5px 10px !important;
     height: 34px !important;
   }
-  .brand-name, .brand-titles strong {
-    font-size: 1rem !important;
-  }
-  .brand-motto, .brand-titles small {
-    font-size: 0.58rem !important;
-  }
   .nav-menu {
     gap: 2px !important;
   }

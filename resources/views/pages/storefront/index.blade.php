@@ -1588,12 +1588,6 @@ img { max-width: 100%; height: auto; display: block; }
     padding: 6px 14px !important;
     height: 36px !important;
   }
-  .brand-name {
-    font-size: 1.05rem !important;
-  }
-  .brand-motto {
-    font-size: 0.6rem !important;
-  }
   .nav-menu {
     gap: 3px !important;
   }
