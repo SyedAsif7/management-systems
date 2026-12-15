@@ -418,7 +418,7 @@
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn">Login</a>
-                    <a href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); if(window.toggleQuickAuthMode) toggleQuickAuthMode('signup'); return false; }" class="btn btn-gold nav-btn">Sign Up</a>
+                    <a href="{{ route('register') }}" class="btn btn-gold nav-btn">Sign Up</a>
                 @endauth
 
                 <!-- Mobile Hamburger Toggle Button -->
@@ -461,7 +461,7 @@
                     @else
                         <div class="mobile-btn-grid" style="display: flex; gap: 10px;">
                             <a class="btn btn-outline-gold" href="{{ route('login') }}" style="flex: 1; justify-content: center; text-align: center;">Login</a>
-                            <a class="btn btn-gold" href="{{ route('register') }}" onclick="if(window.openQuickAuthModal){ openQuickAuthModal(); if(window.toggleQuickAuthMode) toggleQuickAuthMode('signup'); return false; }" style="flex: 1; justify-content: center; text-align: center;">Sign Up</a>
+                            <a class="btn btn-gold" href="{{ route('register') }}" style="flex: 1; justify-content: center; text-align: center;">Sign Up</a>
                         </div>
                     @endauth
                 </div>
