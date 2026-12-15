@@ -1,4 +1,45 @@
 <style>
+    #page-header .page-header-content {
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-right: 16px;
+        flex-wrap: nowrap;
+        gap: 12px;
+    }
+    #page-header .page-title {
+        padding: 2px 0 !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .header-session-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 4px;
+        margin-left: 24px;
+        background: rgba(6, 61, 46, 0.06);
+        color: #2D433A !important;
+        border: 1px solid rgba(201, 163, 90, 0.42);
+        border-radius: 9999px;
+        font-size: 0.70rem;
+        font-weight: 600;
+        line-height: 1.2;
+        padding: 3px 9px;
+        white-space: nowrap;
+        max-width: calc(100% - 24px);
+    }
+    .header-session-mini i {
+        color: #C9A35A;
+        font-size: 0.72rem;
+        line-height: 1;
+    }
+    .header-session-mini:hover {
+        background: rgba(6, 61, 46, 0.11);
+        color: #063D2E !important;
+    }
     .header-coin-pill {
         display: inline-flex;
         align-items: center;
@@ -31,15 +72,19 @@
         letter-spacing: 0.05em;
         line-height: 1;
     }
-    @media (min-width: 768px) {
-        .header-right-cluster {
-            margin-left: auto;
-        }
-    }
     @media (max-width: 767.98px) {
         #page-header .page-header-content {
-            padding-top: 10px;
-            padding-bottom: 10px;
+            padding-top: 9px;
+            padding-bottom: 9px;
+            padding-right: 12px;
+            gap: 8px;
+        }
+        .header-session-mini {
+            margin-top: 3px;
+            margin-left: 22px;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            max-width: calc(100% - 22px);
         }
         .header-coin-pill {
             padding: 6px 13px 6px 9px;
@@ -48,20 +93,20 @@
         .header-coin-val {
             font-size: 1rem;
         }
-        .header-session-wrap.has-coin-above {
-            flex-basis: 100%;
-            justify-content: flex-end;
-        }
     }
 </style>
 <div id="page-header" class="page-header page-header-light">
-    <div class="page-header-content d-flex flex-wrap align-items-center justify-content-between" style="gap: 8px 12px; padding-right: 12px;">
-        <div class="page-title d-flex align-items-center" style="flex: 1 1 auto; min-width: 0;">
-            <h4 class="mb-0 d-flex align-items-center" style="font-size: clamp(0.98rem, 3.6vw, 1.18rem); min-width: 0;"><i class="icon-home4 mr-2 flex-shrink-0" style="color: #0A5C45;"></i> <span class="font-weight-semibold text-truncate">@yield('page_title')</span></h4>
+    <div class="page-header-content d-flex align-items-center justify-content-between">
+        <div class="page-title">
+            <h4 class="mb-0 d-flex align-items-center" style="font-size: clamp(0.98rem, 3.6vw, 1.18rem); min-width: 0; max-width: 100%;"><i class="icon-home4 mr-2 flex-shrink-0" style="color: #0A5C45;"></i> <span class="font-weight-semibold text-truncate">@yield('page_title')</span></h4>
+            <a href="{{ Qs::userIsSuperAdmin() ? route('settings') : '#' }}" class="header-session-mini text-decoration-none">
+                <i class="icon-calendar2"></i>
+                <span>Academic Session: {{ Qs::getSetting('current_session') }}</span>
+            </a>
         </div>
 
         @if(Auth::check() && Qs::userIsStudent())
-        <div class="d-flex align-items-center flex-shrink-0 header-right-cluster">
+        <div class="d-flex align-items-center flex-shrink-0 ml-auto header-right-cluster">
             <a href="{{ route('storefront.leaderboard') }}" class="header-coin-pill" title="View Taqwa Coins Leaderboard">
                 @include('partials.coin_icon', ['size' => 24])
                 <span class="header-coin-val">{{ number_format(Auth::user()->coins_balance ?? 0) }}</span>
@@ -69,12 +114,6 @@
             </a>
         </div>
         @endif
-
-        <div class="d-flex align-items-center header-session-wrap {{ (Auth::check() && Qs::userIsStudent()) ? 'has-coin-above' : 'ml-auto' }}">
-            <a href="{{ Qs::userIsSuperAdmin() ? route('settings') : '#' }}" class="badge text-decoration-none d-inline-flex align-items-center" style="background: rgba(6, 61, 46, 0.08); color: #063D2E; border: 1px solid rgba(201, 163, 90, 0.45); border-radius: 9999px; font-size: clamp(0.68rem, 2.5vw, 0.78rem); font-weight: 600; padding: 6px 11px; white-space: nowrap;">
-                <i class="icon-calendar2 mr-1" style="color: #C9A35A;"></i> Academic Session: {{ Qs::getSetting('current_session') }}
-            </a>
-        </div>
     </div>
 
     {{--Breadcrumbs--}}
