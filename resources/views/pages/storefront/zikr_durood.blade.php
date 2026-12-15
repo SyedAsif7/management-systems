@@ -416,7 +416,7 @@
                 <button type="button"
                         class="zk-pill"
                         data-zikr="durood_sharif"
-                        data-arabic="اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ">
+                        data-arabic="صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ">
                     Durood Shareef
                 </button>
             </div>

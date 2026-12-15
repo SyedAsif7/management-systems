@@ -48,6 +48,8 @@ class ZikrTasbeehDuroodTest extends TestCase
         $res->assertSee('Allahu Akbar');
         $res->assertSee('Astaghfirullah');
         $res->assertSee('Durood Shareef');
+        $res->assertSee('صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ', false);
+        $res->assertDontSee('اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', false);
         $res->assertSee('COUNT');
         $res->assertSee('No limit');
         $res->assertSee('Reset');
