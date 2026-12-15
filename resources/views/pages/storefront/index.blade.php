@@ -1259,8 +1259,9 @@ img { max-width: 100%; height: auto; display: block; }
 .pillar-card {
   background: #FFFFFF;
   border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
   border-radius: var(--radius-lg);
-  padding: 34px 26px;
+  padding: 28px 24px;
   text-align: center;
   box-shadow: var(--shadow-sm);
   transition: all 0.25s ease;
@@ -1873,27 +1874,24 @@ img { max-width: 100%; height: auto; display: block; }
       <div class="wrap">
         <div class="section-head">
           <div class="eyebrow">Our Guiding Ethos</div>
-          <h2>The Three Pillars of AL-TAQWA</h2>
+          <h2>The Three Pillars of <span style="white-space: nowrap; display: inline-block;">AL-TAQWA</span></h2>
           <p>Sacred Islamic knowledge is not merely academic data — it transforms intellect, character, and spirit.</p>
         </div>
 
         <div class="pillars-grid">
           <div class="pillar-card">
-            <div class="pillar-arabic">تَعْلِيم</div>
             <h3>Taleem</h3>
             <div class="pillar-subtitle">Sacred Knowledge</div>
             <p>Systematic, authentic Islamic scholarship grounded in the Holy Qur’an and authentic Sunnah according to the understanding of Ahlus Sunnah Wal Jama’ah.</p>
           </div>
 
           <div class="pillar-card">
-            <div class="pillar-arabic">تَرْبِيَة</div>
             <h3>Tarbiyah</h3>
             <div class="pillar-subtitle">Moral Cultivation</div>
             <p>Nurturing sublime character, etiquette (Adab), and practical application of the Sunnah in everyday family, social, and professional life.</p>
           </div>
 
           <div class="pillar-card">
-            <div class="pillar-arabic">تَزْكِيَة</div>
             <h3>Tazkiyah</h3>
             <div class="pillar-subtitle">Spiritual Purity</div>
             <p>Cleansing the heart from spiritual ailments, cultivating sincere devotion (Ikhlas), deep prayer Khushu, and living in constant remembrance of Allah.</p>
