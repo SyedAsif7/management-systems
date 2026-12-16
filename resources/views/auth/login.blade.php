@@ -1,6 +1,6 @@
 @extends('layouts.login_master')
 
-@section('page_title', 'AL-TAQWA Institute — Institute Login')
+@section('page_title', 'AL-TAQWA Institute of Islamic Studies — Institute Login')
 
 @section('content')
     <div class="page-content login-cover" style="min-height: calc(100vh - 160px);">
@@ -18,7 +18,7 @@
                         <div class="card-body p-4 pb-3">
                             <div class="text-center mb-3">
                                 <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Logo" style="width: 84px; height: 84px; border-radius: 0; border: none; box-shadow: none; background: transparent; object-fit: contain;" class="mb-2 mt-1 mx-auto d-block">
-                                <h4 class="mb-0 font-weight-bold" style="color: #063D2E; letter-spacing: 0.5px; font-family: var(--font-serif, Georgia, serif);">AL-TAQWA INSTITUTE</h4>
+                                <h4 class="mb-0 font-weight-bold" style="color: #063D2E; letter-spacing: 0.4px; font-family: var(--font-serif, Georgia, serif); font-size: 1.08rem;">AL-TAQWA INSTITUTE OF ISLAMIC STUDIES</h4>
                                 <span class="d-block text-muted small" style="letter-spacing: 0.3px;">Taleem &bull; Tarbiyah &bull; Tazkiyah</span>
                             </div>
 

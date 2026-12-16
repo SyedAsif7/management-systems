@@ -128,7 +128,7 @@
         <!-- Header Banner -->
         <div class="header-banner">
             <div class="bismillah">&#9670; BISMILLAHIR RAHMANIR RAHEEM &#9670;</div>
-            <h1 class="brand-title">AL-TAQWA INSTITUTE</h1>
+            <h1 class="brand-title">AL-TAQWA INSTITUTE OF ISLAMIC STUDIES</h1>
             <div class="brand-motto">Taleem &bull; Tarbiyah &bull; Tazkiyah</div>
         </div>
 

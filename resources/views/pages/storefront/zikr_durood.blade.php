@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Tasbeeh & Durood Participation — AL-TAQWA Institute')
+@section('title', 'Tasbeeh & Durood Participation — AL-TAQWA Institute of Islamic Studies')
 
 @section('content')
 

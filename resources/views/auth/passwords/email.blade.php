@@ -1,6 +1,6 @@
 @extends('layouts.login_master')
 
-@section('page_title', 'AL-TAQWA Institute — Password Recovery')
+@section('page_title', 'AL-TAQWA Institute of Islamic Studies — Password Recovery')
 
 @section('content')
     <div class="page-content login-cover" style="min-height: calc(100vh - 160px);">

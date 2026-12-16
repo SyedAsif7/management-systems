@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Official Certificate & Sanad — AL-TAQWA Institute')
+@section('title', 'Official Certificate & Sanad — AL-TAQWA Institute of Islamic Studies')
 
 @section('content')
 
@@ -176,7 +176,7 @@
     <div class="container text-center">
         <span class="subhero-eyebrow">Academic Integrity &amp; Sanad</span>
         <h1>Certificate Verification</h1>
-        <p class="mx-auto">Verify official graduation credentials, Ijazah, and Sanad certificates from AL-TAQWA Institute.</p>
+        <p class="mx-auto">Verify official graduation credentials, Ijazah, and Sanad certificates from AL-TAQWA Institute of Islamic Studies.</p>
     </div>
 </section>
 
@@ -281,7 +281,7 @@
                                     <div class="sanad-sig-script">Shaykh Ahmed</div>
                                     <div class="sanad-sig-line">
                                         <div style="font-size: 0.85rem; font-weight: 700; color: #063D2E;">Ustadh &amp; Instructor</div>
-                                        <div style="font-size: 0.72rem; color: #5F7369;">Faculty of Sacred Sciences &bull; AL-TAQWA</div>
+                                        <div style="font-size: 0.72rem; color: #5F7369;">Faculty of Sacred Sciences &bull; AL-TAQWA Institute of Islamic Studies</div>
                                     </div>
                                 </div>
 

@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'AL-TAQWA Institute — Online Islamic Academy')</title>
+    <title>@yield('title', 'AL-TAQWA Institute of Islamic Studies — Online Islamic Academy')</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('assets/images/altaqwa-logo-transparent.png') }}">
@@ -19,7 +19,7 @@
     <!-- Bootstrap 4.6 & Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261215">
+    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261216">
 
     <style>
         /* ==========================================================================
@@ -396,6 +396,7 @@
                 </div>
                 <div class="brand-titles">
                     <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
+                    <span class="brand-subname">Of Islamic Studies</span>
                     <small class="brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
                 </div>
             </a>

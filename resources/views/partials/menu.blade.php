@@ -21,8 +21,9 @@
         <div class="sidebar-academy-brand text-center py-3 px-2 border-bottom" style="border-color: rgba(212, 175, 55, 0.25) !important; background: rgba(0,0,0,0.15); overflow: hidden;">
             <a href="{{ route('dashboard') }}" class="d-inline-block text-decoration-none">
                 <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-Taqwa Logo" class="sidebar-brand-logo" style="height: 60px; width: 60px; border-radius: 0; border: none; box-shadow: none; background: transparent; object-fit: contain; padding: 0;">
-                <div class="sidebar-brand-title mt-2 text-white font-weight-bold" style="letter-spacing: 1px; font-size: 0.95rem;">AL-TAQWA INSTITUTE</div>
-                <div class="sidebar-brand-motto text-warning small text-uppercase" style="font-size: 0.65rem; letter-spacing: 1.5px;">Taleem &bull; Tarbiyah &bull; Tazkiyah</div>
+                <div class="sidebar-brand-title mt-2 text-white font-weight-bold" style="letter-spacing: 0.8px; font-size: 0.92rem; line-height: 1.2;">AL-TAQWA INSTITUTE</div>
+                <div class="text-white-50 font-weight-semibold text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.9px; margin-top: 2px;">Of Islamic Studies</div>
+                <div class="sidebar-brand-motto text-warning small text-uppercase mt-1" style="font-size: 0.62rem; letter-spacing: 1.4px;">Taleem &bull; Tarbiyah &bull; Tazkiyah</div>
             </a>
         </div>
 

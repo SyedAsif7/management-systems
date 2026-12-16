@@ -95,7 +95,7 @@
             <div class="col-lg-8">
                 <div class="d-flex align-items-center flex-wrap mb-2" style="gap: 8px;">
                     <span class="badge px-2 px-md-3 py-1" style="background: rgba(201, 163, 90, 0.25); color: #F4EFE6; border: 1px solid #C9A35A; font-weight: 700; letter-spacing: 0.9px; font-size: 0.72rem;">
-                        AL-TAQWA INSTITUTE
+                        AL-TAQWA INSTITUTE OF ISLAMIC STUDIES
                     </span>
                     <span class="text-uppercase font-size-xs" style="color: #DFBA6B; letter-spacing: 1.1px; font-weight: 600;">
                         Taleem &bull; Tarbiyah &bull; Tazkiyah

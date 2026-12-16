@@ -118,24 +118,37 @@ img { max-width: 100%; height: auto; display: block; }
 .brand-name, .brand-titles strong {
   display: block;
   font-family: var(--font-serif), 'Playfair Display', Georgia, serif;
-  font-size: 1.12rem;
+  font-size: 1.06rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #FFFFFF;
-  line-height: 1.15;
+  line-height: 1.08;
   white-space: nowrap;
 }
 .brand-name span, .brand-titles strong span {
   color: var(--gold);
 }
+.brand-subname {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  line-height: 1.1;
+  margin-top: 1px;
+  white-space: nowrap;
+}
 .brand-motto, .brand-titles small {
   display: block;
-  font-size: 0.63rem;
-  letter-spacing: 0.14em;
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #BED8CC;
   font-weight: 600;
   margin-top: 2px;
+  line-height: 1.1;
   white-space: nowrap;
   font-family: var(--font-sans);
 }
@@ -1629,10 +1642,14 @@ img { max-width: 100%; height: auto; display: block; }
     height: 48px !important;
   }
   .brand-name {
-    font-size: 0.94rem !important;
+    font-size: 0.88rem !important;
+  }
+  .brand-subname {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.08em !important;
   }
   .brand-motto {
-    font-size: 0.54rem !important;
+    font-size: 0.48rem !important;
     letter-spacing: 0.08em !important;
   }
 }
@@ -1663,12 +1680,13 @@ img { max-width: 100%; height: auto; display: block; }
 <header class="nav-header">
   <div class="wrap navin">
     <!-- ZONE 1: BRAND IDENTITY -->
-    <a class="brand" href="#home" data-page="home" title="AL-TAQWA Institute Home">
+    <a class="brand" href="#home" data-page="home" title="AL-TAQWA Institute of Islamic Studies">
       <div class="brandmark">
         <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
       </div>
       <div class="brand-titles">
         <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
+        <span class="brand-subname">Of Islamic Studies</span>
         <small class="brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
       </div>
     </a>
@@ -1849,7 +1867,7 @@ img { max-width: 100%; height: auto; display: block; }
         <div class="section-head">
           <div class="eyebrow">Official Programs</div>
           <h2>Featured Academic Courses</h2>
-          <p>Every course features the official AL-TAQWA syllabus, dedicated scholars, live classes, and digital certification.</p>
+          <p>Every course features the official AL-TAQWA Institute of Islamic Studies syllabus, dedicated scholars, live classes, and digital certification.</p>
         </div>
 
         <div class="slider-container" data-slider>
@@ -1928,7 +1946,7 @@ img { max-width: 100%; height: auto; display: block; }
         <div class="section-head">
           <div class="eyebrow">Simple & Clear</div>
           <h2>Your 3-Step Enrollment Path</h2>
-          <p>Joining AL-TAQWA Institute is straightforward and supported by our admissions advisors at every step.</p>
+          <p>Joining AL-TAQWA Institute of Islamic Studies is straightforward and supported by our admissions advisors at every step.</p>
         </div>
 
         <div class="steps-grid">
@@ -2014,7 +2032,7 @@ img { max-width: 100%; height: auto; display: block; }
       <div class="wrap">
         <span class="subhero-eyebrow">✦ Academic Faculty & Scholars</span>
         <h1>Meet Our Scholars & Ustadhs</h1>
-        <p>Every instructor at AL-TAQWA Institute is formally qualified with authenticated Sanad, Ijazah, or specialized Islamic scholarship degrees. Experience direct mentorship, interactive live halqas, and authentic Islamic education under qualified scholars.</p>
+        <p>Every instructor at AL-TAQWA Institute of Islamic Studies is formally qualified with authenticated Sanad, Ijazah, or specialized Islamic scholarship degrees. Experience direct mentorship, interactive live halqas, and authentic Islamic education under qualified scholars.</p>
       </div>
     </section>
 
@@ -2127,7 +2145,7 @@ img { max-width: 100%; height: auto; display: block; }
     <section class="subhero">
       <div class="wrap">
         <span class="subhero-eyebrow">Institutional Sanctuary & Admissions</span>
-        <h1>About AL-TAQWA Institute & Global Admissions</h1>
+        <h1>About AL-TAQWA Institute of Islamic Studies & Global Admissions</h1>
         <p>An international online sanctuary for traditional Islamic scholarship, dedicated sisters' education, and global student admissions.</p>
       </div>
     </section>
@@ -2141,7 +2159,7 @@ img { max-width: 100%; height: auto; display: block; }
             Making Sacred Knowledge Accessible, Meaningful & Consistent.
           </h2>
           <p style="color: var(--muted); line-height: 1.7; margin-bottom: 16px;">
-            Modern life often prevents sincere seekers from traveling to residential seminaries or attending in-person madrasas. AL-TAQWA Institute was founded to bridge this gap, bringing authentic Islamic scholarship directly into homes across India, the UK, the United States, the Gulf, and worldwide.
+            Modern life often prevents sincere seekers from traveling to residential seminaries or attending in-person madrasas. AL-TAQWA Institute of Islamic Studies was founded to bridge this gap, bringing authentic Islamic scholarship directly into homes across India, the UK, the United States, the Gulf, and worldwide.
           </p>
           <p style="color: var(--muted); line-height: 1.7; margin-bottom: 24px;">
             We maintain the authentic rigor of traditional Islamic education (Dars-e-Nizami, Sanad-based Tajweed, and Hadith transmission) while using modern online classrooms, live interactive video sessions, and individual student progress tracking.
@@ -2929,7 +2947,7 @@ const teachers = [
 
 /* 3. Frequently Asked Questions */
 const faqs = [
-  ["Are classes available for students outside India?", "Yes! AL-TAQWA Institute offers structured online live learning for students worldwide across UK, USA, Gulf/Middle East, and Asia with flexible timing."],
+  ["Are classes available for students outside India?", "Yes! AL-TAQWA Institute of Islamic Studies offers structured online live learning for students worldwide across UK, USA, Gulf/Middle East, and Asia with flexible timing."],
   ["How do I enrol in a course?", "Send an admission enquiry with your preferred course. Our admissions team will confirm available batch timings, fee structures, and ustadh placement."],
   ["Can I ask about course fees and schedules first?", "Yes. Use the admissions form to ask about fees, batch timings, course duration, teacher profiles, and trial sessions."],
   ["Are class recordings or study notes provided?", "Yes! All live interactive classes are recorded so students can review past sessions and download authentic study notes from their student dashboard."],

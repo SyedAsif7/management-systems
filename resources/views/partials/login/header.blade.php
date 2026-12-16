@@ -8,6 +8,7 @@
             </div>
             <div class="brand-titles">
                 <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
+                <span class="brand-subname">Of Islamic Studies</span>
                 <small class="brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
             </div>
         </a>

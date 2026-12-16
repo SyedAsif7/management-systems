@@ -37,21 +37,33 @@
     }
     .top-brand-title {
         font-family: 'Playfair Display', Georgia, serif !important;
-        letter-spacing: 0.06em !important;
-        font-size: 1.12rem !important;
+        letter-spacing: 0.05em !important;
+        font-size: 1.06rem !important;
         font-weight: 800 !important;
-        line-height: 1.15 !important;
+        line-height: 1.08 !important;
         color: #FFFFFF !important;
         white-space: nowrap !important;
     }
     .top-brand-title span {
         color: #C9A35A !important;
     }
+    .top-brand-subname {
+        display: block !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        font-size: 0.66rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.12em !important;
+        text-transform: uppercase !important;
+        color: #DFBA6B !important;
+        line-height: 1.1 !important;
+        margin-top: 1px !important;
+        white-space: nowrap !important;
+    }
     .top-brand-motto {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-        font-size: 0.63rem !important;
-        letter-spacing: 0.14em !important;
-        line-height: 1.15 !important;
+        font-size: 0.54rem !important;
+        letter-spacing: 0.12em !important;
+        line-height: 1.1 !important;
         margin-top: 2px !important;
         color: #BED8CC !important;
         font-weight: 600 !important;
@@ -159,14 +171,16 @@
             width: 48px !important;
         }
         .top-brand-title {
-            font-size: 0.94rem !important;
+            font-size: 0.86rem !important;
             letter-spacing: 0.04em !important;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        }
+        .top-brand-subname {
+            font-size: 0.54rem !important;
+            letter-spacing: 0.07em !important;
         }
         .top-brand-motto {
-            font-size: 0.54rem !important;
-            letter-spacing: 0.08em !important;
+            font-size: 0.47rem !important;
+            letter-spacing: 0.07em !important;
         }
     }
 </style>
@@ -176,6 +190,7 @@
             <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Logo" class="top-brand-logo">
             <div style="min-width: 0;">
                 <h5 class="mb-0 top-brand-title">AL-TAQWA <span>INSTITUTE</span></h5>
+                <span class="top-brand-subname">Of Islamic Studies</span>
                 <small class="text-uppercase d-block top-brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
             </div>
         </a>

@@ -218,11 +218,11 @@
 .brand-name, .brand-titles strong {
   display: block !important;
   font-family: var(--font-serif), 'Playfair Display', Georgia, serif !important;
-  font-size: 1.12rem !important;
+  font-size: 1.06rem !important;
   font-weight: 800 !important;
-  letter-spacing: 0.06em !important;
+  letter-spacing: 0.05em !important;
   color: #FFFFFF !important;
-  line-height: 1.15 !important;
+  line-height: 1.08 !important;
   white-space: nowrap !important;
 }
 
@@ -230,14 +230,28 @@
   color: var(--gold) !important;
 }
 
+.brand-subname {
+  display: block !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.66rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--gold-light) !important;
+  line-height: 1.1 !important;
+  margin-top: 1px !important;
+  white-space: nowrap !important;
+}
+
 .brand-motto, .brand-titles small {
   display: block !important;
-  font-size: 0.63rem !important;
-  letter-spacing: 0.14em !important;
+  font-size: 0.54rem !important;
+  letter-spacing: 0.12em !important;
   text-transform: uppercase !important;
   color: #BED8CC !important;
   font-weight: 600 !important;
   margin-top: 2px !important;
+  line-height: 1.1 !important;
   white-space: nowrap !important;
   font-family: var(--font-sans) !important;
 }
@@ -485,10 +499,14 @@
     height: 48px !important;
   }
   .brand-name, .brand-titles strong {
-    font-size: 0.94rem !important;
+    font-size: 0.88rem !important;
+  }
+  .brand-subname {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.08em !important;
   }
   .brand-motto, .brand-titles small {
-    font-size: 0.54rem !important;
+    font-size: 0.48rem !important;
     letter-spacing: 0.08em !important;
   }
 }

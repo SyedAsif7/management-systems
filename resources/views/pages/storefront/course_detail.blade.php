@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', $course->name . ' — AL-TAQWA Institute')
+@section('title', $course->name . ' — AL-TAQWA Institute of Islamic Studies')
 
 @section('content')
 

@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'Test Series — AL-TAQWA Institute')
+@section('title', 'Test Series — AL-TAQWA Institute of Islamic Studies')
 
 @section('content')
 
