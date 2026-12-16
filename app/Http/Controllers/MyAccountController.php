@@ -204,27 +204,46 @@ class MyAccountController extends Controller
                     $d['photo'] = Storage::disk('s3')->url($storedPath);
                 } catch (\Throwable $e) {
                     Log::error('Profile photo S3 upload failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
-                    $photoNotice = 'Profile details saved, but the photo could not be uploaded to object storage.';
+                    $dataUri = $this->encodeAvatarDataUri($photo->getRealPath());
+                    if ($dataUri) {
+                        $this->ensurePhotoColumnCapacity();
+                        $d['photo'] = $dataUri;
+                    } else {
+                        $photoNotice = 'Profile details saved, but the photo could not be uploaded to object storage.';
+                    }
                 }
             } else {
                 $targetDir = public_path('uploads/profiles');
+                $isServerless = !empty($_SERVER['VERCEL']) || !empty(getenv('VERCEL'));
                 try {
-                    if (!is_dir($targetDir)) {
+                    if (!$isServerless && !is_dir($targetDir)) {
                         @mkdir($targetDir, 0755, true);
                     }
 
-                    if (is_dir($targetDir) && is_writable($targetDir)) {
+                    if (!$isServerless && is_dir($targetDir) && is_writable($targetDir)) {
                         $photo->move($targetDir, $filename);
                         $d['photo'] = 'uploads/profiles/' . $filename;
                     } else {
-                        Log::warning('Profile photo upload skipped: public directory not writable (serverless environment).', [
-                            'user_id' => $user->id,
-                        ]);
-                        $photoNotice = 'Profile details saved, but photo upload requires cloud storage (S3) in read-only serverless hosting.';
+                        $dataUri = $this->encodeAvatarDataUri($photo->getRealPath());
+                        if ($dataUri) {
+                            $this->ensurePhotoColumnCapacity();
+                            $d['photo'] = $dataUri;
+                        } else {
+                            Log::warning('Profile photo upload skipped: public directory not writable and GD resize unavailable.', [
+                                'user_id' => $user->id,
+                            ]);
+                            $photoNotice = 'Profile details saved, but the uploaded image format could not be processed.';
+                        }
                     }
                 } catch (\Throwable $e) {
-                    Log::error('Profile photo local upload failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
-                    $photoNotice = 'Profile details saved, but photo upload failed: ' . $e->getMessage();
+                    Log::error('Profile photo upload failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+                    $dataUri = $this->encodeAvatarDataUri($photo->getRealPath());
+                    if ($dataUri) {
+                        $this->ensurePhotoColumnCapacity();
+                        $d['photo'] = $dataUri;
+                    } else {
+                        $photoNotice = 'Profile details saved, but photo upload failed: ' . $e->getMessage();
+                    }
                 }
             }
         }
@@ -238,6 +257,71 @@ class MyAccountController extends Controller
         }
 
         return $redirect;
+    }
+
+    /**
+     * Resize & compress an uploaded profile image into a small base64 JPEG data URI
+     * so profile photos persist in MySQL across read-only serverless deployments (Vercel).
+     */
+    protected function encodeAvatarDataUri(?string $path): ?string
+    {
+        if (!$path || !is_readable($path) || !function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
+        $raw = @file_get_contents($path);
+        if ($raw === false) {
+            return null;
+        }
+
+        $src = @imagecreatefromstring($raw);
+        if (!$src) {
+            return null;
+        }
+
+        $w = imagesx($src);
+        $h = imagesy($src);
+        if ($w <= 0 || $h <= 0) {
+            imagedestroy($src);
+            return null;
+        }
+
+        $size = 240;
+        $dst = imagecreatetruecolor($size, $size);
+        $white = imagecolorallocate($dst, 255, 255, 255);
+        imagefill($dst, 0, 0, $white);
+
+        $minSide = min($w, $h);
+        $srcX = (int) (($w - $minSide) / 2);
+        $srcY = (int) (($h - $minSide) / 2);
+
+        imagecopyresampled($dst, $src, 0, 0, $srcX, $srcY, $size, $size, $minSide, $minSide);
+        imagedestroy($src);
+
+        ob_start();
+        imagejpeg($dst, null, 82);
+        $jpeg = ob_get_clean();
+        imagedestroy($dst);
+
+        if (!$jpeg) {
+            return null;
+        }
+
+        return 'data:image/jpeg;base64,' . base64_encode($jpeg);
+    }
+
+    /**
+     * Ensure MySQL `users.photo` column can store Data-URI avatars on serverless hosts.
+     */
+    protected function ensurePhotoColumnCapacity(): void
+    {
+        try {
+            if (DB::getDriverName() === 'mysql') {
+                DB::statement('ALTER TABLE `users` MODIFY `photo` MEDIUMTEXT NULL');
+            }
+        } catch (\Throwable $e) {
+            // Safe fallback if already altered or lacking DDL privilege
+        }
     }
 
     public function change_pass(UserChangePass $req)

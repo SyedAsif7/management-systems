@@ -258,6 +258,15 @@ class Qs
 
     protected static $settingsCache = null;
     protected static $classesCache = null;
+    protected static $tableCache = [];
+
+    public static function hasTable($table)
+    {
+        if (!array_key_exists($table, static::$tableCache)) {
+            static::$tableCache[$table] = \Illuminate\Support\Facades\Schema::hasTable($table);
+        }
+        return static::$tableCache[$table];
+    }
 
     public static function clearSettingsCache()
     {

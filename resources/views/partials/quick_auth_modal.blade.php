@@ -55,9 +55,27 @@
 }
 
 #quickAuthModal input.form-control:focus {
-    border-color: #6366F1 !important;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+    border-color: #063D2E !important;
+    box-shadow: 0 0 0 3px rgba(6, 61, 46, 0.16) !important;
     outline: none !important;
+}
+#quickAuthModal .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -6px;
+    margin-right: -6px;
+}
+#quickAuthModal .col-md-6 {
+    width: 100%;
+    padding-left: 6px;
+    padding-right: 6px;
+    box-sizing: border-box;
+}
+@media (min-width: 576px) {
+    #quickAuthModal .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
 }
 /* Scoped fallbacks when rendered on storefront index without Bootstrap CSS */
 #quickAuthModal .modal-header {
@@ -126,51 +144,65 @@
             </div>
 
             <!-- Target Course Context Ribbon (Only shown when enrolling in course) -->
-            <div id="quickAuthCourseRibbon" class="px-4 py-2 border-bottom d-none align-items-center justify-content-between" style="background: #F0FBF7; font-size: 12.5px;">
+            <div id="quickAuthCourseRibbon" class="px-4 py-2 border-bottom d-none align-items-center justify-content-between" style="background: #F0F6F3; font-size: 12.5px;">
                 <span style="color: #063D2E; font-weight: 600;">
-                    <span style="font-size: 14px;">📖</span> Enrolling: <b id="quickCourseName">Course</b>
+                    Enrolling: <b id="quickCourseName">Course</b>
                 </span>
-                <span id="quickCoursePrice" class="badge text-white px-2 py-1" style="background: #28a745; font-size: 11.5px; border-radius: 6px;">
+                <span id="quickCoursePrice" class="badge text-white px-2 py-1" style="background: #063D2E; font-size: 11.5px; border-radius: 6px;">
                     ₹99
                 </span>
             </div>
 
             <!-- Modal Body -->
             <div class="modal-body p-4">
+
+                <!-- Welcome Bonus Ribbon (Unified with /register) -->
+                <div id="quickWelcomeRibbon" class="p-2 mb-3 text-center" style="background: #FAF8F2; border: 1.5px solid #C9A35A; border-radius: 10px;">
+                    <span style="font-size: 12.5px; font-weight: 700; color: #063D2E;">
+                        @include('partials.coin_icon', ['size' => 14]) +50 Welcome Taqwa Coins
+                    </span>
+                    <div class="small text-muted" style="font-size: 11px; color: #5F7369;">Credited to your wallet instantly upon registration</div>
+                </div>
                 
                 <!-- Alert Box -->
                 <div id="quickAuthAlert" class="alert d-none py-2 px-3 mb-3 small" style="border-radius: 8px;"></div>
 
-                <!-- SIGN UP FORM (Default) -->
+                <!-- SIGN UP FORM (Unified with /register fields & Royal Emerald theme) -->
                 <form id="quickSignUpForm" onsubmit="event.preventDefault(); submitQuickAuth('signup');">
-                    <div class="form-group mb-3">
-                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 13px;">Name</label>
-                        <input type="text" id="quickSignName" class="form-control" placeholder="Enter your name" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 12.5px;">Full Legal / Academic Name <span style="color:#DC2626;">*</span></label>
+                        <input type="text" id="quickSignName" class="form-control" placeholder="e.g. Syed Asif" required minlength="2" maxlength="100" style="border-radius: 8px; padding: 9px 12px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 13px;">Email</label>
-                        <input type="email" id="quickSignEmail" class="form-control" placeholder="Enter your email" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 12.5px;">Your Email Address <span style="color:#DC2626;">*</span></label>
+                        <input type="email" id="quickSignEmail" class="form-control" placeholder="student@gmail.com" required maxlength="255" style="border-radius: 8px; padding: 9px 12px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 13px;">Phone Number</label>
-                        <input type="tel" id="quickSignPhone" class="form-control" placeholder="Enter your phone number" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 12.5px;">WhatsApp / Phone Number <span style="color:#DC2626;">*</span></label>
+                        <input type="tel" id="quickSignPhone" class="form-control" placeholder="+91 90769 99639" required inputmode="tel" maxlength="18" oninput="this.value=this.value.replace(/[^0-9+\s\-()]/g,'')" style="border-radius: 8px; padding: 9px 12px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label class="small font-weight-bold text-dark mb-1" style="font-size: 13px;">Password</label>
-                        <input type="password" id="quickSignPassword" class="form-control" placeholder="Enter password (min 6 characters)" required minlength="6" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="small font-weight-bold text-dark mb-1" style="font-size: 12.5px;">Choose Password <span style="color:#DC2626;">*</span></label>
+                            <input type="password" id="quickSignPassword" class="form-control" placeholder="Min 6 characters" required minlength="6" style="border-radius: 8px; padding: 9px 12px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label class="small font-weight-bold text-dark mb-1" style="font-size: 12.5px;">Confirm Password <span style="color:#DC2626;">*</span></label>
+                            <input type="password" id="quickSignPasswordConfirm" class="form-control" placeholder="Repeat password" required minlength="6" style="border-radius: 8px; padding: 9px 12px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
+                        </div>
                     </div>
 
-                    <button type="submit" id="btnQuickSignUp" class="btn btn-block text-white font-weight-bold py-2 shadow-sm" style="background: #28a745; border-radius: 8px; font-size: 14px; transition: all 0.2s;">
-                        <span id="btnQuickSignText">Sign Up</span>
+                    <button type="submit" id="btnQuickSignUp" class="btn btn-block text-white font-weight-bold py-2 shadow-sm" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: 1.5px solid #C9A35A; border-radius: 8px; font-size: 14px; transition: all 0.2s;">
+                        <span id="btnQuickSignText">Create Student Account &rarr;</span>
                         <span id="btnQuickSignSpinner" class="d-none"><i class="fas fa-spinner fa-spin mr-1"></i> Processing...</span>
                     </button>
 
                     <div class="text-center mt-3 pt-2 border-top">
                         <span class="small text-muted">Already have an account? </span>
-                        <a href="javascript:void(0)" onclick="toggleQuickAuthMode('login')" class="small font-weight-bold text-success" style="color: #28a745 !important;">
+                        <a href="javascript:void(0)" onclick="toggleQuickAuthMode('login')" class="small font-weight-bold" style="color: #063D2E !important; font-weight: 700;">
                             Login
                         </a>
                     </div>
@@ -191,14 +223,14 @@
                         <input type="password" id="quickLoginPassword" class="form-control" placeholder="Enter your password" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0; font-size: 13.5px;">
                     </div>
 
-                    <button type="submit" id="btnQuickLogin" class="btn btn-block text-white font-weight-bold py-2 shadow-sm" style="background: #28a745; border-radius: 8px; font-size: 14px; transition: all 0.2s;">
+                    <button type="submit" id="btnQuickLogin" class="btn btn-block text-white font-weight-bold py-2 shadow-sm" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: 1.5px solid #C9A35A; border-radius: 8px; font-size: 14px; transition: all 0.2s;">
                         <span id="btnQuickLoginText">Login</span>
                         <span id="btnQuickLoginSpinner" class="d-none"><i class="fas fa-spinner fa-spin mr-1"></i> Signing In...</span>
                     </button>
 
                     <div class="text-center mt-3 pt-2 border-top">
                         <span class="small text-muted">Don't have an account? </span>
-                        <a href="javascript:void(0)" onclick="toggleQuickAuthMode('signup')" class="small font-weight-bold text-success" style="color: #28a745 !important;">
+                        <a href="javascript:void(0)" onclick="toggleQuickAuthMode('signup')" class="small font-weight-bold" style="color: #063D2E !important; font-weight: 700;">
                             Sign Up
                         </a>
                     </div>
@@ -344,10 +376,42 @@
             btnText = document.getElementById('btnQuickLoginText');
             btnSpinner = document.getElementById('btnQuickLoginSpinner');
         } else {
-            payload.name = document.getElementById('quickSignName').value.trim();
-            payload.email = document.getElementById('quickSignEmail').value.trim();
-            payload.phone = document.getElementById('quickSignPhone').value.trim();
-            payload.password = document.getElementById('quickSignPassword').value;
+            const nameVal = document.getElementById('quickSignName').value.trim();
+            const emailVal = document.getElementById('quickSignEmail').value.trim();
+            const phoneVal = document.getElementById('quickSignPhone').value.trim();
+            const passVal = document.getElementById('quickSignPassword').value;
+            const confirmVal = document.getElementById('quickSignPasswordConfirm').value;
+
+            const digitsOnly = phoneVal.replace(/\D/g, '');
+            const emailOk = /^[a-zA-Z0-9._%+\-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,10}$/.test(emailVal)
+                && !/^(gmail|yahoo|outlook|hotmail|icloud|protonmail)\.[a-z]{2,4}\.[a-z]{2,4}$/i.test((emailVal.split('@')[1] || ''));
+
+            if (nameVal.length < 2) {
+                showQuickAuthAlert('Please enter your full name (at least 2 characters).');
+                return;
+            }
+            if (!emailOk) {
+                showQuickAuthAlert('Please enter a valid email address (e.g. name@gmail.com).');
+                return;
+            }
+            if (!/^\+?[0-9][0-9\s\-()]{8,19}$/.test(phoneVal) || digitsOnly.length < 10 || digitsOnly.length > 15) {
+                showQuickAuthAlert('Please enter a valid 10 to 15 digit phone number (digits only, optional + code).');
+                return;
+            }
+            if (passVal.length < 6) {
+                showQuickAuthAlert('Password must be at least 6 characters.');
+                return;
+            }
+            if (passVal !== confirmVal) {
+                showQuickAuthAlert('Password and Confirm Password do not match.');
+                return;
+            }
+
+            payload.name = nameVal;
+            payload.email = emailVal;
+            payload.phone = phoneVal;
+            payload.password = passVal;
+            payload.password_confirmation = confirmVal;
             btn = document.getElementById('btnQuickSignUp');
             btnText = document.getElementById('btnQuickSignText');
             btnSpinner = document.getElementById('btnQuickSignSpinner');

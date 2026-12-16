@@ -12,15 +12,126 @@
         font-family: var(--font-sans, 'Inter', sans-serif);
     }
 
-    .zikr-shell-card {
+    .zikr-desktop-grid {
         max-width: 460px;
         margin: 0 auto;
+    }
+
+    .zk-desktop-side {
+        display: none;
+    }
+
+    .zikr-shell-card {
+        width: 100%;
         background: #052C20;
         border: 1.5px solid rgba(201, 163, 90, 0.45);
         border-radius: 22px;
         padding: 16px;
         box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
         color: #FFFFFF;
+    }
+
+    @media (min-width: 992px) {
+        .zikr-page-wrap {
+            padding: 36px 24px 72px;
+        }
+        .zikr-desktop-grid {
+            max-width: 1020px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .zikr-shell-card {
+            padding: 24px;
+        }
+        .zk-desktop-side {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .zk-side-card {
+            background: #063829;
+            border: 1.5px solid rgba(201, 163, 90, 0.42);
+            border-radius: 20px;
+            padding: 20px;
+            color: #FFFFFF;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+        }
+        .zk-side-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #DFBA6B;
+            margin-bottom: 6px;
+        }
+        .zk-side-title {
+            font-family: var(--font-serif, Georgia, serif);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin: 0 0 6px;
+        }
+        .zk-side-sub {
+            font-size: 0.85rem;
+            color: #B4D0C4;
+            margin: 0 0 16px;
+            line-height: 1.5;
+        }
+        .zk-side-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .zk-side-metric {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(201, 163, 90, 0.25);
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+        .zk-side-metric-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #DFBA6B;
+            line-height: 1.15;
+        }
+        .zk-side-metric-lbl {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #A7C4B8;
+            margin-top: 4px;
+        }
+        .zk-side-coins-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(201, 163, 90, 0.16) 0%, rgba(12, 111, 65, 0.28) 100%);
+            border: 1px solid rgba(201, 163, 90, 0.45);
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        .zk-side-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #C9A35A 0%, #DFBA6B 100%);
+            color: #03251C !important;
+            font-weight: 800;
+            font-size: 0.88rem;
+            text-decoration: none !important;
+            margin-top: 12px;
+        }
+        .zk-side-cta:hover {
+            filter: brightness(1.06);
+        }
     }
 
     /* Top Segmented Switch: Tasbeeh | Durood Participation */
@@ -366,6 +477,21 @@
 </style>
 
 <section class="zikr-page-wrap">
+    @php
+        $formatDuroodCount = function ($num) {
+            $n = (int) $num;
+            if ($n >= 100000) {
+                $val = floor(($n / 100000) * 10) / 10;
+                return (fmod($val, 1.0) == 0.0 ? (string) (int) $val : number_format($val, 1, '.', '')) . 'L';
+            }
+            if ($n >= 1000) {
+                $val = floor(($n / 1000) * 10) / 10;
+                return (fmod($val, 1.0) == 0.0 ? (string) (int) $val : number_format($val, 1, '.', '')) . 'K';
+            }
+            return (string) $n;
+        };
+    @endphp
+    <div class="zikr-desktop-grid">
     <div class="zikr-shell-card">
 
         {{-- Top Segmented Tabs --}}
@@ -445,20 +571,6 @@
         </div>
 
         {{-- TAB 2: DUROOD PARTICIPATION --}}
-        @php
-            $formatDuroodCount = function ($num) {
-                $n = (int) $num;
-                if ($n >= 100000) {
-                    $val = floor(($n / 100000) * 10) / 10;
-                    return (fmod($val, 1.0) == 0.0 ? (string) (int) $val : number_format($val, 1, '.', '')) . 'L';
-                }
-                if ($n >= 1000) {
-                    $val = floor(($n / 1000) * 10) / 10;
-                    return (fmod($val, 1.0) == 0.0 ? (string) (int) $val : number_format($val, 1, '.', '')) . 'K';
-                }
-                return (string) $n;
-            };
-        @endphp
         <div class="zk-panel {{ $activeTab === 'durood' ? 'active' : '' }}" id="zk-panel-durood" role="tabpanel">
             <div class="zk-gold-hero">
                 <div class="zk-gold-date">TODAY &middot; {{ strtoupper(\Carbon\Carbon::now()->format('D j M')) }}</div>
@@ -500,6 +612,57 @@
             </div>
         </div>
 
+    </div>
+
+    {{-- Desktop / Laptop Companion Sanctuary Sidebar (Visible on >= 992px viewports) --}}
+    <aside class="zk-desktop-side" aria-label="Zikr Progress & Rewards">
+        <div class="zk-side-card">
+            <div class="zk-side-eyebrow">AL-TAQWA Sanctuary</div>
+            <h2 class="zk-side-title">Daily Zikr &amp; Durood Progress</h2>
+            <p class="zk-side-sub">
+                Track your daily remembrance and Salawat recitations live. Counts save automatically as you tap or submit batches.
+            </p>
+
+            <div class="zk-side-metrics">
+                <div class="zk-side-metric">
+                    <div class="zk-side-metric-val" id="tasbeehAllTimeDisplayDesktop">{{ (int) $tasbeehTotal }}</div>
+                    <div class="zk-side-metric-lbl">Tasbeeh Total</div>
+                </div>
+                <div class="zk-side-metric">
+                    <div class="zk-side-metric-val" id="duroodTodayDisplayDesktop">{{ $formatDuroodCount($duroodToday) }}</div>
+                    <div class="zk-side-metric-lbl">Durood Today</div>
+                </div>
+                <div class="zk-side-metric">
+                    <div class="zk-side-metric-val" id="duroodAllTimeDisplayDesktop">{{ $formatDuroodCount($duroodAllTime) }}</div>
+                    <div class="zk-side-metric-lbl">Durood All Time</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="zk-side-card">
+            <div class="zk-side-eyebrow">Taqwa Coins Rewards</div>
+            <div class="zk-side-coins-box">
+                <div>
+                    @auth
+                        <div style="font-size: 0.78rem; color: #B4D0C4;">Your Wallet Balance</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #FFFFFF;" id="desktopWalletCoins">
+                            {{ number_format((int) $userCoins) }} <span style="color: #DFBA6B; font-size: 0.9rem;">Coins</span>
+                        </div>
+                    @else
+                        <div style="font-size: 0.85rem; font-weight: 700; color: #FFFFFF;">Earn +10 Coins per 100 Zikr</div>
+                        <div style="font-size: 0.76rem; color: #B4D0C4;">Sign in as a student to collect daily rewards</div>
+                    @endauth
+                </div>
+                @include('partials.coin_icon', ['size' => 34])
+            </div>
+            <p class="zk-side-sub" style="margin: 12px 0 0; font-size: 0.8rem;">
+                Students earn <strong>10 Taqwa Coins</strong> for every 100 Zikr or Durood logged (up to 100 Coins per day), redeemable on courses &amp; the Digital Store.
+            </p>
+            <a href="{{ route('storefront.leaderboard') }}" class="zk-side-cta">
+                View Taqwa Coins Leaderboard ↗
+            </a>
+        </div>
+    </aside>
     </div>
 </section>
 
@@ -559,8 +722,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateTasbeehDisplay() {
+        var totalVal = persistedTasbeehTotal + unsavedCount;
         sessionCountEl.textContent = sessionCount;
-        tasbeehTotalEl.textContent = persistedTasbeehTotal + unsavedCount;
+        tasbeehTotalEl.textContent = totalVal;
+        var deskTasbeeh = document.getElementById("tasbeehAllTimeDisplayDesktop");
+        if (deskTasbeeh) deskTasbeeh.textContent = totalVal;
     }
 
     // Tab switching
@@ -614,16 +780,28 @@ document.addEventListener("DOMContentLoaded", function () {
                     updateTasbeehDisplay();
                 }
                 if (typeof data.durood_today === "number" && duroodTodayEl) {
-                    duroodTodayEl.textContent = formatDuroodCount(data.durood_today);
+                    var formattedToday = formatDuroodCount(data.durood_today);
+                    duroodTodayEl.textContent = formattedToday;
                     duroodTodayEl.setAttribute("title", data.durood_today.toLocaleString());
+                    var deskToday = document.getElementById("duroodTodayDisplayDesktop");
+                    if (deskToday) deskToday.textContent = formattedToday;
                 }
                 if (typeof data.durood_month === "number" && duroodMonthEl) {
                     duroodMonthEl.textContent = formatDuroodCount(data.durood_month);
                     duroodMonthEl.setAttribute("title", data.durood_month.toLocaleString());
                 }
                 if (typeof data.durood_all_time === "number" && duroodAllTimeEl) {
-                    duroodAllTimeEl.textContent = formatDuroodCount(data.durood_all_time);
+                    var formattedAll = formatDuroodCount(data.durood_all_time);
+                    duroodAllTimeEl.textContent = formattedAll;
                     duroodAllTimeEl.setAttribute("title", data.durood_all_time.toLocaleString());
+                    var deskAll = document.getElementById("duroodAllTimeDisplayDesktop");
+                    if (deskAll) deskAll.textContent = formattedAll;
+                }
+                if (typeof data.coins_balance === "number") {
+                    var deskCoins = document.getElementById("desktopWalletCoins");
+                    if (deskCoins) {
+                        deskCoins.innerHTML = data.coins_balance.toLocaleString() + ' <span style="color: #DFBA6B; font-size: 0.9rem;">Coins</span>';
+                    }
                 }
             }
             if (callback) callback(data);

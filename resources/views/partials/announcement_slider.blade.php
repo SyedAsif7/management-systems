@@ -3,7 +3,7 @@
     try {
         $announcementsList = (isset($announcements) && $announcements->isNotEmpty()) 
             ? $announcements 
-            : (\Illuminate\Support\Facades\Schema::hasTable('announcements') ? \App\Models\Announcement::active()->get() : collect());
+            : (\App\Helpers\Qs::hasTable('announcements') ? \App\Models\Announcement::active()->get() : collect());
     } catch (\Throwable $e) {
         $announcementsList = collect();
     }

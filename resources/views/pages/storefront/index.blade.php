@@ -70,7 +70,7 @@ img { max-width: 100%; height: auto; display: block; }
   background: var(--primary);
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 1030;
   border-bottom: 2px solid var(--gold);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(8px);
@@ -2338,12 +2338,12 @@ img { max-width: 100%; height: auto; display: block; }
 
               <div class="form-field">
                 <label for="adEmail">Email Address *</label>
-                <input id="adEmail" name="email" type="email" required placeholder="you@example.com">
+                <input id="adEmail" name="email" type="email" required maxlength="255" placeholder="you@gmail.com">
               </div>
 
               <div class="form-field">
                 <label for="adPhone">WhatsApp / Phone *</label>
-                <input id="adPhone" name="phone" required placeholder="e.g. +91 90769 99639">
+                <input id="adPhone" name="phone" type="tel" required inputmode="tel" maxlength="18" oninput="this.value=this.value.replace(/[^0-9+\s\-()]/g,'')" placeholder="e.g. +91 90769 99639">
               </div>
 
               <div class="form-field">
@@ -3452,24 +3452,46 @@ if (navToggleBtn && navDrawer) {
   });
 }
 
-// Admission & Enquiry Form Submit (Auto-saved to Enquiries & Leads database)
+// Admission & Enquiry Form Submit (Auto-saved to Enquiries & Leads database with strict validation)
 document.getElementById("admissionForm")?.addEventListener("submit", function(e) {
   e.preventDefault();
-  const f = new FormData(e.target);
-  const name = f.get("name") || "";
-  const email = f.get("email") || "";
-  const phone = f.get("phone") || "";
+  const formEl = e.target;
+  const f = new FormData(formEl);
+  const name = (f.get("name") || "").trim();
+  const email = (f.get("email") || "").trim();
+  const phone = (f.get("phone") || "").trim();
   const subject = f.get("subject") || "Admission Enquiry";
   const course = f.get("course") || "General Program";
   const rawMsg = f.get("message") || "Interested in learning more about this course.";
   const fullMessage = `Course: ${course} | Purpose: ${subject} | Preferred Timing: ${f.get("time") || "Flexible"} | Country: ${f.get("country") || "India"}\nNotes: ${rawMsg}`;
+
+  const digits = phone.replace(/\D/g, "");
+  const domain = (email.split("@")[1] || "");
+  const emailValid = /^[a-zA-Z0-9._%+\-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,10}$/.test(email)
+    && !/^(gmail|yahoo|outlook|hotmail|icloud|protonmail)\.[a-z]{2,4}\.[a-z]{2,4}$/i.test(domain);
+
+  if (name.length < 2) {
+    toast("Please enter your full name.");
+    return;
+  }
+  if (!emailValid) {
+    toast("Please enter a valid email address (e.g. name@gmail.com).");
+    return;
+  }
+  if (!/^\+?[0-9][0-9\s\-()]{8,19}$/.test(phone) || digits.length < 10 || digits.length > 15) {
+    toast("Please enter a valid 10 to 15 digit WhatsApp / phone number.");
+    return;
+  }
+
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
 
   // Store in Enquiries CRM table
   fetch("/api/enquiry/submit", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
+      "Accept": "application/json",
+      "X-CSRF-TOKEN": csrf
     },
     body: JSON.stringify({
       name: name,
@@ -3478,31 +3500,37 @@ document.getElementById("admissionForm")?.addEventListener("submit", function(e)
       message: fullMessage
     })
   })
-  .then(res => res.json())
-  .then(data => {
-    toast(data.message || "Assalamu Alaikum! Your enquiry has been received.");
-    e.target.reset();
-  })
-  .catch(err => {
-    toast("Thank you! Your enquiry has been forwarded to our academic advisors.");
-  });
+  .then(async res => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) {
+      const firstErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+      toast(firstErr || data.message || "Please check your email and phone number and try again.");
+      return;
+    }
+    toast(data.message || "Jazakallahu Khair! Your enquiry has been received.");
+    formEl.reset();
 
-  // Also log as AI Lead
-  fetch("/api/leads/log", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || ""
-    },
-    body: JSON.stringify({
-      name: name,
-      email: email,
-      phone: phone,
-      course_name: course,
-      source: "web_enquiry",
-      notes: subject
-    })
-  }).catch(() => {});
+    // Only log lead after enquiry validation succeeds
+    fetch("/api/leads/log", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-CSRF-TOKEN": csrf
+      },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        phone: phone,
+        course_name: course,
+        source: "web_enquiry",
+        notes: subject
+      })
+    }).catch(() => {});
+  })
+  .catch(() => {
+    toast("Network error while submitting enquiry. Please check your connection and try again.");
+  });
 });
 
 /* 11. Initial Startup */

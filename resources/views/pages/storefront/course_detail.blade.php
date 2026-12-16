@@ -35,7 +35,7 @@
             <!-- Section Navigation Tabs: About Us | All Classes (Matching Image 6) -->
             <ul class="nav nav-tabs border-bottom mb-4" id="courseDetailTabs" role="tablist" style="border-bottom: 2px solid #E5E7EB !important;">
                 <li class="nav-item">
-                    <a class="nav-link active font-weight-bold py-2 px-4" id="about-tab" data-toggle="tab" href="#aboutTabPane" role="tab" aria-controls="aboutTabPane" aria-selected="true" style="font-size: 15px; color: #1F2937; border: none; border-bottom: 3px solid #28a745; background: transparent;">
+                    <a class="nav-link active font-weight-bold py-2 px-4" id="about-tab" data-toggle="tab" href="#aboutTabPane" role="tab" aria-controls="aboutTabPane" aria-selected="true" style="font-size: 15px; color: #063D2E; border: none; border-bottom: 3px solid #C9A35A; background: transparent;">
                         About Us
                     </a>
                 </li>
@@ -247,10 +247,17 @@
                             </h5>
                             <div class="d-flex flex-column" style="gap: 12px;">
                                 @foreach($course->faculties as $fac)
+                                    @php
+                                        $hasCustomPhoto = !empty($fac->photo) && strpos($fac->photo, 'assets/images/faculty/') === false;
+                                    @endphp
                                     <div class="p-3 rounded d-flex align-items-center justify-content-between flex-wrap shadow-sm" style="background: #FAF8F2; border: 1.5px solid rgba(201, 163, 90, 0.35); gap: 14px; border-radius: 12px;">
                                         <div class="d-flex align-items-center" style="gap: 14px;">
-                                            <div style="width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: #063D2E; flex-shrink: 0; border: 2px solid #D4AF37; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                                                <img src="{{ $fac->photo_url }}" onerror="this.src='{{ asset('global_assets/images/user.png') }}'" alt="{{ $fac->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            <div style="width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); flex-shrink: 0; border: 2px solid #C9A35A; box-shadow: 0 2px 8px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center;">
+                                                @if($hasCustomPhoto)
+                                                    <img src="{{ $fac->photo_url }}" alt="{{ $fac->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                                @else
+                                                    <span style="font-family: var(--font-serif, Georgia, serif); color: #DFBA6B; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.04em;">{{ $fac->initials }}</span>
+                                                @endif
                                             </div>
                                             <div>
                                                 <div class="d-flex align-items-center flex-wrap" style="gap: 6px; margin-bottom: 2px;">
@@ -334,9 +341,9 @@
             </div>
         </div>
 
-        <!-- Right Column: Sticky Checkout Sidebar (Matching Image 6) -->
+        <!-- Right Column: Sticky Checkout Sidebar -->
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm sticky-top" style="top: 90px; border-radius: 12px; border: 1.5px solid #E5E7EB !important; overflow: hidden; background: #FFFFFF;">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 94px; z-index: 10; border-radius: 12px; border: 1.5px solid #E5E0D5 !important; overflow: hidden; background: #FFFFFF;">
                 
                 <!-- Course Graphic Thumbnail -->
                 <div class="position-relative" style="aspect-ratio: 16 / 9; overflow: hidden; background: #063D2E;">
@@ -347,17 +354,17 @@
                 </div>
 
                 <div class="card-body p-4">
-                    <!-- Pricing Display (Matching Image 6) -->
+                    <!-- Pricing Display -->
                     <div class="mb-3">
                         <div class="d-flex align-items-center" style="gap: 10px;">
-                            <span class="font-weight-bold" style="font-size: 26px; color: #28a745; line-height: 1;">
+                            <span class="font-weight-bold" style="font-size: 26px; color: #063D2E; line-height: 1;">
                                 ₹ {{ $sellingPrice == 0 ? '0' : number_format($sellingPrice, 0) }}
                                 @if(!$isFreeCourse && $sellingPrice > 0)
                                     <span style="font-size: 14px; font-weight: 600; color: #4B5563;">{{ $isOneTimeCourse ? 'One-Time' : '/ month' }}</span>
                                 @endif
                             </span>
                             @if($discountPct > 0)
-                                <span class="badge text-white font-weight-bold" style="background: #28a745; font-size: 12px; padding: 4px 8px; border-radius: 4px;">
+                                <span class="badge text-white font-weight-bold" style="background: #0A5C45; font-size: 12px; padding: 4px 8px; border-radius: 4px;">
                                     {{ $discountPct }}% OFF
                                 </span>
                             @endif
@@ -367,21 +374,21 @@
                         </div>
                     </div>
 
-                    <!-- ACTION BUTTON (Matching Image 6: Guest shows "Login", Logged in shows "Buy Now") -->
+                    <!-- ACTION BUTTON -->
                     @auth
                         @if($isEnrolled)
-                            <a href="{{ route('enrollments.my_courses') }}" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" style="background: #166534; border: 1.5px solid #166534; border-radius: 8px; font-size: 16px;">
+                            <a href="{{ route('enrollments.my_courses') }}" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" style="background: #063D2E; border: 1.5px solid #C9A35A; border-radius: 8px; font-size: 16px;">
                                 <i class="fas fa-play-circle mr-1"></i> Access Classroom ↗
                             </a>
                         @else
-                            <a href="{{ route('enrollments.checkout', $course->slug) }}" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" style="background: #28a745; border: 1.5px solid #28a745; border-radius: 8px; font-size: 16px; transition: all 0.2s;">
+                            <a href="{{ route('enrollments.checkout', $course->slug) }}" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: 1.5px solid #C9A35A; border-radius: 8px; font-size: 16px; transition: all 0.2s;">
                                 Buy Now
                             </a>
                         @endif
                     @else
-                        <!-- Guest User: Solid Green "Login" Button (Exact Match of Image 6) -->
-                        <button type="button" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" onclick="openQuickAuthModal('{{ $course->slug }}', '{{ addslashes($course->name) }}', '{{ $sellingPrice }}')" style="background: #28a745; border: 1.5px solid #28a745; border-radius: 8px; font-size: 16px; transition: all 0.2s;">
-                            Login
+                        <!-- Guest User: Login / Sign Up CTA -->
+                        <button type="button" class="btn btn-block font-weight-bold text-white py-3 shadow-sm mb-3" onclick="openQuickAuthModal('{{ $course->slug }}', '{{ addslashes($course->name) }}', '{{ $sellingPrice }}')" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: 1.5px solid #C9A35A; border-radius: 8px; font-size: 16px; transition: all 0.2s;">
+                            Login / Sign Up to Enroll
                         </button>
                     @endauth
 
@@ -500,11 +507,11 @@
     transition: all 0.2s ease;
 }
 #courseDetailTabs .nav-link.active {
-    color: #28a745 !important;
-    border-bottom: 3px solid #28a745 !important;
+    color: #063D2E !important;
+    border-bottom: 3px solid #C9A35A !important;
 }
 #courseDetailTabs .nav-link:hover:not(.active) {
-    color: #28a745 !important;
+    color: #0A5C45 !important;
 }
 </style>
 

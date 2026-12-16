@@ -268,4 +268,43 @@ class AccountProfileTest extends TestCase
         $okRes->assertSessionHas('flash_success');
         $this->assertTrue(Hash::check('newpass123', $this->student->fresh()->password));
     }
+
+    public function test_invalid_email_and_phone_are_rejected_on_profile_update()
+    {
+        $res = $this->actingAs($this->student)->put(route('my_account.update'), [
+            'name' => 'Updated Learner Name',
+            'email' => 'testing@gmail.yt.he',
+            'phone' => '34567823tghtfv',
+            'phone2' => '3456782343217898788787',
+        ]);
+
+        $res->assertSessionHasErrors(['email', 'phone', 'phone2']);
+        $fresh = $this->student->fresh();
+        $this->assertEquals('learner@altaqwa.test', $fresh->email);
+    }
+
+    public function test_profile_photo_falls_back_to_data_uri_on_vercel_readonly_filesystem()
+    {
+        $file = UploadedFile::fake()->image('vercel-avatar.png', 260, 260);
+        putenv('VERCEL=1');
+
+        try {
+            $res = $this->actingAs($this->student)->put(route('my_account.update'), [
+                'name' => 'Updated Learner Name',
+                'email' => 'learner@altaqwa.test',
+                'phone' => '+91 9000011111',
+                'photo' => $file,
+            ]);
+
+            $res->assertRedirect();
+            $res->assertSessionHas('flash_success');
+
+            $fresh = $this->student->fresh();
+            $rawPhoto = $fresh->getRawOriginal('photo');
+            $this->assertStringStartsWith('data:image/jpeg;base64,', $rawPhoto);
+            $this->assertEquals($rawPhoto, $fresh->photo);
+        } finally {
+            putenv('VERCEL');
+        }
+    }
 }

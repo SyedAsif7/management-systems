@@ -252,9 +252,9 @@ class StorefrontController extends Controller
         $purchasedIds = [];
 
         try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('digital_products')) {
+            if (\App\Helpers\Qs::hasTable('digital_products')) {
                 $baseQuery = \App\Models\DigitalProduct::query();
-                if (\Illuminate\Support\Facades\Schema::hasTable('digital_product_purchases')) {
+                if (\App\Helpers\Qs::hasTable('digital_product_purchases')) {
                     $baseQuery->withCount('purchases');
                 }
 
@@ -296,7 +296,7 @@ class StorefrontController extends Controller
                 }
             }
 
-            if ($user && \Illuminate\Support\Facades\Schema::hasTable('digital_product_purchases')) {
+            if ($user && \App\Helpers\Qs::hasTable('digital_product_purchases')) {
                 $purchasedIds = \App\Models\DigitalProductPurchase::where('user_id', $user->id)
                     ->pluck('digital_product_id')
                     ->map(function ($v) { return (int) $v; })
@@ -334,7 +334,7 @@ class StorefrontController extends Controller
         $testSeries = collect();
 
         try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('test_series')) {
+            if (\App\Helpers\Qs::hasTable('test_series')) {
                 $query = \App\Models\TestSeries::where('is_active', true);
 
                 if ($search) {

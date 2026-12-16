@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoinTransaction;
+use App\Rules\ValidEmail;
+use App\Rules\ValidPhone;
 use App\Services\EmailOtpService;
 use App\User;
 use Illuminate\Http\Request;
@@ -20,7 +22,7 @@ class OtpAuthController extends Controller
     public function sendOtp(Request $request)
     {
         $validated = $request->validate([
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'max:255', new ValidEmail()],
             'purpose' => 'required|in:login,signup,forgot_password',
         ]);
 
@@ -253,10 +255,10 @@ class OtpAuthController extends Controller
 
         if ($action === 'signup') {
             $request->validate([
-                'name' => 'required|string|max:255',
-                'email' => 'required|email|max:255|unique:users,email',
-                'phone' => 'nullable|string|max:20',
-                'password' => 'required|string|min:6',
+                'name' => 'required|string|min:2|max:255',
+                'email' => ['required', 'max:255', new ValidEmail(), 'unique:users,email'],
+                'phone' => ['required', new ValidPhone()],
+                'password' => 'required|string|min:6|confirmed',
             ]);
 
             $email = strtolower(trim($request->email));

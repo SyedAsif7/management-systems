@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Rules\ValidEmail;
+use App\Rules\ValidPhone;
 use App\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
@@ -49,9 +51,9 @@ class RegisterController extends Controller
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'phone' => 'nullable|string|max:25',
+            'name' => 'required|string|min:2|max:255',
+            'email' => ['required', 'string', 'max:255', new ValidEmail(), 'unique:users'],
+            'phone' => ['required', new ValidPhone()],
             'password' => 'required|string|min:6|confirmed',
         ]);
     }

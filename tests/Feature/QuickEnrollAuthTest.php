@@ -55,6 +55,7 @@ class QuickEnrollAuthTest extends TestCase
             'email' => 'syedasif7058@gmail.com',
             'phone' => '8788740090',
             'password' => 'secret123',
+            'password_confirmation' => 'secret123',
             'course_slug' => 'certificate-in-basic-arabic-reading-noorani-qaida',
         ]);
 
@@ -90,9 +91,53 @@ class QuickEnrollAuthTest extends TestCase
             'email' => 'dup@altaqwa.test',
             'phone' => '9876543210',
             'password' => 'secret123',
+            'password_confirmation' => 'secret123',
         ]);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_quick_signup_rejects_invalid_email_phone_and_mismatched_password()
+    {
+        $badEmail = $this->postJson('/auth/quick-enroll-auth', [
+            'action' => 'signup',
+            'name' => 'Test User',
+            'email' => 'testing@gmail.yt.he',
+            'phone' => '9876543210',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ]);
+        $badEmail->assertStatus(422)->assertJsonValidationErrors(['email']);
+
+        $badPhoneLetters = $this->postJson('/auth/quick-enroll-auth', [
+            'action' => 'signup',
+            'name' => 'Test User',
+            'email' => 'validstudent@gmail.com',
+            'phone' => '34567823tghtfv',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ]);
+        $badPhoneLetters->assertStatus(422)->assertJsonValidationErrors(['phone']);
+
+        $badPhoneTooLong = $this->postJson('/auth/quick-enroll-auth', [
+            'action' => 'signup',
+            'name' => 'Test User',
+            'email' => 'validstudent@gmail.com',
+            'phone' => '3456782343217898788787',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ]);
+        $badPhoneTooLong->assertStatus(422)->assertJsonValidationErrors(['phone']);
+
+        $badConfirm = $this->postJson('/auth/quick-enroll-auth', [
+            'action' => 'signup',
+            'name' => 'Test User',
+            'email' => 'validstudent@gmail.com',
+            'phone' => '+91 98765 43210',
+            'password' => 'secret123',
+            'password_confirmation' => 'different123',
+        ]);
+        $badConfirm->assertStatus(422)->assertJsonValidationErrors(['password']);
     }
 }

@@ -33,9 +33,11 @@
                             @if ($errors->any())
                             <div class="alert alert-danger alert-styled-left alert-dismissible" style="border-radius: 8px; font-size: 13px;">
                                 <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                                <span class="font-weight-semibold">Notice:</span> {{ implode(' ', $errors->all()) }}
+                                <span class="font-weight-semibold">Please check your details:</span> {{ implode(' ', $errors->all()) }}
                             </div>
                             @endif
+
+                            <div id="signupClientAlert" class="alert alert-danger d-none" role="alert" style="border-radius: 8px; font-size: 13px;"></div>
 
                             <!-- Direct Student Registration Form -->
                             <form method="POST" action="{{ route('register') }}" id="signupForm">
@@ -43,36 +45,71 @@
 
                                 <div class="form-group mb-2">
                                     <label class="small font-weight-bold text-muted mb-1">Full Legal / Academic Name *</label>
-                                    <input type="text" name="name" value="{{ old('name') }}" class="form-control" placeholder="e.g. Syed Asif" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
+                                    <input type="text" name="name" id="regName" value="{{ old('name') }}" class="form-control" placeholder="e.g. Syed Asif" required minlength="2" maxlength="100" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
                                 </div>
 
                                 <div class="form-group mb-2">
                                     <label class="small font-weight-bold text-muted mb-1">Your Email Address *</label>
-                                    <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="student@example.com" required style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
+                                    <input type="email" name="email" id="regEmail" value="{{ old('email') }}" class="form-control" placeholder="student@gmail.com" required maxlength="255" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
                                 </div>
 
                                 <div class="form-group mb-2">
-                                    <label class="small font-weight-bold text-muted mb-1">WhatsApp / Phone Number</label>
-                                    <input type="tel" name="phone" value="{{ old('phone') }}" class="form-control" placeholder="+91 90769 99639" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
+                                    <label class="small font-weight-bold text-muted mb-1">WhatsApp / Phone Number *</label>
+                                    <input type="tel" name="phone" id="regPhone" value="{{ old('phone') }}" class="form-control" placeholder="+91 90769 99639" required inputmode="tel" maxlength="18" oninput="this.value=this.value.replace(/[^0-9+\s\-()]/g,'')" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
                                 </div>
 
                                 <div class="row">
                                     <div class="col-md-6 form-group mb-2">
                                         <label class="small font-weight-bold text-muted mb-1">Choose Password *</label>
-                                        <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required minlength="6" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
+                                        <input type="password" name="password" id="regPassword" class="form-control" placeholder="Min 6 characters" required minlength="6" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
                                     </div>
                                     <div class="col-md-6 form-group mb-3">
                                         <label class="small font-weight-bold text-muted mb-1">Confirm Password *</label>
-                                        <input type="password" name="password_confirmation" class="form-control" placeholder="Repeat password" required minlength="6" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
+                                        <input type="password" name="password_confirmation" id="regPasswordConfirm" class="form-control" placeholder="Repeat password" required minlength="6" style="border-radius: 8px; padding: 10px 14px; border: 1.5px solid #CBD5E0;">
                                     </div>
                                 </div>
 
                                 <div class="form-group mb-2">
-                                    <button type="submit" class="btn btn-block text-white shadow-sm font-weight-bold" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: none; border-radius: 8px; padding: 11px; font-size: 14px; letter-spacing: 0.5px;">
+                                    <button type="submit" class="btn btn-block text-white shadow-sm font-weight-bold" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: 1.5px solid #C9A35A; border-radius: 8px; padding: 11px; font-size: 14px; letter-spacing: 0.5px;">
                                         Create Student Account &rarr;
                                     </button>
                                 </div>
                             </form>
+
+                            <script>
+                                document.getElementById('signupForm')?.addEventListener('submit', function (e) {
+                                    const alertBox = document.getElementById('signupClientAlert');
+                                    const email = (document.getElementById('regEmail')?.value || '').trim();
+                                    const phone = (document.getElementById('regPhone')?.value || '').trim();
+                                    const pass = document.getElementById('regPassword')?.value || '';
+                                    const confirm = document.getElementById('regPasswordConfirm')?.value || '';
+                                    const digits = phone.replace(/\D/g, '');
+                                    const domain = (email.split('@')[1] || '');
+                                    const emailValid = /^[a-zA-Z0-9._%+\-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,10}$/.test(email)
+                                        && !/^(gmail|yahoo|outlook|hotmail|icloud|protonmail)\.[a-z]{2,4}\.[a-z]{2,4}$/i.test(domain);
+
+                                    let err = '';
+                                    if (!emailValid) {
+                                        err = 'Please enter a valid email address (e.g. name@gmail.com).';
+                                    } else if (!/^\+?[0-9][0-9\s\-()]{8,19}$/.test(phone) || digits.length < 10 || digits.length > 15) {
+                                        err = 'Please enter a valid 10 to 15 digit WhatsApp / phone number (digits only).';
+                                    } else if (pass.length < 6) {
+                                        err = 'Password must be at least 6 characters.';
+                                    } else if (pass !== confirm) {
+                                        err = 'Password and Confirm Password do not match.';
+                                    }
+
+                                    if (err) {
+                                        e.preventDefault();
+                                        if (alertBox) {
+                                            alertBox.textContent = err;
+                                            alertBox.classList.remove('d-none');
+                                        }
+                                    } else if (alertBox) {
+                                        alertBox.classList.add('d-none');
+                                    }
+                                });
+                            </script>
 
                             <!-- Footer Links -->
                             <div class="text-center mt-3 pt-2 border-top">

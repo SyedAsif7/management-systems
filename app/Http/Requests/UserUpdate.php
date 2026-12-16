@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidEmail;
+use App\Rules\ValidPhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -34,12 +36,12 @@ class UserUpdate extends FormRequest
             ],
             'email' => [
                 'required',
-                'email',
                 'max:100',
+                new ValidEmail(),
                 Rule::unique('users', 'email')->ignore($userId),
             ],
-            'phone' => 'sometimes|nullable|string|min:6|max:20',
-            'phone2' => 'sometimes|nullable|string|min:6|max:20',
+            'phone' => ['sometimes', 'nullable', new ValidPhone()],
+            'phone2' => ['sometimes', 'nullable', new ValidPhone()],
             'gender' => 'sometimes|nullable|in:Male,Female,Prefer not to say',
             'dob' => 'sometimes|nullable|date|before_or_equal:today',
             'address' => 'sometimes|nullable|string|max:255',

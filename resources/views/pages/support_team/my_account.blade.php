@@ -158,7 +158,7 @@
             </div>
 
             <div class="card-body p-3">
-                {{-- 3 Real Activity KPIs --}}
+                {{-- 3 Real Activity KPIs + Non-Duplicated Membership Metadata --}}
                 <div class="row mx-n1 mb-3">
                     <div class="col-4 px-1">
                         <div class="profile-stat-box">
@@ -180,69 +180,29 @@
                     </div>
                 </div>
 
-                {{-- Full Account Details Summary --}}
                 <div class="px-1">
-                    <div class="profile-info-row">
-                        <span class="profile-info-icon"><i class="icon-envelop"></i></span>
-                        <div class="min-w-0">
-                            <div class="font-size-xs text-muted">Email Address</div>
-                            <div class="font-weight-semibold text-dark text-break">{{ $my->email ?: 'Not provided' }}</div>
-                        </div>
-                    </div>
-                    <div class="profile-info-row">
-                        <span class="profile-info-icon"><i class="icon-phone2"></i></span>
-                        <div>
-                            <div class="font-size-xs text-muted">Mobile / WhatsApp</div>
-                            <div class="font-weight-semibold text-dark">{{ $my->phone ?: 'Not provided' }}</div>
-                            @if($my->phone2)
-                                <div class="font-size-xs text-muted">Alt: {{ $my->phone2 }}</div>
-                            @endif
-                        </div>
-                    </div>
-                    <div class="profile-info-row">
-                        <span class="profile-info-icon"><i class="icon-user"></i></span>
-                        <div>
-                            <div class="font-size-xs text-muted">Gender &amp; Date of Birth</div>
-                            <div class="font-weight-semibold text-dark">
-                                {{ $my->gender ?: 'Not set' }}
-                                @if($my->dob)
-                                    &middot; {{ \Carbon\Carbon::parse($my->dob)->format('d M Y') }}
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                    <div class="profile-info-row">
-                        <span class="profile-info-icon"><i class="icon-location4"></i></span>
-                        <div>
-                            <div class="font-size-xs text-muted">Address &amp; Location</div>
-                            <div class="font-weight-semibold text-dark">
-                                {{ $my->address ?: 'No address saved yet' }}
-                                @if($my->state || $my->nationality)
-                                    <div class="font-size-xs text-muted">
-                                        {{ $my->state ? $my->state->name : '' }}{{ ($my->state && $my->nationality) ? ', ' : '' }}{{ $my->nationality ? $my->nationality->name : '' }}
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
                     <div class="profile-info-row">
                         <span class="profile-info-icon"><i class="icon-vcard"></i></span>
                         <div>
-                            <div class="font-size-xs text-muted">Member ID &amp; Joined</div>
-                            <div class="font-weight-semibold text-dark">
-                                <code>{{ $my->code }}</code>
-                                @if($my->created_at)
-                                    &middot; {{ $my->created_at->format('d M Y') }}
-                                @endif
-                            </div>
+                            <div class="font-size-xs text-muted">Member ID</div>
+                            <div class="font-weight-semibold text-dark"><code>{{ $my->code }}</code></div>
                         </div>
                     </div>
+                    @if($my->created_at)
+                    <div class="profile-info-row">
+                        <span class="profile-info-icon"><i class="icon-calendar2"></i></span>
+                        <div>
+                            <div class="font-size-xs text-muted">Member Since</div>
+                            <div class="font-weight-semibold text-dark">{{ $my->created_at->format('d M Y') }}</div>
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- RIGHT COLUMN: Multi-Tab Workspace --}}
+    {{-- RIGHT COLUMN: Clean 3-Tab Categorized Workspace --}}
     <div class="col-lg-8">
         <div class="card shadow-sm" style="border-radius: 14px; overflow: hidden; border: 1px solid #E5E0D5;">
             <ul class="nav nav-tabs profile-tabs-scroll" role="tablist">
@@ -252,21 +212,9 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="#tab-courses" class="nav-link" data-toggle="tab" role="tab">
-                        <i class="icon-books mr-1"></i> Courses Bought
-                        <span class="badge badge-success ml-1">{{ $enrollments->count() }}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#tab-materials" class="nav-link" data-toggle="tab" role="tab">
-                        <i class="icon-bag mr-1"></i> Store &amp; Materials
-                        <span class="badge badge-light border ml-1">{{ $totalMaterialsCount }}</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#tab-payments" class="nav-link" data-toggle="tab" role="tab">
-                        <i class="icon-cash3 mr-1"></i> Payment History
-                        <span class="badge badge-light border ml-1">{{ $paymentHistory->count() }}</span>
+                    <a href="#tab-purchases" class="nav-link" data-toggle="tab" role="tab">
+                        <i class="icon-books mr-1"></i> Courses &amp; Purchases
+                        <span class="badge badge-light border ml-1">{{ $enrollments->count() + $totalMaterialsCount }}</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -281,27 +229,20 @@
 
                     {{-- TAB 1: PROFILE & DETAILS --}}
                     <div class="tab-pane fade {{ $activeTab === 'profile' ? 'show active' : '' }}" id="tab-profile" role="tabpanel">
-                        <form enctype="multipart/form-data" method="post" action="{{ route('my_account.update') }}">
+                        <div id="profileClientAlert" class="alert alert-danger d-none" role="alert" style="border-radius: 8px; font-size: 13px;"></div>
+                        <form id="profileUpdateForm" enctype="multipart/form-data" method="post" action="{{ route('my_account.update') }}">
                             @csrf
                             @method('put')
 
-                            {{-- Photo Upload Box --}}
+                            {{-- Compact Profile Photo Upload Bar --}}
                             <div class="p-3 rounded mb-4 d-flex flex-column flex-sm-row align-items-center justify-content-between" style="background: #FAF9F5; border: 1px dashed #C9A35A; gap: 1rem;">
-                                <div class="d-flex align-items-center">
-                                    <img id="formAvatarPreview"
-                                         src="{{ $my->photo }}"
-                                         onerror="this.src='{{ asset('global_assets/images/user.png') }}'"
-                                         alt="Profile Picture Preview"
-                                         class="rounded-circle mr-3"
-                                         style="width: 64px; height: 64px; object-fit: cover; border: 2px solid #063D2E;">
-                                    <div>
-                                        <div class="font-weight-bold text-dark">Profile Picture</div>
-                                        <small class="text-muted d-block">JPG, PNG, GIF or WEBP &middot; Maximum 2 MB</small>
-                                    </div>
+                                <div>
+                                    <div class="font-weight-bold text-dark"><i class="icon-camera mr-1" style="color: #063D2E;"></i> Update Profile Picture</div>
+                                    <small class="text-muted d-block">JPG, PNG, GIF or WEBP &middot; Automatically optimized on save (max 2 MB)</small>
                                 </div>
                                 <div class="w-100 w-sm-auto text-sm-right">
-                                    <label for="profilePhotoInput" class="btn btn-sm btn-outline-success font-weight-bold mb-0" style="cursor: pointer; border-radius: 8px;">
-                                        <i class="icon-camera mr-1"></i> Upload Photo
+                                    <label for="profilePhotoInput" class="btn btn-sm font-weight-bold mb-0 text-white" style="cursor: pointer; border-radius: 8px; background: #063D2E; border: 1px solid #C9A35A;">
+                                        <i class="icon-upload4 mr-1"></i> Choose Photo
                                     </label>
                                     <input id="profilePhotoInput" accept="image/jpeg,image/png,image/gif,image/webp" type="file" name="photo" class="d-none">
                                     <div id="selectedPhotoName" class="small text-muted mt-1"></div>
@@ -354,15 +295,15 @@
                             <div class="row">
                                 <div class="col-md-6 form-group">
                                     <label for="email" class="font-weight-semibold">Email Address <span class="text-danger">*</span></label>
-                                    <input id="email" name="email" type="email" value="{{ old('email', $my->email) }}" required class="form-control">
+                                    <input id="email" name="email" type="email" value="{{ old('email', $my->email) }}" required maxlength="100" class="form-control">
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="phone" class="font-weight-semibold">Mobile / WhatsApp Number</label>
-                                    <input id="phone" name="phone" type="text" value="{{ old('phone', $my->phone) }}" class="form-control" placeholder="+91 ...">
+                                    <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="18" oninput="this.value=this.value.replace(/[^0-9+\s\-()]/g,'')" value="{{ old('phone', $my->phone) }}" class="form-control" placeholder="+91 90769 99639">
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="phone2" class="font-weight-semibold">Alternate / Guardian Phone</label>
-                                    <input id="phone2" name="phone2" type="text" value="{{ old('phone2', $my->phone2) }}" class="form-control" placeholder="Optional backup number">
+                                    <input id="phone2" name="phone2" type="tel" inputmode="tel" maxlength="18" oninput="this.value=this.value.replace(/[^0-9+\s\-()]/g,'')" value="{{ old('phone2', $my->phone2) }}" class="form-control" placeholder="Optional backup number">
                                 </div>
                                 @if($nationalities->isNotEmpty())
                                 <div class="col-md-6 form-group">
@@ -400,15 +341,12 @@
                         </form>
                     </div>
 
-                    {{-- TAB 2: COURSES BOUGHT & ENROLLMENT HISTORY --}}
-                    <div class="tab-pane fade" id="tab-courses" role="tabpanel">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
-                            <div>
-                                <h6 class="font-weight-bold text-dark mb-0">Courses Bought &amp; Enrollments</h6>
-                                <small class="text-muted">Complete history of your enrolled programs, batches, and certificates.</small>
-                            </div>
-                            <a href="{{ route('storefront.courses') }}" class="btn btn-sm btn-outline-success font-weight-bold">
-                                <i class="icon-grid6 mr-1"></i> Browse Catalog
+                    {{-- TAB 2: COURSES, STORE MATERIALS & PAYMENT HISTORY (Categorized) --}}
+                    <div class="tab-pane fade" id="tab-purchases" role="tabpanel">
+                        <div class="profile-section-title d-flex justify-content-between align-items-center">
+                            <span><i class="icon-books mr-1"></i> Courses Bought ({{ $enrollments->count() }})</span>
+                            <a href="{{ route('storefront.courses') }}" class="btn btn-xs font-weight-bold text-white" style="background:#063D2E; border-radius:6px;">
+                                Browse Catalog
                             </a>
                         </div>
 
@@ -466,12 +404,8 @@
                                 </a>
                             </div>
                         @endif
-                    </div>
-
-                    {{-- TAB 3: STORE PURCHASES & MATERIALS TAKEN --}}
-                    <div class="tab-pane fade" id="tab-materials" role="tabpanel">
-                        <div class="profile-section-title">
-                            <i class="icon-bag mr-1"></i> Store Orders &amp; Books / Kits
+                        <div class="profile-section-title mt-4">
+                            <i class="icon-bag mr-1"></i> Store &amp; Materials ({{ $totalMaterialsCount }})
                         </div>
 
                         @if($storeOrders->isNotEmpty())
@@ -534,13 +468,8 @@
                                 No class notes PDFs or lecture replays attached to your enrolled batches yet.
                             </div>
                         @endif
-                    </div>
-
-                    {{-- TAB 4: PAYMENT & TRANSACTION HISTORY --}}
-                    <div class="tab-pane fade" id="tab-payments" role="tabpanel">
-                        <div class="mb-3">
-                            <h6 class="font-weight-bold text-dark mb-0">Order &amp; Payment History</h6>
-                            <small class="text-muted">Verified payment references, course tuitions, and institute invoices.</small>
+                        <div class="profile-section-title mt-4">
+                            <i class="icon-cash3 mr-1"></i> Payment History ({{ $paymentHistory->count() }})
                         </div>
 
                         @if($paymentHistory->isNotEmpty())
@@ -632,7 +561,7 @@
                             </div>
 
                             <div class="text-right">
-                                <button type="submit" class="btn btn-danger font-weight-bold px-4">
+                                <button type="submit" class="btn font-weight-bold text-white px-4 py-2 shadow-sm" style="background: #063D2E; border: 1.5px solid #C9A35A; border-radius: 8px;">
                                     Update Password <i class="icon-paperplane ml-2"></i>
                                 </button>
                             </div>
@@ -669,6 +598,44 @@
                     if (cardPreview) cardPreview.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
+            });
+        }
+        const profileForm = document.getElementById('profileUpdateForm');
+        const profileAlert = document.getElementById('profileClientAlert');
+        if (profileForm) {
+            profileForm.addEventListener('submit', function (e) {
+                const emailVal = (document.getElementById('email')?.value || '').trim();
+                const phoneVal = (document.getElementById('phone')?.value || '').trim();
+                const phone2Val = (document.getElementById('phone2')?.value || '').trim();
+                const domain = (emailVal.split('@')[1] || '');
+                const emailValid = /^[a-zA-Z0-9._%+\-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,10}$/.test(emailVal)
+                    && !/^(gmail|yahoo|outlook|hotmail|icloud|protonmail)\.[a-z]{2,4}\.[a-z]{2,4}$/i.test(domain);
+
+                const isPhoneValid = function (val) {
+                    if (!val) return true;
+                    const digits = val.replace(/\D/g, '');
+                    return /^\+?[0-9][0-9\s\-()]{8,19}$/.test(val) && digits.length >= 10 && digits.length <= 15;
+                };
+
+                let err = '';
+                if (!emailValid) {
+                    err = 'Please enter a valid email address (e.g. name@gmail.com).';
+                } else if (!isPhoneValid(phoneVal)) {
+                    err = 'Mobile / WhatsApp Number must be 10 to 15 digits only (no letters allowed).';
+                } else if (!isPhoneValid(phone2Val)) {
+                    err = 'Alternate Phone must be 10 to 15 digits only (no letters allowed).';
+                }
+
+                if (err) {
+                    e.preventDefault();
+                    if (profileAlert) {
+                        profileAlert.textContent = err;
+                        profileAlert.classList.remove('d-none');
+                        profileAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                } else if (profileAlert) {
+                    profileAlert.classList.add('d-none');
+                }
             });
         }
     })();

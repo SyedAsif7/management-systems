@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AiLead;
 use App\Models\Enquiry;
 use App\Models\MyClass;
+use App\Rules\ValidEmail;
+use App\Rules\ValidPhone;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -204,10 +206,10 @@ class CustomerController extends Controller
     public function submitPublicEnquiry(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:20',
-            'message' => 'required|string',
+            'name' => 'required|string|min:2|max:255',
+            'email' => ['required', 'max:255', new ValidEmail()],
+            'phone' => ['required', new ValidPhone()],
+            'message' => 'required|string|max:4000',
         ]);
 
         $enquiry = Enquiry::create([
@@ -230,6 +232,12 @@ class CustomerController extends Controller
      */
     public function logPublicLead(Request $request)
     {
+        $request->validate([
+            'email' => ['nullable', 'max:255', new ValidEmail()],
+            'phone' => ['nullable', new ValidPhone()],
+            'name' => 'nullable|string|max:255',
+        ]);
+
         $email = $request->input('email');
         $phone = $request->input('phone');
 
