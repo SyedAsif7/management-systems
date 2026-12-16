@@ -7,9 +7,8 @@
                 <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
             </div>
             <div class="brand-titles">
-                <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
-                <span class="brand-subname">Of Islamic Studies</span>
-                <small class="brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
+                <strong class="brand-name">AL-TAQWA</strong>
+                <span class="brand-subname">Institute of Islamic Studies</span>
             </div>
         </a>
 

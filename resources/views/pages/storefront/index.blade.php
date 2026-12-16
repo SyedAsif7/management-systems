@@ -117,12 +117,12 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .brand-name, .brand-titles strong {
   display: block;
-  font-family: var(--font-serif), 'Playfair Display', Georgia, serif;
-  font-size: 1.06rem;
+  font-family: var(--font-sans), 'Inter', sans-serif;
+  font-size: 1.24rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: #FFFFFF;
-  line-height: 1.08;
+  line-height: 1.05;
   white-space: nowrap;
 }
 .brand-name span, .brand-titles strong span {
@@ -130,27 +130,15 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .brand-subname {
   display: block;
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
+  font-family: var(--font-sans), 'Inter', sans-serif;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--gold-light);
-  line-height: 1.1;
-  margin-top: 1px;
+  color: #DFBA6B;
+  line-height: 1.15;
+  margin-top: 3px;
   white-space: nowrap;
-}
-.brand-motto, .brand-titles small {
-  display: block;
-  font-size: 0.54rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #BED8CC;
-  font-weight: 600;
-  margin-top: 2px;
-  line-height: 1.1;
-  white-space: nowrap;
-  font-family: var(--font-sans);
 }
 
 .nav-menu {
@@ -1642,15 +1630,11 @@ img { max-width: 100%; height: auto; display: block; }
     height: 48px !important;
   }
   .brand-name {
-    font-size: 0.88rem !important;
+    font-size: 1.06rem !important;
   }
   .brand-subname {
-    font-size: 0.56rem !important;
-    letter-spacing: 0.08em !important;
-  }
-  .brand-motto {
-    font-size: 0.48rem !important;
-    letter-spacing: 0.08em !important;
+    font-size: 0.65rem !important;
+    letter-spacing: 0.055em !important;
   }
 }
 
@@ -1685,9 +1669,8 @@ img { max-width: 100%; height: auto; display: block; }
         <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
       </div>
       <div class="brand-titles">
-        <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
-        <span class="brand-subname">Of Islamic Studies</span>
-        <small class="brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
+        <strong class="brand-name">AL-TAQWA</strong>
+        <span class="brand-subname">Institute of Islamic Studies</span>
       </div>
     </a>
 

@@ -19,7 +19,7 @@
     <!-- Bootstrap 4.6 & Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261216">
+    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261217">
 
     <style>
         /* ==========================================================================
@@ -395,9 +395,8 @@
                     <img src="{{ asset('assets/images/altaqwa-logo-transparent.png') }}" onerror="this.src='{{ asset('assets/images/altaqwa-logo.png') }}'" alt="AL-TAQWA Emblem">
                 </div>
                 <div class="brand-titles">
-                    <strong class="brand-name">AL-TAQWA <span>INSTITUTE</span></strong>
-                    <span class="brand-subname">Of Islamic Studies</span>
-                    <small class="brand-motto">Taleem • Tarbiyah • Tazkiyah</small>
+                    <strong class="brand-name">AL-TAQWA</strong>
+                    <span class="brand-subname">Institute of Islamic Studies</span>
                 </div>
             </a>
 
