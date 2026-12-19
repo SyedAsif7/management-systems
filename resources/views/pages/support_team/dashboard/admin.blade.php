@@ -113,6 +113,9 @@
                 <a href="{{ route('admin.community.index') }}" class="btn btn-sm font-weight-semibold dash-quick-btn" style="border-radius: 8px; background: #FAF9F5; color: #063D2E; border: 1px solid #C9A35A;">
                     <i class="icon-bubbles4 mr-1"></i> Community
                 </a>
+                <a href="{{ route('admin.traffic.index') }}" class="btn btn-sm font-weight-semibold dash-quick-btn" style="border-radius: 8px; background: #063D2E; color: #FAF9F5; border: 1px solid #C9A35A;">
+                    <i class="icon-stats-bars2 mr-1" style="color: #DFBA6B;"></i> Traffic &amp; GA4
+                </a>
             </div>
         </div>
     </div>

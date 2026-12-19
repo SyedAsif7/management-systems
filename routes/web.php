@@ -225,6 +225,12 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('ai-leads/{lead_id}', 'CustomerController@deleteLead')->name('admin.customers.ai_leads.destroy');
         });
 
+        /*************** Website Traffic & Google Analytics *****************/
+        Route::group(['prefix' => 'admin/traffic', 'middleware' => 'teamSA'], function(){
+            Route::get('/', 'TrafficController@index')->name('admin.traffic.index');
+            Route::post('ga-settings', 'TrafficController@saveGaSettings')->name('admin.traffic.ga_settings');
+        });
+
         /*************** Email Campaigns *****************/
         Route::group(['prefix' => 'admin/email-campaigns', 'middleware' => 'teamSA'], function(){
             Route::get('/', 'EmailCampaignController@index')->name('admin.campaigns.index');

@@ -165,6 +165,14 @@
                         <span>Push Notifications</span>
                     </a>
                 </li>
+
+                {{-- Website Traffic & Google Analytics --}}
+                <li class="nav-item">
+                    <a href="{{ route('admin.traffic.index') }}" class="nav-link {{ Route::is('admin.traffic.*') ? 'active' : '' }}">
+                        <i class="icon-stats-bars2"></i>
+                        <span>Website Traffic</span>
+                    </a>
+                </li>
                 @endif
 
 

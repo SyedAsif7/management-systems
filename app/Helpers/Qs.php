@@ -268,6 +268,11 @@ class Qs
         return static::$tableCache[$table];
     }
 
+    public static function clearTableCache()
+    {
+        static::$tableCache = [];
+    }
+
     public static function clearSettingsCache()
     {
         static::$settingsCache = null;
