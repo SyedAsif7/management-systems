@@ -26,3 +26,5 @@
         deferredInstallPrompt = null;
     });
 </script>
+
+@include('partials.password_toggle')
