@@ -43,6 +43,18 @@ Route::post('/zikr-durood/submit', 'ZikrController@submit')->name('storefront.zi
 Route::get('/leaderboard', 'CoinLeaderboardController@index')->name('storefront.leaderboard');
 Route::get('/coins/leaderboard', 'CoinLeaderboardController@index');
 
+// Public R2 Asset Redirector (covers, community media, profile avatars — excludes paid store_pdfs)
+Route::get('/media/r2/{folder}/{filename}', function ($folder, $filename) {
+    $r2 = app(\App\Services\R2StorageService::class);
+    if (!$r2->isConfigured()) {
+        abort(404);
+    }
+    return redirect()->away($r2->presignedGetUrl("{$folder}/{$filename}", 3600));
+})->where([
+    'folder' => 'store_covers|community|profiles',
+    'filename' => '[A-Za-z0-9._-]+',
+])->name('media.r2');
+
 // Smart Mobile & Web Halqa Deep Linking
 Route::get('/join/{room_id}', 'SupportTeam\LiveSessionController@smartJoin')->name('live_sessions.smart_join');
 

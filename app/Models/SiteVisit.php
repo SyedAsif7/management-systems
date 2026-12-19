@@ -209,5 +209,20 @@ class SiteVisit extends Model
             'country_code' => $country,
             'created_at'   => $now,
         ]);
+
+        // Lightweight serverless retention (~1% of live visits) so raw logs stay bounded cleanly
+        if (!app()->runningUnitTests() && mt_rand(1, 100) === 1) {
+            static::pruneOlderThan(180);
+        }
+    }
+
+    public static function pruneOlderThan(int $days = 180): int
+    {
+        if (!Qs::hasTable('site_visits')) {
+            return 0;
+        }
+        $days = max(1, $days);
+        $cutoff = now()->subDays($days)->toDateString();
+        return (int) static::where('visit_date', '<', $cutoff)->delete();
     }
 }

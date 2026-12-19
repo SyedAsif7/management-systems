@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\MyClass;
 use App\Models\Section;
 use App\Models\StudentRecord;
+use App\Services\R2StorageService;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -249,18 +250,30 @@ class CommunityController extends Controller
             }
 
             $filename = 'comm_' . time() . '_' . Str::random(6) . '.' . $ext;
-            try {
-                $targetDir = public_path('uploads/community');
-                if (!is_dir($targetDir)) {
-                    @mkdir($targetDir, 0755, true);
+            $r2 = app(R2StorageService::class);
+            if ($r2->isConfigured()) {
+                $r2Key = 'community/' . $filename;
+                if (!$r2->putUploadedFile($file, $r2Key)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Failed to upload attachment to Cloudflare R2 storage.',
+                    ], 422);
                 }
-                $file->move($targetDir, $filename);
-                $attachmentPath = 'uploads/community/' . $filename;
-            } catch (\Throwable $e) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'File attachments cannot be stored in this serverless environment. Please send text or share a link instead.',
-                ], 422);
+                $attachmentPath = $r2->publicAssetUrl($r2Key);
+            } else {
+                try {
+                    $targetDir = public_path('uploads/community');
+                    if (!is_dir($targetDir)) {
+                        @mkdir($targetDir, 0755, true);
+                    }
+                    $file->move($targetDir, $filename);
+                    $attachmentPath = 'uploads/community/' . $filename;
+                } catch (\Throwable $e) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'File attachments cannot be stored without R2/S3 in this serverless environment. Please send text or share a link instead.',
+                    ], 422);
+                }
             }
 
             if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {

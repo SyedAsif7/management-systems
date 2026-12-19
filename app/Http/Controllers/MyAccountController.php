@@ -12,6 +12,7 @@ use App\Models\Nationality;
 use App\Models\PaymentRecord;
 use App\Models\State;
 use App\Repositories\UserRepo;
+use App\Services\R2StorageService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -198,7 +199,21 @@ class MyAccountController extends Controller
             $ext = strtolower($photo->getClientOriginalExtension() ?: 'jpg');
             $filename = sprintf('profile_%d_%s.%s', $user->id, Str::random(10), $ext);
 
-            if (config('filesystems.default') === 's3') {
+            $r2 = app(R2StorageService::class);
+            if ($r2->isConfigured()) {
+                $r2Key = 'profiles/' . $filename;
+                if ($r2->putUploadedFile($photo, $r2Key)) {
+                    $d['photo'] = $r2->publicAssetUrl($r2Key);
+                } else {
+                    $dataUri = $this->encodeAvatarDataUri($photo->getRealPath());
+                    if ($dataUri) {
+                        $this->ensurePhotoColumnCapacity();
+                        $d['photo'] = $dataUri;
+                    } else {
+                        $photoNotice = 'Profile details saved, but the photo could not be uploaded to Cloudflare R2.';
+                    }
+                }
+            } elseif (config('filesystems.default') === 's3') {
                 try {
                     $storedPath = $photo->storeAs('uploads/profiles', $filename, 's3');
                     $d['photo'] = Storage::disk('s3')->url($storedPath);

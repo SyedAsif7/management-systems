@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DigitalProduct;
 use App\Models\DigitalProductPurchase;
 use App\Services\CoinService;
+use App\Services\R2StorageService;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -60,40 +61,63 @@ class CoinStoreController extends Controller
         $storedRelativePath = null;
         $originalName = null;
         $fileSize = null;
+        $r2 = app(R2StorageService::class);
 
         if ($uploadedFile) {
-            $storeDir = storage_path('app/store_pdfs');
-            File::ensureDirectoryExists($storeDir);
             $originalName = $uploadedFile->getClientOriginalName() ?: ($validated['name'] . '.' . ($uploadedFile->getClientOriginalExtension() ?: 'pdf'));
             $fileSize = (int) $uploadedFile->getSize();
             $ext = strtolower($uploadedFile->getClientOriginalExtension() ?: 'pdf');
             $safeFilename = time() . '_' . Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) . '.' . $ext;
-            $uploadedFile->move($storeDir, $safeFilename);
-            $storedRelativePath = 'store_pdfs/' . $safeFilename;
+            $r2Key = 'store_pdfs/' . $safeFilename;
+
+            if ($r2->isConfigured()) {
+                if (!$r2->putUploadedFile($uploadedFile, $r2Key)) {
+                    return back()->withErrors(['pdf_file' => 'Failed to upload product file to Cloudflare R2 storage. Please verify R2 credentials.'])->withInput();
+                }
+                $storedRelativePath = 'r2:' . $r2Key;
+            } else {
+                $storeDir = storage_path('app/store_pdfs');
+                File::ensureDirectoryExists($storeDir);
+                $uploadedFile->move($storeDir, $safeFilename);
+                $storedRelativePath = 'store_pdfs/' . $safeFilename;
+            }
         }
 
         $coverPath = null;
         if ($request->hasFile('cover_image')) {
             $img = $request->file('cover_image');
-            $imgDir = public_path('uploads/store_covers');
-            File::ensureDirectoryExists($imgDir);
-            $imgExt = $img->getClientOriginalExtension() ?: 'jpg';
+            $imgExt = strtolower($img->getClientOriginalExtension() ?: 'jpg');
             $imgName = time() . '_' . Str::random(8) . '.' . $imgExt;
-            $img->move($imgDir, $imgName);
-            $coverPath = 'uploads/store_covers/' . $imgName;
+            $coverKey = 'store_covers/' . $imgName;
 
-            if ($productType === 'image' && !$storedRelativePath) {
-                copy($imgDir . '/' . $imgName, storage_path('app/store_pdfs/' . $imgName));
-                File::ensureDirectoryExists(storage_path('app/store_pdfs'));
-                $storedRelativePath = 'store_pdfs/' . $imgName;
-                $originalName = $img->getClientOriginalName() ?: $imgName;
+            if ($r2->isConfigured()) {
+                if ($r2->putUploadedFile($img, $coverKey)) {
+                    $coverPath = $r2->publicAssetUrl($coverKey);
+                    if ($productType === 'image' && !$storedRelativePath) {
+                        $storedRelativePath = 'r2:' . $coverKey;
+                        $originalName = $img->getClientOriginalName() ?: $imgName;
+                        $fileSize = (int) $img->getSize();
+                    }
+                }
+            } else {
+                $imgDir = public_path('uploads/store_covers');
+                File::ensureDirectoryExists($imgDir);
+                $img->move($imgDir, $imgName);
+                $coverPath = 'uploads/store_covers/' . $imgName;
+
+                if ($productType === 'image' && !$storedRelativePath) {
+                    File::ensureDirectoryExists(storage_path('app/store_pdfs'));
+                    copy($imgDir . '/' . $imgName, storage_path('app/store_pdfs/' . $imgName));
+                    $storedRelativePath = 'store_pdfs/' . $imgName;
+                    $originalName = $img->getClientOriginalName() ?: $imgName;
+                }
             }
         }
 
         $payload = [
             'name' => $validated['name'],
             'slug' => Str::slug($validated['name']) . '-' . Str::random(5),
-            'category' => $validated['category'] ?: 'PDF Study Pack',
+            'category' => ($validated['category'] ?? '') ?: 'PDF Study Pack',
             'product_type' => $productType,
             'product_label' => $validated['product_label'] ?? null,
             'description' => $validated['description'] ?? null,
@@ -134,7 +158,7 @@ class CoinStoreController extends Controller
 
         $payload = [
             'name' => $validated['name'],
-            'category' => $validated['category'] ?: $product->category,
+            'category' => ($validated['category'] ?? '') ?: $product->category,
             'product_label' => $validated['product_label'] ?? $product->product_label,
             'description' => $validated['description'] ?? $product->description,
             'coin_price' => (int) $validated['coin_price'],
@@ -290,6 +314,34 @@ class CoinStoreController extends Controller
             abort(403, 'Please unlock this product with Coins in the Store first.');
         }
 
+        $extMimeMap = [
+            'pdf' => 'application/pdf',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            'mp4' => 'video/mp4',
+            'm3u8' => 'application/vnd.apple.mpegurl',
+            'zip' => 'application/zip',
+        ];
+
+        $r2 = app(R2StorageService::class);
+        if ($product->file_path && strpos($product->file_path, 'r2:') === 0) {
+            $r2Key = substr($product->file_path, 3);
+            $ext = strtolower(pathinfo($r2Key, PATHINFO_EXTENSION) ?: 'pdf');
+            $downloadName = $product->file_name ?: (Str::slug($product->name) . '.' . $ext);
+            $mimeType = $extMimeMap[$ext] ?? 'application/octet-stream';
+            $disposition = ($request->boolean('dl') ? 'attachment' : 'inline') . '; filename="' . addslashes($downloadName) . '"';
+
+            if ($r2->isConfigured()) {
+                return redirect()->away($r2->presignedGetUrl($r2Key, 300, [
+                    'response-content-disposition' => $disposition,
+                    'response-content-type' => $mimeType,
+                ]));
+            }
+            return back()->with('flash_danger', 'Cloudflare R2 storage is not configured in this environment.');
+        }
+
         $fullPath = $product->file_path ? storage_path('app/' . $product->file_path) : null;
         if (!$fullPath || !file_exists($fullPath)) {
             if ($product->external_url) {
@@ -300,15 +352,6 @@ class CoinStoreController extends Controller
 
         $downloadName = $product->file_name ?: (Str::slug($product->name) . '.' . pathinfo($fullPath, PATHINFO_EXTENSION));
         $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
-        $extMimeMap = [
-            'pdf' => 'application/pdf',
-            'png' => 'image/png',
-            'jpg' => 'image/jpeg',
-            'jpeg' => 'image/jpeg',
-            'webp' => 'image/webp',
-            'mp4' => 'video/mp4',
-            'zip' => 'application/zip',
-        ];
         $detectedMime = @mime_content_type($fullPath);
         $mimeType = $extMimeMap[$ext] ?? (($detectedMime && $detectedMime !== 'application/x-empty') ? $detectedMime : 'application/octet-stream');
 
@@ -328,16 +371,27 @@ class CoinStoreController extends Controller
     {
         $product = DigitalProduct::findOrFail($product_id);
 
+        $r2 = app(R2StorageService::class);
         if ($product->file_path) {
-            $fullPath = storage_path('app/' . $product->file_path);
-            if (file_exists($fullPath)) {
-                @unlink($fullPath);
+            $r2FileKey = $r2->extractKeyFromStoredPath($product->file_path);
+            if ($r2FileKey) {
+                $r2->deleteObject($r2FileKey);
+            } else {
+                $fullPath = storage_path('app/' . $product->file_path);
+                if (file_exists($fullPath)) {
+                    @unlink($fullPath);
+                }
             }
         }
         if ($product->image) {
-            $coverFull = public_path($product->image);
-            if (file_exists($coverFull)) {
-                @unlink($coverFull);
+            $r2CoverKey = $r2->extractKeyFromStoredPath($product->image);
+            if ($r2CoverKey) {
+                $r2->deleteObject($r2CoverKey);
+            } else {
+                $coverFull = public_path($product->image);
+                if (file_exists($coverFull)) {
+                    @unlink($coverFull);
+                }
             }
         }
 

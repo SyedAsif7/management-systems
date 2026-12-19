@@ -53,6 +53,10 @@ class User extends Authenticatable
             return asset('global_assets/images/user.png');
         }
 
+        if (strpos($value, '/media/r2/') === 0) {
+            return url($value);
+        }
+
         // Legacy seeded URLs or localhost/127.0.0.1 paths resolve against current app origin cleanly
         if (strpos($value, 'http://') === 0 || strpos($value, 'https://') === 0 || strpos($value, 'data:') === 0) {
             if (strpos($value, '127.0.0.1') !== false || strpos($value, 'localhost') !== false) {
