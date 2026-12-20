@@ -2,35 +2,69 @@
 
 @section('content')
 
-    <div class="page-content">
+    @include('partials.legal_page_styles')
+
+    <div class="page-content legal-page">
         <div class="content-wrapper">
             <div class="content">
-                <div class="card">
-                    <div class="card-header">
-                        <h1 class="card-title font-weight-bold text-center">TERMS OF USE</h1>
+                <header class="legal-page__hero">
+                    <span class="legal-page__eyebrow">A clear guide to using our website</span>
+                    <h1 class="legal-page__title">Terms of Use</h1>
+                    <p class="legal-page__summary">
+                        Please review the terms that apply when you access or use {{ $app_name }}'s website.
+                        {{-- Learn how {{ $app_name }} uses and protects your information. --}}
+                    </p>
+                    <p class="legal-page__updated">Last updated November 4, 2019</p>
+                </header>
+
+                <div class="row">
+                    <div class="col-lg-3">
+                        <details class="legal-page__navigation" aria-label="Terms of use sections" open>
+                            <summary class="legal-page__navigation-title">On this page</summary>
+                            <div class="legal-page__navigation-links">
+                                <a href="#terms-acceptance">Acceptance</a>
+                                <a href="#terms-changes">Changes to terms</a>
+                                <a href="#terms-access">Website access and security</a>
+                                <a href="#terms-article-one">Article I</a>
+                                <a href="#terms-intellectual-property">Intellectual property</a>
+                                <a href="#terms-prohibited-uses">Prohibited uses</a>
+                                <a href="#terms-user-contributions">User contributions</a>
+                                <a href="#terms-content-standards">Content standards</a>
+                                <a href="#terms-website-changes">Website changes</a>
+                                <a href="#terms-article-two">Article II</a>
+                                <a href="#terms-linking">Linking to the website</a>
+                                <a href="#terms-third-party-links">Third-party links</a>
+                                <a href="#terms-warranties">Disclaimer of warranties</a>
+                                <a href="#terms-liability">Limitation of liability</a>
+                                <a href="#terms-indemnification">Indemnification</a>
+                                <a href="#terms-governing-law">Governing law</a>
+                                <a href="#terms-arbitration">Arbitration</a>
+                                <a href="#terms-entire-agreement">Entire agreement</a>
+                                <a href="#terms-contact">Comments and concerns</a>
+                            </div>
+                        </details>
                     </div>
 
-                    <div class="card-body">
-                        <div class="row">
-                            <div style="font-size: 16px;" class="col-md-10 offset-md-1">
-                                <p>Last modified: November 4, 2019</p>
+                    <div class="col-lg-9 legal-page__document-column">
+                        <article class="legal-page__document-card">
+                            <div class="legal-page__document">
 
-                                <h4 class="font-weight-semibold">Acceptance of the Terms of Use</h4>
+                                <h4 class="font-weight-semibold" id="terms-acceptance">Acceptance of the Terms of Use</h4>
 
                                 <p>These terms of use are entered into by and between You and {{ $app_name }} ("we" or "us"). The following terms and conditions and all documents incorporated by reference (collectively, "Terms of Use"), govern your access to and use of <a target="_blank" href="{{ $app_url }}">{{ $app_url }}</a>, including any content, functionality and services offered on or through <a target="_blank" href="{{ $app_url }}">{{ $app_url }}</a> (the "Website").</p>
 
                                 <p>Please read the Terms of Use carefully before you start to use the Website. By using the Website, you accept and agree to be bound and abide by these Terms of Use and our Privacy Policy, found at <a target="_blank" href="{{ route('privacy_policy') }}">{{ route('privacy_policy') }}</a>, incorporated herein by reference. If you do not want to agree to these Terms of Use or the Privacy Policy, you must not access or use the Website.</p>
 
-                                <h4 class="font-weight-semibold">Changes To The Terms Of Use</h4>
+                                <h4 class="font-weight-semibold" id="terms-changes">Changes To The Terms Of Use</h4>
 
                                 <p>We may revise and update these Terms of Use from time to time in our sole discretion. All changes are effective immediately when we post them. However, any changes to the dispute resolution provisions set forth in Governing Law and Jurisdiction will not apply to any disputes for which the parties have actual notice prior to the date the change is posted on the Website.</p>
 
                                 <p>Your continued use of the Website following the posting of revised Terms of Use means that you accept and agree to the changes. You are expected to check this page from time to time so you are aware of any changes, as they are binding on you.</p>
 
-                                <h4 class="font-weight-semibold">Accessing The Website And Account Security</h4>
+                                <h4 class="font-weight-semibold" id="terms-access">Accessing The Website And Account Security</h4>
                                 <p>We reserve the right to withdraw or amend this Website, and any service or material we provide on the Website, in our sole discretion without notice. We will not be liable if for any reason all or any part of the Website is unavailable at any time or for any period. From time to time, we may restrict access to some parts of the Website, or the entire Website, to users.</p>
 
-                                <h3>Article I</h3>
+                                <h3 id="terms-article-one">Article I</h3>
                                 <p>You are responsible for:</p>
 
                                 <ul>
@@ -44,7 +78,7 @@
 
                                 <p>We have the right to disable any user name, password, or other identifier, whether chosen by you or provided by us, at any time in our sole discretion for any or no reason, including if, in our opinion, you have violated any provision of these Terms of Use.</p>
 
-                                <h4 class="font-weight-semibold">Intellectual Property Rights</h4>
+                                <h4 class="font-weight-semibold" id="terms-intellectual-property">Intellectual Property Rights</h4>
 
                                <p>The Website and its entire contents, features and functionality (including but not limited to all information, software, text, displays, images, video and audio, and the design, selection and arrangement thereof), are owned by us, our licensors, or other providers of such material and are protected by United States and international copyright, trademark, patent, trade secret and other intellectual property or proprietary rights laws.</p>
 
@@ -56,7 +90,7 @@
 
                                 <p>The {{ $app_name }} name and all related names, logos, slogans, mottos, and designs are trademarks of ours or our affiliates or licensors. You must not use such marks without our prior written permission. All other names, logos, product and service names, designs and slogans on this Website are the trademarks of their respective owners.</p>
 
-                                <h4 class="font-weight-semibold">Prohibited Uses</h4>
+                                <h4 class="font-weight-semibold" id="terms-prohibited-uses">Prohibited Uses</h4>
 
                                 <ul>
                                     <li>You may use the Website only for lawful purposes and in accordance with these Terms of Use. You agree not to use the Website:</li>
@@ -82,7 +116,7 @@
                                     <li>Otherwise attempt to interfere with the proper working of the Website.</li>
                                 </ul>
 
-                                <h4 class="font-weight-semibold">User Contributions</h4>
+                                <h4 class="font-weight-semibold" id="terms-user-contributions">User Contributions</h4>
 
                                 <p>The Website may contain message boards, chat rooms, personal web pages or profiles, forums, bulletin boards, and other interactive features (collectively, "Interactive Services") that allow users to post, submit, publish, display or transmit to other users or other persons (hereinafter, "post") content or materials (collectively, "User Contributions") on or through the Website.</p>
 
@@ -118,7 +152,7 @@
 
                                 <p>However, we do not undertake to review all material before it is posted on the Website, and cannot ensure prompt removal of objectionable material after it has been posted. Accordingly, we assume no liability for any action or inaction regarding transmissions, communications, or content provided by any user or third party. We have no liability or responsibility to anyone for performance or nonperformance of the activities described in this section.</p>
 
-                                <h4 class="font-weight-semibold">Content Standards</h4>
+                                <h4 class="font-weight-semibold" id="terms-content-standards">Content Standards</h4>
 
                                 <p>These content standards apply to any and all User Contributions and use of Interactive Services. User Contributions must in their entirety comply with all applicable federal, state, local and international laws and regulations. Without limiting the foregoing, User Contributions must not:</p>
 
@@ -144,16 +178,16 @@
 
                                 <p>This Website may include content provided by third parties, including materials provided by other users, bloggers and third-party licensors, syndicators, aggregators and/or reporting services. All statements and/or opinions expressed in these materials, and all articles and responses to questions and other content, other than the content provided by us, are solely the opinions and the responsibility of the person or entity providing those materials. These materials do not necessarily reflect the opinion of us. We are not responsible, or liable to you or any third party, for the content or accuracy of any materials provided by any third parties.</p>
 
-                                <h4 class="font-weight-semibold">Changes To The Website</h4>
+                                <h4 class="font-weight-semibold" id="terms-website-changes">Changes To The Website</h4>
                                 <p>We may update the content on this Website from time to time, but its content is not necessarily complete or up-to-date. Any of the material on the Website may be out of date at any given time, and we are under no obligation to update such material.</p>
 
                                 <p>Information About You and Your Visits to the Website</p>
 
                                 <p>All information we collect on this Website is subject to our Privacy Policy. By using the Website, you consent to all actions taken by us with respect to your information in compliance with the <a target="_blank" href="{{ route('privacy_policy') }}">Privacy Policy</a>.</p>
 
-                                <h3>Article II</h3>
+                                <h3 id="terms-article-two">Article II</h3>
 
-                                <h4 class="font-weight-semibold">Linking to the Website and Social Media Features</h4>
+                                <h4 class="font-weight-semibold" id="terms-linking">Linking to the Website and Social Media Features</h4>
 
                                 <p>vYou may link to our homepage, provided you do so in a way that is fair and legal and does not damage our reputation or take advantage of it, but you must not establish a link in such a way as to suggest any form of association, approval or endorsement on our part without our express written consent.</p>
 
@@ -161,11 +195,11 @@
 
                                 <p>We may disable all or any social media features and any links at any time without notice in our discretion.</p>
 
-                                <h4 class="font-weight-semibold">Links from the Website</h4>
+                                <h4 class="font-weight-semibold" id="terms-third-party-links">Links from the Website</h4>
 
                                 <p>If the Website contains links to other sites and resources provided by third parties, these links are provided for your convenience only. This includes links contained in advertisements, including banner advertisements and sponsored links. We have no control over the contents of those sites or resources, and accept no responsibility for them or for any loss or damage that may arise from your use of them. If you decide to access any of the third party websites linked to this Website, you do so entirely at your own risk and subject to the terms and conditions of use for such websites.</p>
 
-                                <h4 class="font-weight-semibold">Disclaimer of Warranties</h4>
+                                <h4 class="font-weight-semibold" id="terms-warranties">Disclaimer of Warranties</h4>
 
                                 <p>You understand that we cannot and do not guarantee or warrant that files available for downloading from the internet or the Website will be free of viruses or other destructive code. You are responsible for implementing sufficient procedures and checkpoints to satisfy your particular requirements for anti-virus protection and accuracy of data input and output, and for maintaining a means external to our site for any reconstruction of any lost data. WE WILL NOT BE LIABLE FOR ANY LOSS OR DAMAGE CAUSED BY A DISTRIBUTED DENIAL-OF-SERVICE ATTACK, VIRUSES OR OTHER TECHNOLOGICALLY HARMFUL MATERIAL THAT MAY INFECT YOUR COMPUTER EQUIPMENT, COMPUTER PROGRAMS, DATA OR OTHER PROPRIETARY MATERIAL DUE TO YOUR USE OF THE WEBSITE OR ANY SERVICES OR ITEMS OBTAINED THROUGH THE WEBSITE OR TO YOUR DOWNLOADING OF ANY MATERIAL POSTED ON IT, OR ON ANY WEBSITE LINKED TO IT.</p>
 
@@ -175,23 +209,23 @@
 
                                 <p>THE FOREGOING DOES NOT AFFECT ANY WARRANTIES WHICH CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW.</p>
 
-                                <h4 class="font-weight-semibold">Limitation on Liability</h4>
+                                <h4 class="font-weight-semibold" id="terms-liability">Limitation on Liability</h4>
 
                                 <p>IN NO EVENT WILL {{ strtoupper($app_name) }}, ITS AFFILIATES OR THEIR LICENSORS, SERVICE PROVIDERS, EMPLOYEES, AGENTS, OFFICERS OR DIRECTORS BE LIABLE FOR DAMAGES OF ANY KIND, UNDER ANY LEGAL THEORY, ARISING OUT OF OR IN CONNECTION WITH YOUR USE, OR INABILITY TO USE, THE WEBSITE, ANY WEBSITES LINKED TO IT, ANY CONTENT ON THE WEBSITE OR SUCH OTHER WEBSITES OR ANY SERVICES OR ITEMS OBTAINED THROUGH THE WEBSITE OR SUCH OTHER WEBSITES, INCLUDING ANY DIRECT, INDIRECT, SPECIAL, INCIDENTAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO, PERSONAL INJURY, PAIN AND SUFFERING, EMOTIONAL DISTRESS, LOSS OF REVENUE, LOSS OF PROFITS, LOSS OF BUSINESS OR ANTICIPATED SAVINGS, LOSS OF USE, LOSS OF GOODWILL, LOSS OF DATA, AND WHETHER CAUSED BY TORT (INCLUDING NEGLIGENCE), BREACH OF CONTRACT OR OTHERWISE, EVEN IF FORESEEABLE.</p>
 
                                 <p>THE FOREGOING DOES NOT AFFECT ANY LIABILITY WHICH CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW.</p>
 
-                                <h4 class="font-weight-semibold">Indemnification</h4>
+                                <h4 class="font-weight-semibold" id="terms-indemnification">Indemnification</h4>
 
                                 <p>You agree to defend, indemnify and hold harmless {{ $app_name }}, its affiliates, licensors and service providers, and its and their respective officers, directors, employees, contractors, agents, licensors, suppliers, successors and assigns from and against any claims, liabilities, damages, judgments, awards, losses, costs, expenses or fees (including reasonable attorneys' fees) arising out of or relating to your violation of these Terms of Use or your use of the Website, including, but not limited to, your User Contributions, any use of the Website's content, services and products other than as expressly authorized in these Terms of Use or your use of any information obtained from the Website.</p>
 
-                                <h4 class="font-weight-semibold">Governing Law and Jurisdiction</h4>
+                                <h4 class="font-weight-semibold" id="terms-governing-law">Governing Law and Jurisdiction</h4>
 
                                 <p>All matters relating to the Website and these Terms of Use and any dispute or claim arising therefrom or related thereto (in each case, including non-contractual disputes or claims), shall be governed by and construed in accordance with the laws of Nigeria without giving effect to any choice or conflict of law provision or rule.</p>
 
                                 <p>Any legal suit, action or proceeding arising out of, or related to, these Terms of Use or the Website shall be instituted exclusively in the federal courts of Nigeria, although we retain the right to bring any suit, action or proceeding against you for breach of these Terms of Use in your country of residence or any other relevant country. You waive any and all objections to the exercise of jurisdiction over you by such courts and to venue in such courts.</p>
 
-                                <h4 class="font-weight-semibold">Arbitration</h4>
+                                <h4 class="font-weight-semibold" id="terms-arbitration">Arbitration</h4>
 
                                 <p>At {{ $app_name }}’s sole discretion, it may require You to submit any disputes arising from the use of these Terms of Use or the Website, including disputes arising from or concerning their interpretation, violation, invalidity, non-performance, or termination, to final and binding arbitration under the Arbitration and Concilliation Act of Nigeria</p>
 
@@ -205,22 +239,22 @@
 
                                 <p>If any provision of these Terms of Use is held by a court or other tribunal of competent jurisdiction to be invalid, illegal or unenforceable for any reason, such provision shall be eliminated or limited to the minimum extent such that the remaining provisions of the Terms of Use will continue in full force and effect.</p>
 
-                                <h4 class="font-weight-semibold">Entire Agreement</h4>
+                                <h4 class="font-weight-semibold" id="terms-entire-agreement">Entire Agreement</h4>
 
                                 <p>These Terms of Use and our <a target="_blank" href="{{ route('privacy_policy') }}">Privacy Policy</a> constitute the sole and entire agreement between you and {{ $app_name }} with respect to the Website and supersede all prior and contemporaneous understandings, agreements, representations and warranties, both written and oral, with respect to the Website.</p>
 
-                                <h5 class="font-weight-semibold">Your Comments and Concerns</h5>
+                                <h5 class="font-weight-semibold" id="terms-contact">Your Comments and Concerns</h5>
                                 <p>If you do have any comments or concerns regarding but not limited to these Terms of Use. Please contact us.</p>
 
                                 <p>This website is operated by {{ $app_name }}.</p>
 
                                 <p>All other feedback, comments, requests for technical support and other communications relating to the Website should be directed to the School Administrator. Please call {{ $contact_phone }}</p>
                             </div>
-                        </div>
+                        </article>
                     </div>
-
                 </div>
             </div>
         </div>
     </div>
+    <script src="{{ asset('assets/js/legal-page-scroll.js') }}" defer></script>
 @endsection

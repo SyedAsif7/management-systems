@@ -665,6 +665,28 @@ img { max-width: 100%; height: auto; display: block; }
   border-color: var(--gold);
   box-shadow: var(--shadow-md);
 }
+.is-scroll-reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.is-scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.is-scroll-reveal.is-visible:hover {
+  transform: translateY(-4px);
+}
+.is-scroll-reveal:nth-child(2) { transition-delay: 0.08s; }
+.is-scroll-reveal:nth-child(3) { transition-delay: 0.16s; }
+.is-scroll-reveal:nth-child(4) { transition-delay: 0.24s; }
+@media (prefers-reduced-motion: reduce) {
+  .is-scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
 .pathway-icon {
   width: 52px;
   height: 52px;
@@ -998,6 +1020,33 @@ img { max-width: 100%; height: auto; display: block; }
   transform: translateY(-6px);
   box-shadow: 0 18px 40px rgba(6, 61, 46, 0.12);
   border-color: var(--gold);
+}
+#homeTeachers .teacher-card.is-faculty-reveal,
+#tGrid .teacher-card.is-faculty-reveal {
+  opacity: 0;
+  transform: translateX(36px) scale(0.96);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#homeTeachers .teacher-card.is-faculty-reveal:nth-child(even),
+#tGrid .teacher-card.is-faculty-reveal:nth-child(even) {
+  transform: translateX(-36px) scale(0.96);
+}
+#homeTeachers .teacher-card.is-faculty-reveal.is-faculty-visible,
+#tGrid .teacher-card.is-faculty-reveal.is-faculty-visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+#homeTeachers .teacher-card.is-faculty-reveal.is-faculty-visible:hover,
+#tGrid .teacher-card.is-faculty-reveal.is-faculty-visible:hover {
+  transform: translateY(-6px) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #homeTeachers .teacher-card.is-faculty-reveal,
+  #tGrid .teacher-card.is-faculty-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .teacher-card-accent-bar {
   height: 5px;
@@ -1376,6 +1425,25 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .faq-item.open .faq-a { display: block; }
 .faq-item.open { border-color: var(--gold); }
+#homeFaq .faq-item.is-faq-reveal {
+  opacity: 0;
+  transform: translateY(-28px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#homeFaq .faq-item.is-faq-reveal.is-faq-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+#homeFaq .faq-item:nth-child(2).is-faq-reveal { transition-delay: 0.06s; }
+#homeFaq .faq-item:nth-child(3).is-faq-reveal { transition-delay: 0.12s; }
+#homeFaq .faq-item:nth-child(4).is-faq-reveal { transition-delay: 0.18s; }
+@media (prefers-reduced-motion: reduce) {
+  #homeFaq .faq-item.is-faq-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
 
 /* ----------------- Forms & Boxes ----------------- */
 .split-layout {
@@ -1388,6 +1456,28 @@ img { max-width: 100%; height: auto; display: block; }
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   gap: 40px;
+}
+#enquiry-section .contact-grid > div.is-enquiry-reveal {
+  opacity: 0;
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#enquiry-section .contact-grid > div:first-child.is-enquiry-reveal {
+  transform: translateX(-36px);
+}
+#enquiry-section .contact-grid > div:last-child.is-enquiry-reveal {
+  transform: translateX(36px);
+  transition-delay: 0.1s;
+}
+#enquiry-section .contact-grid > div.is-enquiry-reveal.is-enquiry-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #enquiry-section .contact-grid > div.is-enquiry-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .form-box {
   background: #FFFFFF;
@@ -1440,6 +1530,22 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 34px 28px;
   box-shadow: var(--shadow-md);
   border: 1px solid rgba(201, 163, 90, 0.3);
+}
+#about .split-layout > .info-card.is-commitment-reveal {
+  opacity: 0;
+  transform: translateX(36px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#about .split-layout > .info-card.is-commitment-reveal.is-commitment-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #about .split-layout > .info-card.is-commitment-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .info-card h3 {
   font-family: var(--font-serif);
@@ -2207,7 +2313,7 @@ img { max-width: 100%; height: auto; display: block; }
           </p>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+        <div id="admissionsHighlights" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
           <div style="background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--gold);">
             <div style="width: 44px; height: 44px; border-radius: 12px; background: #ECFDF5; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -3534,6 +3640,25 @@ document.getElementById("admissionForm")?.addEventListener("submit", function(e)
 });
 
 /* 11. Initial Startup */
+const scrollRevealCards = document.querySelectorAll(
+  ".pathway-card, .pillar-card, #admissionsHighlights > div"
+);
+const prefersReducedMotion = window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (scrollRevealCards.length && !prefersReducedMotion && "IntersectionObserver" in window) {
+  const scrollRevealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle("is-visible", entry.isIntersecting);
+    });
+  }, { threshold: 0.15 });
+
+  scrollRevealCards.forEach(card => {
+    card.classList.add("is-scroll-reveal");
+    scrollRevealObserver.observe(card);
+  });
+}
+
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("homeFaq").innerHTML = faqs.map(f => `
   <div class="faq-item">
@@ -3542,10 +3667,64 @@ document.getElementById("homeFaq").innerHTML = faqs.map(f => `
   </div>
 `).join("");
 
+const faqItems = document.querySelectorAll("#homeFaq .faq-item");
+if (faqItems.length && !prefersReducedMotion && "IntersectionObserver" in window) {
+  const faqRevealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle("is-faq-visible", entry.isIntersecting);
+    });
+  }, { threshold: 0.12 });
+
+  faqItems.forEach(item => {
+    item.classList.add("is-faq-reveal");
+    faqRevealObserver.observe(item);
+  });
+}
+
 document.getElementById("homeTeachers").innerHTML = teachers.map(teacherCard).join("");
 renderCourses();
 renderTeachers();
 document.querySelectorAll("[data-slider]").forEach(initSlider);
+
+const facultyCards = document.querySelectorAll("#homeTeachers .teacher-card, #tGrid .teacher-card");
+if (facultyCards.length && !prefersReducedMotion && "IntersectionObserver" in window) {
+  const facultyRevealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle("is-faculty-visible", entry.isIntersecting);
+    });
+  }, { threshold: 0.15 });
+
+  facultyCards.forEach(card => {
+    card.classList.add("is-faculty-reveal");
+    facultyRevealObserver.observe(card);
+  });
+}
+
+const enquiryPanels = document.querySelectorAll("#enquiry-section .contact-grid > div");
+if (enquiryPanels.length && !prefersReducedMotion && "IntersectionObserver" in window) {
+  const enquiryRevealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle("is-enquiry-visible", entry.isIntersecting);
+    });
+  }, { threshold: 0.1 });
+
+  enquiryPanels.forEach(panel => {
+    panel.classList.add("is-enquiry-reveal");
+    enquiryRevealObserver.observe(panel);
+  });
+}
+
+const commitmentCard = document.querySelector("#about .split-layout > .info-card");
+if (commitmentCard && !prefersReducedMotion && "IntersectionObserver" in window) {
+  const commitmentRevealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle("is-commitment-visible", entry.isIntersecting);
+    });
+  }, { threshold: 0.1 });
+
+  commitmentCard.classList.add("is-commitment-reveal");
+  commitmentRevealObserver.observe(commitmentCard);
+}
 
 // Deep linking hash support (initial load & live hash changes)
 function handleHashRoute() {

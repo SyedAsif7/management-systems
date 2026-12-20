@@ -540,8 +540,8 @@
         const autoOpt = citySelect.querySelector('option[value="auto"]');
         if (autoOpt) {
           autoOpt.textContent = CITIES.auto.resolved
-            ? `📍 Auto (${CITIES.auto.name})`
-            : "📍 Auto Location";
+            ? `📍Auto (${CITIES.auto.name})`
+            : "📍Auto Location";
         }
         if (this.currentCityKey === "gps") {
           let gpsOpt = citySelect.querySelector('option[value="gps"]');
@@ -550,7 +550,7 @@
             gpsOpt.value = "gps";
             citySelect.appendChild(gpsOpt);
           }
-          gpsOpt.textContent = `📍 GPS (${CITIES.gps.name})`;
+          gpsOpt.textContent = `📍GPS (${CITIES.gps.name})`;
         }
         citySelect.value = this.currentCityKey;
       }
@@ -641,19 +641,20 @@
 
       const gpsBtn = document.getElementById("prayerGpsBtn");
       if (gpsBtn && navigator.geolocation) {
+        const gpsBtnLabel = gpsBtn.querySelector(".prayer-gps-label");
         if (this.currentCityKey === "gps") {
-          gpsBtn.textContent = "📍 GPS Location Active";
+          gpsBtnLabel.textContent = "GPS Location Active";
         }
         gpsBtn.addEventListener("click", () => {
-          gpsBtn.textContent = "📍 Detecting GPS...";
+          gpsBtnLabel.textContent = "Detecting GPS...";
           navigator.geolocation.getCurrentPosition(
             (pos) => {
               this.setGpsLocation(pos.coords.latitude, pos.coords.longitude);
-              gpsBtn.textContent = "📍 GPS Location Active";
+              gpsBtnLabel.textContent = "GPS Location Active";
             },
             () => {
               alert("Location access denied or unavailable.");
-              gpsBtn.textContent = "📍 Use My GPS Location";
+              gpsBtnLabel.textContent = "Use My GPS Location";
             }
           );
         });

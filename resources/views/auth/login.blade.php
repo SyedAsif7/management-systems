@@ -2,8 +2,123 @@
 
 @section('page_title', 'AL-TAQWA Institute of Islamic Studies — Institute Login')
 
+
+   <style>
+    /* Register Divider */
+    .login-divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #D9E2DC;
+    }
+
+    /* Register Button */
+    .login-register {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 11px 15px;
+        border: 1.5px solid #0A5C45;
+        border-radius: 12px;
+        color: #063D2E !important;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: all 0.25s ease;
+    }
+
+    .login-register:hover {
+        /* background: #063D2E; */
+        background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%);
+        color: #FFFFFF !important;
+        /* border-color: #063D2E; */
+    }
+
+    /* Homepage Link */
+    .login-home {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 15px;
+        color: #315B4D !important;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: color 0.2s ease;
+    }
+
+    .login-home:hover {
+        color: #B08B42 !important;
+    }
+
+    .login-cover .uniform-checker span.checked {
+        border-color: #063D2E;
+        background-color: #063D2E;
+        color: #FFFFFF;
+    }
+
+    .login-action-row {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .login-action-row .login-register,
+    .login-action-row .login-home {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 42px;
+        margin-top: 0;
+        padding: 8px 6px;
+        border: 1.5px solid #0A5C45;
+        border-radius: 12px;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .login-action-row .login-home,
+    .login-action-row .login-home i {
+        color: #052e23 !important;
+    }
+
+    .login-action-row .login-home:hover {
+        background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%);
+        color: #FFFFFF !important;
+    }
+
+    .login-action-row .login-home:hover i {
+        color: #FFFFFF !important;
+    }
+
+    @media (max-width: 768px), (max-height: 720px) {
+        .login-cover {
+            min-height: auto !important;
+        }
+
+        .login-cover .content-wrapper {
+            min-height: 0 !important;
+            height: auto;
+            justify-content: flex-start !important;
+            overflow: visible !important;
+            padding: 18px 0 115px !important;
+        }
+
+        .login-cover .content {
+            align-items: flex-start !important;
+        }
+    }
+</style>
 @section('content')
-    <div class="page-content login-cover" style="min-height: calc(100vh - 160px);">
+    <div class="page-content login-cover" style="min-height: calc(100vh - 160px); background: #f1f3f3 !important;">
 
         <!-- Main content -->
         <div class="content-wrapper" style="min-height: calc(100vh - 160px); display: flex; flex-direction: column; justify-content: center; padding: 30px 0;">
@@ -12,7 +127,7 @@
             <div class="content d-flex justify-content-center align-items-center">
 
                 <div class="login-form-container" style="width: 100%; max-width: 440px;">
-                    <div class="card mb-0 shadow-lg" style="border-radius: 18px; border: 2px solid rgba(201, 163, 90, 0.5); overflow: hidden; background: #FFFFFF;">
+                    <div class="card mb-0 shadow-lg" style="border-radius: 18px; border: 2px solid rgba(201, 162, 90, 0.728); overflow: hidden;background: #fff">
                         
                         <!-- Header Banner -->
                         <div class="card-body p-4 pb-3">
@@ -66,20 +181,25 @@
                                         <input type="hidden" name="return_to" value="{{ request('return_to') }}">
                                     @endif
                                     <div class="form-group mb-2">
-                                        <label class="small font-weight-bold text-muted mb-1">Login ID or Registered Email</label>
-                                        <input type="text" class="form-control" name="identity" id="identityField" value="{{ old('identity') }}" placeholder="Username or Email" required autofocus style="border-radius: 8px; padding: 11px 14px; border: 1.5px solid #CBD5E0;">
+                                      <label class="small font-weight-bold mb-1" style=" color: #063D2E">
+                                        <i class="icon-user mr-1"></i>
+                                        Login ID or Registered Email
+                                    </label>
+                                        <input type="text" class="form-control" name="identity" id="identityField" value="{{ old('identity') }}" placeholder="Enter your Email or Username" required autofocus style="border-radius: 8px; padding: 11px 14px; border: 1.5px solid #e0e8ef;">
                                     </div>
 
                                     <div class="form-group mb-2">
-                                        <label class="small font-weight-bold text-muted mb-1">{{ __('Password') }}</label>
-                                        <input required name="password" id="passwordField" type="password" class="form-control" placeholder="{{ __('Password') }}" style="border-radius: 8px; padding: 11px 14px; border: 1.5px solid #CBD5E0;">
+                                        <label class="small font-weight-bold mb-1" style="color: #063D2E">
+                                            <i class="icon-lock mr-1"></i>{{ __('Password') }}</label>
+                                        <input required name="password" id="passwordField" type="password" class="form-control" placeholder="{{ __('Enter your Password') }}" style="border-radius: 8px; padding: 11px 14px; border: 1.5px solid #e0e8ef;">
                                     </div>
 
                                     <div class="form-group d-flex align-items-center mb-3">
                                         <div class="form-check mb-0">
                                             <label class="form-check-label text-muted" style="font-size: 12.5px;">
                                                 <input type="checkbox" name="remember" class="form-input-styled" {{ old('remember') ? 'checked' : '' }} data-fouc>
-                                                Remember me
+                                                 <label  style="color: #063D2E">
+                                                Remember me</label>
                                             </label>
                                         </div>
 
@@ -87,22 +207,34 @@
                                     </div>
 
                                     <div class="form-group mb-2">
-                                        <button type="submit" class="btn btn-block text-white shadow-sm font-weight-bold" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: none; border-radius: 8px; padding: 11px; font-size: 14px; letter-spacing: 0.5px;">
+                                        <button type="submit" class="btn btn-block text-white shadow-sm font-weight-bold" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border: none; border-radius: 12px; padding: 11px; font-size: 14px; letter-spacing: 0.5px;">
                                             Sign In to Institute <i class="icon-circle-right2 ml-1"></i>
                                         </button>
                                     </div>
                                 </form>
                             </div>
 
-                            <!-- Footer Links -->
-                            <div class="text-center mt-3 pt-2 border-top">
-                                <div class="small text-muted mb-1">
-                                    New Talib-ul-Ilm? <a href="{{ route('register') }}" class="font-weight-bold" style="color: #063D2E;">Create Student Account &rarr;</a>
-                                </div>
-                                <a href="{{ route('home') }}" class="small text-muted font-weight-semibold">
-                                    <i class="icon-arrow-left52 mr-1"></i> Back to AL-TAQWA Homepage
-                                </a>
-                            </div>
+                            <!-- Register -->
+                        <div class="login-divider mt-2 mb-2">
+                            <span style="font-size:13px;font-weight:700;color:#063d2e;">
+                                New Talib-ul-Ilm?
+                            </span>
+                        </div>
+
+                        <div class="login-action-row">
+                             <a href="{{ route('home') }}" class="login-home">
+                                <i class="icon-circle-left2 mr-2"></i>
+                                Back to Homepage
+                            </a>
+                            
+                            <a href="{{ route('register') }}" class="login-register">
+                                <i class="icon-user-plus mr-1"></i>
+                                Create New Account
+                                 <i class="icon-arrow-right52 mr-1"></i>
+                            </a>
+
+                           
+                        </div>
 
                         </div>
                     </div>
