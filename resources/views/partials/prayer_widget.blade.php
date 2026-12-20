@@ -31,7 +31,11 @@
             <option value="0">Shafi</option>
           </select>
           <button type="button" id="prayerGpsBtn" class="prayer-gps-btn" title="Use current GPS location">
-            📍 Use My GPS Location
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+            <span class="prayer-gps-label">Use My GPS Location</span>
           </button>
         </div>
 
@@ -176,6 +180,10 @@
   padding-left: 10px;
 }
 .prayer-gps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: var(--primary-surface);
   border: 1px solid var(--primary-light);
   color: var(--primary-dark);

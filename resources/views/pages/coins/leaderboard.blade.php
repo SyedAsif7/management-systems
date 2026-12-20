@@ -334,6 +334,79 @@
         transform: translateY(-3px);
         border-color: var(--gold);
     }
+    .earn-card {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(145deg, #FFFDF7 0%, #FFFFFF 78%);
+        border-color: rgba(201, 163, 90, 0.65);
+        box-shadow: 0 8px 24px rgba(201, 163, 90, 0.14);
+        transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .earn-card::before {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4px;
+        background: linear-gradient(90deg, #9F7E3A, #DFBA6B, #9F7E3A);
+        content: "";
+        pointer-events: none;
+    }
+    .earn-card .earn-icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        border: 1px solid rgba(201, 163, 90, 0.45);
+        border-radius: 16px;
+        background: linear-gradient(145deg, #F8EBCB, #FFF8E7);
+        box-shadow: 0 4px 12px rgba(201, 163, 90, 0.16);
+    }
+    .earn-card .earn-icon i {
+        font-size: 1.55rem;
+    }
+    .earn-card .earn-title {
+        color: var(--primary-dark);
+    }
+    .earn-card .earn-reward {
+        background: linear-gradient(135deg, #C9A35A, #DFBA6B);
+        border-color: #C9A35A;
+        color: #03251C;
+        box-shadow: 0 3px 8px rgba(159, 126, 58, 0.18);
+    }
+    .earn-card:hover {
+        border-color: #C9A35A;
+        box-shadow: 0 14px 30px rgba(159, 126, 58, 0.22);
+    }
+    .earn-card.is-scroll-reveal {
+        opacity: 0;
+        transform: translateY(28px) scale(0.97);
+        filter: blur(3px);
+        transition:
+            opacity 0.62s ease,
+            transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.62s ease,
+            border-color 0.2s ease;
+    }
+    .earn-card.is-scroll-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+    .earn-card.is-scroll-reveal.is-visible:hover {
+        transform: translateY(-3px) scale(1);
+    }
+    .earn-card:nth-child(2).is-scroll-reveal { transition-delay: 0.08s; }
+    .earn-card:nth-child(3).is-scroll-reveal { transition-delay: 0.16s; }
+    .earn-card:nth-child(4).is-scroll-reveal { transition-delay: 0.24s; }
+    .earn-card:nth-child(5).is-scroll-reveal { transition-delay: 0.32s; }
+    @media (prefers-reduced-motion: reduce) {
+        .earn-card.is-scroll-reveal {
+            opacity: 1;
+            transform: none;
+            filter: none;
+            transition: none;
+        }
+    }
     .earn-icon {
         font-size: 2.2rem;
         margin-bottom: 10px;
@@ -570,31 +643,60 @@
 
         <div class="earn-grid">
             <div class="earn-card">
-                <div class="earn-icon">📅</div>
+            <div class="earn-icon">
+                <i class="fa fa-calendar"  style="color: #063D2E;"></i>
+            </div>
                 <div class="earn-title">Daily Login Streak</div>
                 <div class="earn-reward">+5 Coins / Day</div>
                 <p class="earn-desc">Maintain consecutive daily presence in the Sanctuary.</p>
             </div>
             <div class="earn-card">
-                <div class="earn-icon">🕌</div>
+                <div class="earn-icon">
+                    <i class="fa fa-mosque"  style="color: #063D2E;"></i>
+                </div>
                 <div class="earn-title">Halqa Attendance</div>
                 <div class="earn-reward">+15 Coins / Live Halqa</div>
                 <p class="earn-desc">Attend and participate actively in scheduled live classrooms.</p>
             </div>
             <div class="earn-card">
-                <div class="earn-icon">📖</div>
+                <div class="earn-icon">
+                    <i class="fa fa-book" style="color: #063D2E;"></i>
+                </div>
                 <div class="earn-title">Hifz Memorization Milestones</div>
                 <div class="earn-reward">+50 Coins / Milestone</div>
                 <p class="earn-desc">Complete new Sabaq portions and quarterly Manzil cycles.</p>
             </div>
             <div class="earn-card">
-                <div class="earn-icon">📿</div>
+                <div class="earn-icon">
+                    <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M24 6.5C33.7 6.5 41.5 14.3 41.5 24S33.7 41.5 24 41.5 6.5 33.7 6.5 24 14.3 6.5 24 6.5Z" stroke="#063D2E" stroke-width="1.5"/>
+                        <g fill="#063D2E" stroke="#063D2E" stroke-width="1.4">
+                            <circle cx="24" cy="6.5" r="2.7"/>
+                            <circle cx="32.8" cy="8.9" r="2.7"/>
+                            <circle cx="39.1" cy="15.2" r="2.7"/>
+                            <circle cx="41.5" cy="24" r="2.7"/>
+                            <circle cx="39.1" cy="32.8" r="2.7"/>
+                            <circle cx="32.8" cy="39.1" r="2.7"/>
+                            <circle cx="24" cy="41.5" r="2.7"/>
+                            <circle cx="15.2" cy="39.1" r="2.7"/>
+                            <circle cx="8.9" cy="32.8" r="2.7"/>
+                            <circle cx="6.5" cy="24" r="2.7"/>
+                            <circle cx="8.9" cy="15.2" r="2.7"/>
+                            <circle cx="15.2" cy="8.9" r="2.7"/>
+                        </g>
+                        <path d="M34.8 37.2 39.2 41.6" stroke="#C9A35A" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="40" cy="42.4" r="2" fill="#C9A35A" stroke="#C9A35A" stroke-width="1.2"/>
+                        <path d="m40 44.6-2 2.2m2-2.2v2.6m0-2.6 2 2.2" stroke="#C9A35A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
                 <div class="earn-title">Zikr & Durood Sanctuary</div>
                 <div class="earn-reward">+10 Coins / 100 Counts</div>
                 <p class="earn-desc">Contribute to the global collective Durood & Zikr tally.</p>
             </div>
             <div class="earn-card">
-                <div class="earn-icon">🏆</div>
+                <div class="earn-icon">
+                    <i class="fa fa-trophy"  style="color: #063D2E;"></i>
+                </div>
                 <div class="earn-title">Admin Merit & Extra Tasks</div>
                 <div class="earn-reward">Up to +100 Coins</div>
                 <p class="earn-desc">Awarded directly by Academic Administrators for exceptional performance, competitions, and voluntary community service.</p>
@@ -604,4 +706,29 @@
 
 </div>
 
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var earnCards = document.querySelectorAll(".earn-grid .earn-card");
+    var prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!earnCards.length || prefersReducedMotion || !("IntersectionObserver" in window)) {
+        return;
+    }
+
+    var earnCardObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            entry.target.classList.toggle("is-visible", entry.isIntersecting);
+        });
+    }, { threshold: 0.15 });
+
+    earnCards.forEach(function (card) {
+        card.classList.add("is-scroll-reveal");
+        earnCardObserver.observe(card);
+    });
+});
+</script>
 @endsection

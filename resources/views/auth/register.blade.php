@@ -3,7 +3,7 @@
 @section('page_title', 'AL-TAQWA Institute of Islamic Studies — Student Registration (Talib-ul-Ilm)')
 
 @section('content')
-    <div class="page-content login-cover" style="min-height: calc(100vh - 160px);">
+    <div class="page-content login-cover" style="min-height: calc(100vh - 160px); background: #f1f3f3 !important;">
 
         <!-- Main content -->
         <div class="content-wrapper" style="min-height: calc(100vh - 160px); display: flex; flex-direction: column; justify-content: center; padding: 30px 0;">
@@ -12,7 +12,7 @@
             <div class="content d-flex justify-content-center align-items-center">
 
                 <div class="register-form-container" style="width: 100%; max-width: 480px;">
-                    <div class="card mb-0 shadow-lg" style="border-radius: 18px; border: 2px solid rgba(201, 163, 90, 0.5); overflow: hidden; background: #FFFFFF;">
+                    <div class="card mb-0 shadow-lg" style="border-radius: 18px; border: 2px solid hsla(39, 51%, 57%, 0.726); overflow: hidden; background: #FFFFFF;">
                         
                         <!-- Header Banner -->
                         <div class="card-body p-4 pb-3">

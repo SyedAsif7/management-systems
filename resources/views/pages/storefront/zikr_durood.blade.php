@@ -134,6 +134,52 @@
         }
     }
 
+    .zikr-shell-card.zk-scroll-reveal {
+        opacity: 0;
+        transform: translateY(36px) scale(0.97);
+        filter: blur(4px);
+        will-change: opacity, transform, filter;
+    }
+    .zikr-shell-card.zk-scroll-reveal.zk-reveal-ready {
+        transition:
+            opacity 0.82s ease,
+            transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.82s ease;
+    }
+    .zikr-shell-card.zk-scroll-reveal.zk-in-view {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+    .zk-side-card.zk-scroll-reveal {
+        opacity: 0;
+        transform: translateX(42px) scale(0.97);
+        filter: blur(4px);
+        will-change: opacity, transform, filter;
+    }
+    .zk-side-card.zk-scroll-reveal.zk-reveal-ready {
+        transition:
+            opacity 0.76s ease,
+            transform 0.76s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.76s ease;
+        transition-delay: var(--zk-reveal-delay, 0ms);
+    }
+    .zk-side-card.zk-scroll-reveal.zk-in-view {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        filter: blur(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .zikr-shell-card.zk-scroll-reveal,
+        .zk-side-card.zk-scroll-reveal {
+            opacity: 1;
+            transform: none;
+            filter: none;
+            transition: none;
+            will-change: auto;
+        }
+    }
+
     /* Top Segmented Switch: Tasbeeh | Durood Participation */
     .zk-tabs {
         display: flex;
@@ -669,7 +715,63 @@
 <div id="zkToast" class="zk-toast" role="status" aria-live="polite"></div>
 
 <script>
+var zikrRevealObserver = null;
+
+function initializeZikrReveal() {
+    var revealTargets = document.querySelectorAll(".zikr-shell-card, .zk-desktop-side .zk-side-card");
+    var prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!revealTargets.length || prefersReducedMotion || !("IntersectionObserver" in window)) {
+        return;
+    }
+
+    if (zikrRevealObserver) {
+        zikrRevealObserver.disconnect();
+    }
+
+    var sideCardIndex = 0;
+    revealTargets.forEach(function (card) {
+        card.classList.add("zk-scroll-reveal");
+        card.classList.remove("zk-in-view");
+        card.classList.remove("zk-reveal-ready");
+
+        if (card.classList.contains("zk-side-card")) {
+            card.style.setProperty("--zk-reveal-delay", (sideCardIndex * 120) + "ms");
+            sideCardIndex++;
+        }
+
+        card.getBoundingClientRect();
+    });
+
+    window.requestAnimationFrame(function () {
+        revealTargets.forEach(function (card) {
+            card.classList.add("zk-reveal-ready");
+        });
+
+        window.requestAnimationFrame(function () {
+            zikrRevealObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    entry.target.classList.toggle("zk-in-view", entry.isIntersecting);
+                });
+            }, { threshold: 0.1 });
+
+            revealTargets.forEach(function (card) {
+                zikrRevealObserver.observe(card);
+            });
+        });
+    });
+}
+
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        initializeZikrReveal();
+    }
+});
+
 document.addEventListener("DOMContentLoaded", function () {
+    initializeZikrReveal();
+
     var submitUrl = "{{ route('storefront.zikr_submit') }}";
     var csrfToken = "{{ csrf_token() }}";
 
