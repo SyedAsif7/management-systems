@@ -269,6 +269,55 @@ class LiveClassesAndTestTest extends TestCase
         $studentView->assertSee($youtubeUrl, false);
     }
 
+    public function test_recordings_expire_and_delete_from_db_and_r2_after_15_days()
+    {
+        $r2Mock = \Mockery::mock(\App\Services\R2StorageService::class)->makePartial();
+        $r2Mock->shouldReceive('isConfigured')->andReturn(true);
+        $r2Mock->shouldReceive('extractKeyFromStoredPath')
+            ->with('r2:recordings/expired-class.mp4')
+            ->andReturn('recordings/expired-class.mp4');
+        $r2Mock->shouldReceive('deleteObject')
+            ->once()
+            ->with('recordings/expired-class.mp4')
+            ->andReturn(true);
+        $this->app->instance(\App\Services\R2StorageService::class, $r2Mock);
+
+        $expired = LiveSession::create([
+            'section_id' => $this->section->id,
+            'title' => 'Old Expired Halqa',
+            'session_date' => Carbon::now()->subDays(16),
+            'start_time' => '7:00 PM',
+            'status' => 'completed',
+            'recording_url' => 'r2:recordings/expired-class.mp4',
+            'recording_uploaded_at' => Carbon::now()->subDays(16),
+            'notes_pdf_url' => 'https://example.com/keep-these-notes.pdf',
+            'notes_enabled' => true,
+        ]);
+
+        $fresh = LiveSession::create([
+            'section_id' => $this->section->id,
+            'title' => 'Recent Active Halqa',
+            'session_date' => Carbon::now()->subDays(5),
+            'start_time' => '7:00 PM',
+            'status' => 'completed',
+            'recording_url' => 'https://youtu.be/activeReplay01',
+            'recording_uploaded_at' => Carbon::now()->subDays(5),
+            'notes_enabled' => true,
+        ]);
+
+        $res = $this->actingAs($this->studentEnrolled)->get('/live_sessions?tab=completed');
+        $res->assertStatus(200);
+        $res->assertDontSee('r2:recordings/expired-class.mp4', false);
+        $res->assertSee('https://example.com/keep-these-notes.pdf', false);
+        $res->assertSee('https://youtu.be/activeReplay01', false);
+        $res->assertSee('10d left');
+
+        $expiredFresh = $expired->fresh();
+        $this->assertNull($expiredFresh->recording_url);
+        $this->assertNull($expiredFresh->recording_uploaded_at);
+        $this->assertEquals('https://youtu.be/activeReplay01', $fresh->fresh()->recording_url);
+    }
+
     protected function createSchema()
     {
         Schema::create('users', function (Blueprint $table) {
@@ -323,6 +372,7 @@ class LiveClassesAndTestTest extends TestCase
             $table->string('live_room_id')->nullable();
             $table->string('meeting_url')->nullable();
             $table->string('recording_url')->nullable();
+            $table->timestamp('recording_uploaded_at')->nullable();
             $table->string('notes_pdf_url')->nullable();
             $table->json('teacher_notes')->nullable();
             $table->boolean('notes_enabled')->default(false);

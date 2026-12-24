@@ -85,9 +85,10 @@ class MyAccountController extends Controller
                     ]);
                 }
 
-                // Class notes & session recordings from enrolled batches
+                // Class notes & active (non-expired 15-day) session recordings from enrolled batches
                 $sectionIds = $enrollments->pluck('section_id')->filter()->unique()->values()->toArray();
                 if (!empty($sectionIds) && Schema::hasTable('live_sessions')) {
+                    LiveSession::pruneExpiredRecordings(LiveSession::RECORDING_RETENTION_DAYS);
                     $courseMaterials = LiveSession::whereIn('section_id', $sectionIds)
                         ->where(function ($q) {
                             $q->whereNotNull('notes_pdf_url')

@@ -25,6 +25,7 @@ class LiveSessionController extends Controller
     public function index(Request $request)
     {
         $this->ensureToggleColumnsExist();
+        LiveSession::pruneExpiredRecordings(LiveSession::RECORDING_RETENTION_DAYS);
         $user = Auth::user();
         $isStaff = in_array($user->user_type, ['admin', 'super_admin', 'teacher']);
 
@@ -173,6 +174,7 @@ class LiveSessionController extends Controller
         $optionalFields = [
             'duration_minutes' => (int) ($validated['duration_minutes'] ?? 60),
             'teacher_name' => $validated['teacher_name'] ?? ($section && $section->teacher ? $section->teacher->name : Auth::user()->name),
+            'recording_uploaded_at' => !empty($validated['recording_url']) ? Carbon::now() : null,
             'teacher_notes' => !empty($teacherNotes) ? $teacherNotes : null,
             'notes_enabled' => $notesEnabled,
             'test_enabled' => $testEnabled,
@@ -329,11 +331,24 @@ class LiveSessionController extends Controller
 
         $session = LiveSession::findOrFail($id);
 
+        $newRecUrl = array_key_exists('recording_url', $validated) ? $validated['recording_url'] : $session->recording_url;
         $data = [
-            'recording_url' => array_key_exists('recording_url', $validated) ? $validated['recording_url'] : $session->recording_url,
+            'recording_url' => $newRecUrl,
             'notes_pdf_url' => array_key_exists('notes_pdf_url', $validated) ? $validated['notes_pdf_url'] : $session->notes_pdf_url,
             'status' => 'completed',
         ];
+
+        if (empty($newRecUrl)) {
+            if (!empty($session->recording_url)) {
+                $r2 = app(\App\Services\R2StorageService::class);
+                if ($r2->isConfigured() && ($r2Key = $r2->extractKeyFromStoredPath($session->recording_url))) {
+                    $r2->deleteObject($r2Key);
+                }
+            }
+            $data['recording_uploaded_at'] = null;
+        } elseif ($newRecUrl !== $session->recording_url || empty($session->recording_uploaded_at)) {
+            $data['recording_uploaded_at'] = Carbon::now();
+        }
 
         $addedNewNote = !empty($validated['note_title']) || !empty($validated['note_content']);
         if ($addedNewNote) {
@@ -375,6 +390,13 @@ class LiveSessionController extends Controller
 
     public function destroy($id)
     {
+        $session = LiveSession::find($id);
+        if ($session && !empty($session->recording_url)) {
+            $r2 = app(\App\Services\R2StorageService::class);
+            if ($r2->isConfigured() && ($r2Key = $r2->extractKeyFromStoredPath($session->recording_url))) {
+                $r2->deleteObject($r2Key);
+            }
+        }
         $this->liveRepo->delete($id);
         return back()->with('flash_success', 'Session deleted successfully!');
     }
@@ -541,12 +563,15 @@ class LiveSessionController extends Controller
             ];
         }
 
-        if (!empty($s->recording_url)) {
+        if (!empty($s->recording_url) && !$s->isRecordingExpired()) {
+            $remDays = $s->recording_remaining_days;
             $notes[] = [
                 'id' => 'session-' . $s->id . '-replay',
                 'title' => 'Class Recording Replay',
                 'type' => 'video',
-                'meta' => 'Video Replay',
+                'meta' => $remDays !== null
+                    ? 'Video Replay · ' . max(1, (int) $remDays) . 'd left'
+                    : 'Video Replay · 15-day access',
                 'content' => null,
                 'url' => $s->recording_url,
             ];
@@ -816,13 +841,17 @@ class LiveSessionController extends Controller
             }
             $needNotes = !Schema::hasColumn('live_sessions', 'notes_enabled');
             $needTest = !Schema::hasColumn('live_sessions', 'test_enabled');
-            if ($needNotes || $needTest) {
-                Schema::table('live_sessions', function ($table) use ($needNotes, $needTest) {
+            $needExpiry = !Schema::hasColumn('live_sessions', 'recording_uploaded_at');
+            if ($needNotes || $needTest || $needExpiry) {
+                Schema::table('live_sessions', function ($table) use ($needNotes, $needTest, $needExpiry) {
                     if ($needNotes) {
                         $table->boolean('notes_enabled')->default(false);
                     }
                     if ($needTest) {
                         $table->boolean('test_enabled')->default(false);
+                    }
+                    if ($needExpiry) {
+                        $table->timestamp('recording_uploaded_at')->nullable()->index();
                     }
                 });
             }

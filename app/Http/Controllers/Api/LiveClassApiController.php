@@ -89,7 +89,7 @@ class LiveClassApiController extends Controller
                 'status' => $session->status,
                 'effective_room_id' => $session->effective_room_id,
                 'effective_meeting_url' => $session->effective_meeting_url,
-                'recording_url' => $session->recording_url,
+                'recording_url' => (!$session->isRecordingExpired()) ? $session->recording_url : null,
                 'notes_pdf_url' => $session->notes_pdf_url,
                 'join_url' => url("/join/{$session->effective_room_id}"),
             ],
@@ -157,7 +157,7 @@ class LiveClassApiController extends Controller
                 'end_time' => $s->end_time,
                 'status' => $s->status,
                 'join_url' => url("/join/{$s->effective_room_id}"),
-                'recording_url' => $s->recording_url,
+                'recording_url' => (!$s->isRecordingExpired()) ? $s->recording_url : null,
             ];
         });
 

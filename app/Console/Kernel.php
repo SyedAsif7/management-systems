@@ -25,6 +25,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('traffic:prune --days=180')->daily();
+        $schedule->command('recordings:prune --days=15')->daily();
     }
 
     /**
