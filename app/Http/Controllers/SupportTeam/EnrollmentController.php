@@ -340,6 +340,116 @@ class EnrollmentController extends Controller
             ], 502);
         }
 
+        $verified = $this->verifyAuthoritativeOrderAndPayment(
+            $user,
+            $course,
+            $order,
+            $payment,
+            $orderId,
+            $paymentId,
+            $validated['billing_cycle'] ?? null
+        );
+        if (isset($verified['error'])) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $verified['error']['message'],
+            ], $verified['error']['code']);
+        }
+
+        return $this->finalizeEnrollmentTransaction($user, $course, $batch, $verified['pricing'], $paymentId, 'payment_done');
+    }
+
+    /**
+     * Razorpay Server-to-Server Webhook (payment.captured / order.paid)
+     * Authenticated strictly via X-Razorpay-Signature HMAC-SHA256.
+     */
+    public function handleRazorpayWebhook(Request $request)
+    {
+        $webhookSecret = $this->razorpay->getWebhookSecret();
+        if (!$webhookSecret) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Razorpay webhook secret is not configured.',
+            ], 503);
+        }
+
+        $rawBody = (string) $request->getContent();
+        $signature = (string) $request->header('X-Razorpay-Signature', '');
+        if (!$this->razorpay->verifyWebhookSignature($rawBody, $signature)) {
+            Log::warning('Rejected Razorpay webhook with invalid or missing signature.');
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid webhook signature.',
+            ], 401);
+        }
+
+        $payload = json_decode($rawBody, true);
+        if (!is_array($payload)) {
+            return response()->json(['status' => 'error', 'message' => 'Invalid JSON payload.'], 400);
+        }
+
+        $event = strtolower((string) ($payload['event'] ?? ''));
+        if (!in_array($event, ['payment.captured', 'order.paid'], true)) {
+            return response()->json(['status' => 'ignored', 'event' => $event], 200);
+        }
+
+        $paymentEntity = $payload['payload']['payment']['entity'] ?? [];
+        $orderEntity = $payload['payload']['order']['entity'] ?? [];
+        $paymentId = trim((string) ($paymentEntity['id'] ?? ''));
+        $orderId = trim((string) ($paymentEntity['order_id'] ?? ($orderEntity['id'] ?? '')));
+
+        if ($paymentId === '' || $orderId === '') {
+            return response()->json(['status' => 'ignored', 'reason' => 'missing_ids'], 200);
+        }
+
+        if (Enrollment::where('order_id', $paymentId)->exists()) {
+            return response()->json(['status' => 'already_processed'], 200);
+        }
+
+        try {
+            $order = $this->razorpay->fetchOrder($orderId);
+            $payment = $this->razorpay->fetchPayment($paymentId);
+        } catch (\Throwable $e) {
+            Log::error('Razorpay webhook API verification failed', [
+                'order_id' => $orderId,
+                'payment_id' => $paymentId,
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json(['status' => 'error', 'message' => 'Upstream verification failed.'], 502);
+        }
+
+        $notes = $order['notes'] ?? [];
+        $user = User::find((int) ($notes['user_id'] ?? 0));
+        $course = MyClass::find((int) ($notes['course_id'] ?? 0));
+        if (!$user || !$course) {
+            return response()->json(['status' => 'ignored', 'reason' => 'user_or_course_not_found'], 200);
+        }
+
+        if ($this->payRepo->getActiveEnrollment($user->id, $course->id)) {
+            return response()->json(['status' => 'already_enrolled'], 200);
+        }
+
+        $verified = $this->verifyAuthoritativeOrderAndPayment($user, $course, $order, $payment, $orderId, $paymentId);
+        if (isset($verified['error'])) {
+            return response()->json(['status' => 'error', 'message' => $verified['error']['message']], $verified['error']['code']);
+        }
+
+        $batch = Section::where('my_class_id', $course->id)->first();
+        return $this->finalizeEnrollmentTransaction($user, $course, $batch, $verified['pricing'], $paymentId, 'payment_done', false);
+    }
+
+    /**
+     * Validate fetched Razorpay order + payment records strictly against server-side pricing and ownership.
+     */
+    protected function verifyAuthoritativeOrderAndPayment(
+        User $user,
+        MyClass $course,
+        array $order,
+        array $payment,
+        string $orderId,
+        string $paymentId,
+        ?string $fallbackBillingCycle = null
+    ): array {
         $notes = $order['notes'] ?? [];
         if (($notes['user_id'] ?? '') !== (string) $user->id || ($notes['course_id'] ?? '') !== (string) $course->id) {
             Log::warning('Razorpay order ownership or course mismatch rejected', [
@@ -349,26 +459,19 @@ class EnrollmentController extends Controller
                 'order_id' => $orderId,
             ]);
 
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Order ownership or course mismatch.',
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => 'Order ownership or course mismatch.']];
         }
 
-        // Recompute expected pricing using the exact coins/coupon/billing cycle bound to the Razorpay order
         try {
             $authoritativePricing = $this->razorpay->calculateCheckoutPricing(
                 $user,
                 $course,
                 ($notes['use_coins'] ?? '0') === '1',
                 !empty($notes['coupon_code']) ? $notes['coupon_code'] : null,
-                !empty($notes['billing_cycle']) ? $notes['billing_cycle'] : ($validated['billing_cycle'] ?? RazorpayService::BILLING_MONTHLY)
+                !empty($notes['billing_cycle']) ? $notes['billing_cycle'] : ($fallbackBillingCycle ?? RazorpayService::BILLING_MONTHLY)
             );
         } catch (\InvalidArgumentException $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage(),
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => $e->getMessage()]];
         }
 
         if (($payment['order_id'] ?? '') !== $orderId) {
@@ -378,10 +481,7 @@ class EnrollmentController extends Controller
                 'payment_id' => $paymentId,
             ]);
 
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Payment does not match the created order.',
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => 'Payment does not match the created order.']];
         }
 
         $expectedCurrency = $authoritativePricing['currency'];
@@ -396,10 +496,7 @@ class EnrollmentController extends Controller
                 'payment_id' => $paymentId,
             ]);
 
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Payment currency mismatch.',
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => 'Payment currency mismatch.']];
         }
 
         $expectedPaise = $authoritativePricing['payable_paise'];
@@ -411,19 +508,13 @@ class EnrollmentController extends Controller
                 'payment_id' => $paymentId,
             ]);
 
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Payment amount mismatch detected.',
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => 'Payment amount mismatch detected.']];
         }
 
         $paymentStatus = strtolower((string) ($payment['status'] ?? ''));
         if ($paymentStatus === 'failed') {
             $reason = $payment['error_description'] ?? 'Transaction declined.';
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Payment failed: ' . $reason,
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => 'Payment failed: ' . $reason]];
         }
 
         if ($paymentStatus !== 'captured') {
@@ -432,13 +523,10 @@ class EnrollmentController extends Controller
                 'status' => $paymentStatus,
             ]);
 
-            return response()->json([
-                'status' => 'error',
-                'message' => "Payment status is '{$paymentStatus}' and not captured yet. Enrollment activates only after capture.",
-            ], 422);
+            return ['error' => ['code' => 422, 'message' => "Payment status is '{$paymentStatus}' and not captured yet. Enrollment activates only after capture."]];
         }
 
-        return $this->finalizeEnrollmentTransaction($user, $course, $batch, $authoritativePricing, $paymentId, 'payment_done');
+        return ['pricing' => $authoritativePricing];
     }
 
     /**
@@ -450,7 +538,8 @@ class EnrollmentController extends Controller
         ?Section $batch,
         array $pricing,
         string $referenceId,
-        string $notifyType
+        string $notifyType,
+        bool $flashSession = true
     ) {
         try {
             DB::transaction(function () use ($user, $course, $batch, $pricing, $referenceId) {
@@ -521,14 +610,16 @@ class EnrollmentController extends Controller
             ], 422);
         }
 
-        if ($notifyType === 'course_enrolled') {
-            session()->flash('notify_type', 'course_enrolled');
-            session()->flash('notify_title', 'Mabroor! Course Enrolled');
-            session()->flash('notify_msg', 'SubhanAllah! You have successfully enrolled in <b>' . e($course->name) . '</b>. Your classroom and Sanad portal are ready.');
-        } else {
-            session()->flash('notify_type', 'payment_done');
-            session()->flash('notify_title', 'Alhamdulillah! Payment Received');
-            session()->flash('notify_msg', 'Your payment of ₹' . number_format($pricing['payable'], 2) . ' for <b>' . e($course->name) . '</b> was received successfully. Order Ref: #' . e($referenceId));
+        if ($flashSession && $requestHasSession = ($this->requestHasSessionSafe())) {
+            if ($notifyType === 'course_enrolled') {
+                session()->flash('notify_type', 'course_enrolled');
+                session()->flash('notify_title', 'Mabroor! Course Enrolled');
+                session()->flash('notify_msg', 'SubhanAllah! You have successfully enrolled in <b>' . e($course->name) . '</b>. Your classroom and Sanad portal are ready.');
+            } else {
+                session()->flash('notify_type', 'payment_done');
+                session()->flash('notify_title', 'Alhamdulillah! Payment Received');
+                session()->flash('notify_msg', 'Your payment of ₹' . number_format($pricing['payable'], 2) . ' for <b>' . e($course->name) . '</b> was received successfully. Order Ref: #' . e($referenceId));
+            }
         }
 
         return response()->json([
@@ -536,6 +627,15 @@ class EnrollmentController extends Controller
             'message' => 'Enrollment confirmed!',
             'redirect_url' => route('enrollments.my_courses'),
         ]);
+    }
+
+    protected function requestHasSessionSafe(): bool
+    {
+        try {
+            return request()->hasSession();
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**

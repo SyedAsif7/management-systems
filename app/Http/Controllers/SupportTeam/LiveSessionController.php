@@ -227,18 +227,48 @@ class LiveSessionController extends Controller
     }
 
     /**
-     * Smart Deep Linking route for Web and Mobile
+     * Smart Deep Linking route for Web and Mobile (requires authenticated enrolled member or staff)
      */
     public function smartJoin(Request $request, $room_id)
     {
+        $user = Auth::user();
+        $isStaff = $user && in_array($user->user_type, ['admin', 'super_admin', 'teacher'], true);
+
         $session = LiveSession::where('live_room_id', $room_id)->latest('session_date')->first();
+        $section = $session && $session->section_id
+            ? Section::with('my_class')->find($session->section_id)
+            : Section::with('my_class')->where('live_room_id', $room_id)->first();
+
+        if (!$isStaff) {
+            if (!$user || !$section) {
+                abort(403, 'You are not authorized to access this live classroom.');
+            }
+
+            $enrolled = \App\Models\Enrollment::where('student_id', $user->id)
+                ->whereIn('status', ['active', 'completed', 'scholarship'])
+                ->where(function ($q) use ($section) {
+                    $q->where('section_id', $section->id);
+                    if ($section->my_class_id) {
+                        $q->orWhere('my_class_id', $section->my_class_id);
+                    }
+                })
+                ->exists();
+
+            if (!$enrolled) {
+                return redirect()->route('live_sessions.index')
+                    ->with('flash_danger', 'Please enroll in this course to join the live halqa.');
+            }
+
+            if (!$session || $session->status !== 'live') {
+                return redirect()->route('live_sessions.index')
+                    ->with('flash_danger', 'Join Class is only enabled while the class is live.');
+            }
+        }
+
         if (!$session) {
-            $section = Section::where('live_room_id', $room_id)->first();
             $title = $section && $section->my_class
                 ? $section->my_class->name . ' — Live Halqa'
-                : ($room_id === 'altaqwa-tajweed-practice'
-                    ? 'Tajweed Practice — Live Halqa'
-                    : 'AL-TAQWA Live Halqa (' . $room_id . ')');
+                : 'AL-TAQWA Live Halqa (' . $room_id . ')';
 
             $session = new LiveSession([
                 'title' => $title,

@@ -30,14 +30,16 @@ Route::get('/faq', function () {
     return redirect()->to(url('/#faq'));
 })->name('public.faq');
 
-// Public Frontend CRM & Coupon APIs
-Route::post('/api/enquiry/submit', 'SupportTeam\CustomerController@submitPublicEnquiry')->name('public.enquiry.submit');
-Route::post('/api/leads/log', 'SupportTeam\CustomerController@logPublicLead')->name('public.leads.log');
-Route::post('/api/coupons/apply', 'SupportTeam\CouponController@applyCheckout')->name('public.coupons.apply');
+// Public Frontend CRM & Coupon APIs (CSRF-protected & rate-limited)
+Route::group(['middleware' => 'throttle:15,1'], function () {
+    Route::post('/api/enquiry/submit', 'SupportTeam\CustomerController@submitPublicEnquiry')->name('public.enquiry.submit');
+    Route::post('/api/leads/log', 'SupportTeam\CustomerController@logPublicLead')->name('public.leads.log');
+    Route::post('/api/coupons/apply', 'SupportTeam\CouponController@applyCheckout')->name('public.coupons.apply');
+});
 
 // Simple Zikr & Durood Community Sanctuary
 Route::get('/zikr-durood', 'ZikrController@index')->name('storefront.zikr_durood');
-Route::post('/zikr-durood/submit', 'ZikrController@submit')->name('storefront.zikr_submit');
+Route::post('/zikr-durood/submit', 'ZikrController@submit')->middleware('throttle:30,1')->name('storefront.zikr_submit');
 
 // Taqwa Coins Community Leaderboard
 Route::get('/leaderboard', 'CoinLeaderboardController@index')->name('storefront.leaderboard');
@@ -55,8 +57,7 @@ Route::get('/media/r2/{folder}/{filename}', function ($folder, $filename) {
     'filename' => '[A-Za-z0-9._-]+',
 ])->name('media.r2');
 
-// Smart Mobile & Web Halqa Deep Linking
-Route::get('/join/{room_id}', 'SupportTeam\LiveSessionController@smartJoin')->name('live_sessions.smart_join');
+// Smart Mobile & Web Halqa Deep Linking (Authenticated & enrollment-checked below)
 
 // Progressive Web App (PWA) Manifest & Service Worker
 Route::get('/manifest.json', function () {
@@ -81,20 +82,22 @@ Route::get('/terms-of-use', 'HomeController@terms_of_use')->name('terms_of_use')
 Auth::routes();
 Route::get('/logout', 'Auth\LoginController@logout');
 
-// Email OTP Authentication Routes (Login, Signup, Forgot Password)
-Route::group(['prefix' => 'auth/otp'], function () {
+// Email OTP Authentication Routes (Login, Signup, Forgot Password — rate-limited)
+Route::group(['prefix' => 'auth/otp', 'middleware' => 'throttle:10,1'], function () {
     Route::post('/send', 'Auth\OtpAuthController@sendOtp')->name('otp.send');
     Route::post('/verify-login', 'Auth\OtpAuthController@verifyLogin')->name('otp.verify_login');
     Route::post('/verify-signup', 'Auth\OtpAuthController@verifySignup')->name('otp.verify_signup');
     Route::post('/verify-forgot-password', 'Auth\OtpAuthController@verifyForgotPassword')->name('otp.verify_forgot_password');
 });
-Route::post('/auth/quick-enroll-auth', 'Auth\OtpAuthController@quickEnrollAuth')->name('auth.quick_enroll');
+Route::post('/auth/quick-enroll-auth', 'Auth\OtpAuthController@quickEnrollAuth')->middleware('throttle:10,1')->name('auth.quick_enroll');
 Route::get('/home', function () {
     return redirect()->route('dashboard');
 })->name('home.redirect');
 
 // Authenticated Learning Platform
 Route::group(['middleware' => 'auth'], function () {
+
+    Route::get('/join/{room_id}', 'SupportTeam\LiveSessionController@smartJoin')->name('live_sessions.smart_join');
 
     Route::get('/dashboard', 'HomeController@dashboard')->name('dashboard');
 
@@ -112,8 +115,8 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/', 'EnrollmentController@index')->name('enrollments.index');
             Route::get('my_courses', 'EnrollmentController@index')->name('enrollments.my_courses');
             Route::get('checkout/{slug}', 'EnrollmentController@checkout')->name('enrollments.checkout');
-            Route::post('create_order', 'EnrollmentController@createOrder')->name('enrollments.create_order');
-            Route::post('capture_razorpay', 'EnrollmentController@captureRazorpay')->name('enrollments.capture_razorpay');
+            Route::post('create_order', 'EnrollmentController@createOrder')->middleware('throttle:20,1')->name('enrollments.create_order');
+            Route::post('capture_razorpay', 'EnrollmentController@captureRazorpay')->middleware('throttle:20,1')->name('enrollments.capture_razorpay');
             Route::get('refund_queue', 'EnrollmentController@refundQueue')->name('enrollments.refund_queue')->middleware('teamAccount');
             Route::post('process_refund/{enrollment_id}', 'EnrollmentController@processRefund')->name('enrollments.process_refund')->middleware('teamAccount');
         });

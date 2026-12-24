@@ -11,10 +11,18 @@ use Illuminate\Support\Facades\Auth;
 class LiveClassApiController extends Controller
 {
     /**
-     * Get live session details for a specific batch / room
+     * Get live session details for a specific batch / room (locked to enrolled students, staff, or API key)
      */
-    public function batchLive($room_id)
+    public function batchLive(Request $request, $room_id)
     {
+        $user = Auth::user();
+        $isApiKey = (bool) $request->attributes->get('api_key_authenticated', false);
+        $isStaff = $user && in_array($user->user_type, ['admin', 'super_admin', 'teacher'], true);
+
+        if (!$user && !$isApiKey) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized.'], 401);
+        }
+
         $session = LiveSession::where('live_room_id', $room_id)
             ->orWhereHas('section', function ($q) use ($room_id) {
                 $q->where('live_room_id', $room_id);
@@ -23,9 +31,29 @@ class LiveClassApiController extends Controller
             ->latest('session_date')
             ->first();
 
+        $section = $session && $session->section
+            ? $session->section
+            : Section::where('live_room_id', $room_id)->with(['my_class', 'teacher'])->first();
+
+        if ($user && !$isStaff && !$isApiKey) {
+            if (!$section) {
+                return response()->json(['success' => false, 'message' => 'Forbidden.'], 403);
+            }
+            $enrolled = \App\Models\Enrollment::where('student_id', $user->id)
+                ->whereIn('status', ['active', 'completed', 'scholarship'])
+                ->where(function ($q) use ($section) {
+                    $q->where('section_id', $section->id);
+                    if ($section->my_class_id) {
+                        $q->orWhere('my_class_id', $section->my_class_id);
+                    }
+                })
+                ->exists();
+            if (!$enrolled) {
+                return response()->json(['success' => false, 'message' => 'Enrollment required for this Halqa.'], 403);
+            }
+        }
+
         if (!$session) {
-            // Check if section exists with this room id
-            $section = Section::where('live_room_id', $room_id)->with(['my_class', 'teacher'])->first();
             if ($section) {
                 return response()->json([
                     'success' => true,
@@ -75,34 +103,47 @@ class LiveClassApiController extends Controller
     }
 
     /**
-     * Get upcoming and live halqas for student
+     * Get upcoming and live halqas for authenticated student or staff/API key
      */
     public function studentHalqas(Request $request)
     {
         $user = Auth::user();
-        if (!$user) {
-            // Return public featured upcoming sessions
-            $sessions = LiveSession::with(['section.my_class', 'section.teacher'])
-                ->orderBy('session_date', 'asc')
-                ->take(10)
-                ->get();
-        } else {
-            // User enrollments
-            $sectionIds = \App\Models\Enrollment::where('student_id', $user->id)
-                ->pluck('section_id')
-                ->filter()
-                ->toArray();
+        $isApiKey = (bool) $request->attributes->get('api_key_authenticated', false);
 
-            $sessions = LiveSession::where(function ($q) use ($sectionIds) {
+        if (!$user && !$isApiKey) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized.'], 401);
+        }
+
+        if ($user && !in_array($user->user_type, ['admin', 'super_admin', 'teacher'], true)) {
+            $enrollments = \App\Models\Enrollment::where('student_id', $user->id)
+                ->whereIn('status', ['active', 'completed', 'scholarship'])
+                ->get(['section_id', 'my_class_id']);
+            $sectionIds = $enrollments->pluck('section_id')->filter()->all();
+            $courseIds = $enrollments->pluck('my_class_id')->filter()->all();
+
+            if (empty($sectionIds) && empty($courseIds)) {
+                return response()->json(['success' => true, 'count' => 0, 'data' => []]);
+            }
+
+            $sessions = LiveSession::where(function ($q) use ($sectionIds, $courseIds) {
                 if (!empty($sectionIds)) {
                     $q->whereIn('section_id', $sectionIds);
                 }
-                $q->orWhere('status', 'live');
+                if (!empty($courseIds)) {
+                    $q->orWhereHas('section', function ($sq) use ($courseIds) {
+                        $sq->whereIn('my_class_id', $courseIds);
+                    });
+                }
             })
             ->with(['section.my_class', 'section.teacher'])
             ->orderBy('session_date', 'asc')
             ->take(15)
             ->get();
+        } else {
+            $sessions = LiveSession::with(['section.my_class', 'section.teacher'])
+                ->orderBy('session_date', 'asc')
+                ->take(15)
+                ->get();
         }
 
         $formatted = $sessions->map(function ($s) {

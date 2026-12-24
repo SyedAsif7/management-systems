@@ -138,6 +138,26 @@ class RazorpayService
         return is_string($secret) && trim($secret) !== '' ? trim($secret) : null;
     }
 
+    public function getWebhookSecret(): ?string
+    {
+        $secret = config('services.razorpay.webhook_secret');
+        return is_string($secret) && trim($secret) !== '' ? trim($secret) : null;
+    }
+
+    /**
+     * Verify Razorpay server-to-server Webhook X-Razorpay-Signature HMAC-SHA256.
+     */
+    public function verifyWebhookSignature(string $rawPayload, string $signature): bool
+    {
+        $secret = $this->getWebhookSecret();
+        if (!$secret || $rawPayload === '' || trim($signature) === '') {
+            return false;
+        }
+
+        $expected = hash_hmac('sha256', $rawPayload, $secret);
+        return hash_equals($expected, trim($signature));
+    }
+
     public function getCurrency(): string
     {
         $currency = config('services.razorpay.currency', 'INR');
