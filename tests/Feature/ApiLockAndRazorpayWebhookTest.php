@@ -319,4 +319,30 @@ class ApiLockAndRazorpayWebhookTest extends TestCase
         $replay->assertStatus(200)->assertJson(['status' => 'already_processed']);
         $this->assertEquals(1, Enrollment::where('order_id', 'pay_Webhook99')->count());
     }
+
+    public function test_razorpay_webhook_get_status_and_vercel_path_preservation()
+    {
+        $this->get('/api/webhooks/razorpay')
+            ->assertStatus(200)
+            ->assertJson([
+                'status' => 'active',
+                'endpoint' => 'razorpay_webhook',
+                'method' => 'POST',
+            ]);
+
+        $origServer = $_SERVER;
+        try {
+            $_SERVER['SCRIPT_NAME'] = '/index.php';
+            $_SERVER['PHP_SELF'] = '/index.php';
+            $_SERVER['SCRIPT_FILENAME'] = base_path('public/index.php');
+            $_SERVER['REQUEST_URI'] = '/api/webhooks/razorpay';
+            $_SERVER['REQUEST_METHOD'] = 'POST';
+
+            $req = \Illuminate\Http\Request::capture();
+            $this->assertSame('', $req->getBaseUrl());
+            $this->assertSame('/api/webhooks/razorpay', $req->getPathInfo());
+        } finally {
+            $_SERVER = $origServer;
+        }
+    }
 }

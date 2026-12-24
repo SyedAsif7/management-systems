@@ -10,6 +10,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Razorpay Server-to-Server Webhook (Authenticated strictly via X-Razorpay-Signature HMAC-SHA256)
+Route::get('/webhooks/razorpay', function () {
+    return response()->json([
+        'status' => 'active',
+        'endpoint' => 'razorpay_webhook',
+        'method' => 'POST',
+    ], 200);
+})->name('webhooks.razorpay.status');
+
 Route::post('/webhooks/razorpay', 'SupportTeam\EnrollmentController@handleRazorpayWebhook')
     ->middleware('throttle:60,1')
     ->name('webhooks.razorpay');

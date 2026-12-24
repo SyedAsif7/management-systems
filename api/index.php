@@ -83,6 +83,14 @@ if (!$storageInitialized) {
     $storageInitialized = true;
 }
 
+// Prevent Symfony/Laravel from treating Vercel's /api/index.php as basePath="/api" and stripping /api from /api/* routes
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+if (isset($_SERVER['SCRIPT_FILENAME'])) {
+    $_SERVER['ORIG_SCRIPT_FILENAME'] = $_SERVER['SCRIPT_FILENAME'];
+}
+$_SERVER['SCRIPT_FILENAME'] = __DIR__ . '/../public/index.php';
+
 // Forward to standard Laravel public entry point
 try {
     require __DIR__ . '/../public/index.php';
