@@ -891,4 +891,31 @@ class RazorpayCheckoutSecurityTest extends TestCase
         $this->assertEquals(1, $yearlyAttempt['months']);
         $this->assertEquals('One-Time Course Fee', $yearlyAttempt['label']);
     }
+
+    public function test_coin_redemption_toggle_defaults_off_and_preserves_razorpay_minimum_one_rupee()
+    {
+        // Even with 1000 coins available, checkout starts with Redeem Taqwa Coins OFF
+        $res = $this->actingAs($this->student)->get(route('enrollments.checkout', $this->course->slug));
+        $res->assertStatus(200);
+        $html = $res->getContent();
+        $this->assertStringContainsString('id="redeemCoinsSwitch" autocomplete="off">', $html);
+        $this->assertStringNotContainsString('id="redeemCoinsSwitch" checked', $html);
+        $this->assertStringContainsString('let isCoinRedeemed = false;', $html);
+        $this->assertStringContainsString('Pay ₹1,000.00 via Razorpay', $html);
+
+        // If coin discount would drop a ₹1 course to ₹0.80 (< ₹1 Razorpay minimum), keep ₹1.00
+        $oneRupeeCourse = MyClass::create([
+            'name' => 'One Rupee Test Course',
+            'slug' => 'one-rupee-test-course',
+            'fee_type' => 'one_time',
+            'selling_price' => 1.00,
+            'is_published' => true,
+        ]);
+
+        $razorpay = app(\App\Services\RazorpayService::class);
+        $pricing = $razorpay->calculateCheckoutPricing($this->student, $oneRupeeCourse, true, '', 'monthly');
+        $this->assertEquals(1.00, $pricing['payable']);
+        $this->assertSame(100, $pricing['payable_paise']);
+        $this->assertSame(0, $pricing['coins_used']);
+    }
 }

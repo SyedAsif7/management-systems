@@ -14,7 +14,8 @@
     $defaultPlan = $plans[$defaultCycle];
     $defaultCoinInfo = $planCoins[$defaultCycle];
     $coinActive = isset($coinsBalance) && $coinsBalance > 0 && ($defaultCoinInfo['discount_amount'] ?? 0) > 0;
-    $initialPayable = $coinActive ? $defaultCoinInfo['final_price'] : $defaultPlan['plan_price'];
+    // Always keep Taqwa Coins switch OFF by default on checkout load
+    $initialPayable = $defaultPlan['plan_price'];
 @endphp
 
 <style>
@@ -563,7 +564,7 @@
                         </div>
                     </div>
                     <div class="custom-control custom-switch co-switch-wrap">
-                        <input type="checkbox" class="custom-control-input" id="redeemCoinsSwitch" checked>
+                        <input type="checkbox" class="custom-control-input" id="redeemCoinsSwitch" autocomplete="off">
                         <label class="custom-control-label co-switch-label" id="redeemCoinsSwitchLabel" for="redeemCoinsSwitch">
                             -₹{{ number_format($defaultCoinInfo['discount_amount'], 2) }}
                         </label>
@@ -611,7 +612,7 @@
             </div>
 
             @if(isset($defaultCoinInfo) && $defaultCoinInfo['discount_amount'] > 0)
-                <div class="co-line co-line-discount" id="coinDiscountRow">
+                <div class="co-line co-line-discount" id="coinDiscountRow" style="display: none;">
                     <span class="co-line-label">
                         @include('partials.coin_icon', ['size' => 15])
                         <span id="coinUsedLabel">Taqwa Coins ({{ $defaultCoinInfo['coins_used'] }})</span>
@@ -679,7 +680,7 @@
     let selectedBillingCycle = '{{ $defaultCycle }}';
     let basePrice = parseFloat((billingPlansData[selectedBillingCycle] || {}).plan_price || 0);
     let coinDiscountAmount = parseFloat((planCoinDiscountsData[selectedBillingCycle] || {}).discount_amount || 0);
-    let isCoinRedeemed = {{ ($coinActive ?? false) ? 'true' : 'false' }};
+    let isCoinRedeemed = false;
     let couponDiscount = 0;
     let appliedCouponCode = '';
     let currentPayable = 0;
@@ -688,8 +689,12 @@
     function calculatePricing() {
         const effectiveCoupon = Math.min(basePrice, Math.max(0, couponDiscount));
         const afterCoupon = Math.max(0, basePrice - effectiveCoupon);
-        const effectiveCoin = isCoinRedeemed ? Math.min(coinDiscountAmount, afterCoupon) : 0;
-        const payable = Math.max(0, afterCoupon - effectiveCoin);
+        let effectiveCoin = isCoinRedeemed ? Math.min(coinDiscountAmount, afterCoupon) : 0;
+        let payable = Math.max(0, afterCoupon - effectiveCoin);
+        if (afterCoupon >= 1.0 && payable > 0 && payable < 1.0) {
+            effectiveCoin = Math.max(0, Math.round((afterCoupon - 1.0) * 100) / 100);
+            payable = Math.max(0, Math.round((afterCoupon - effectiveCoin) * 100) / 100);
+        }
 
         return {
             effectiveCoin: effectiveCoin,
@@ -812,6 +817,12 @@
 
     const coinSwitch = document.getElementById('redeemCoinsSwitch');
     if (coinSwitch) {
+        coinSwitch.checked = false;
+        isCoinRedeemed = false;
+        const initDiscountRow = document.getElementById('coinDiscountRow');
+        if (initDiscountRow) initDiscountRow.style.display = 'none';
+        updateTotalUI();
+
         coinSwitch.addEventListener('change', function() {
             isCoinRedeemed = this.checked;
             const discountRow = document.getElementById('coinDiscountRow');

@@ -213,6 +213,11 @@ class RazorpayService
             if ($availableCoins > 0) {
                 $rawCoin = CoinService::calculateDiscount($availableCoins, $basePrice);
                 $cappedDiscount = min((float) $rawCoin['discount_amount'], $afterCoupon);
+                // Keep payable at Razorpay's minimum ₹1.00 if coin discount doesn't cover 100%
+                $tentativePayable = round($afterCoupon - $cappedDiscount, 2);
+                if ($afterCoupon >= 1.0 && $tentativePayable > 0 && $tentativePayable < 1.0) {
+                    $cappedDiscount = max(0.0, round($afterCoupon - 1.0, 2));
+                }
                 $coinsUsed = min($availableCoins, (int) round($cappedDiscount * 10));
                 $coinDiscount = min(round($coinsUsed / 10, 2), $afterCoupon);
             }
