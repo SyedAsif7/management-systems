@@ -13,6 +13,7 @@ class R2StorageService
     protected $bucket;
     protected $region;
     protected $publicUrl;
+    protected $lastError = '';
 
     public function __construct()
     {
@@ -26,8 +27,14 @@ class R2StorageService
         $this->accessKey = trim((string) env('R2_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID', '')));
         $this->secretKey = trim((string) env('R2_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY', '')));
         $this->bucket = trim((string) env('R2_BUCKET', env('AWS_BUCKET', '')));
-        $this->region = trim((string) env('R2_REGION', env('AWS_DEFAULT_REGION', 'auto'))) ?: 'auto';
+        // Cloudflare R2 requires 'auto' (never AWS_DEFAULT_REGION like ap-south-1 used by SES)
+        $this->region = trim((string) env('R2_REGION', 'auto')) ?: 'auto';
         $this->publicUrl = rtrim(trim((string) env('R2_PUBLIC_URL', env('AWS_URL', ''))), '/');
+    }
+
+    public function getLastError(): string
+    {
+        return $this->lastError;
     }
 
     public function isConfigured(): bool
@@ -89,6 +96,7 @@ class R2StorageService
         $url = $this->endpoint . $canonicalUri;
 
         try {
+            $this->lastError = '';
             $client = new Client(['timeout' => 30]);
             $response = $client->request('PUT', $url, [
                 'headers' => [
@@ -102,7 +110,8 @@ class R2StorageService
             ]);
             return $response->getStatusCode() >= 200 && $response->getStatusCode() < 300;
         } catch (\Throwable $e) {
-            \Log::error('Cloudflare R2 upload failed: ' . $e->getMessage());
+            $this->lastError = $e->getMessage();
+            \Log::error('Cloudflare R2 upload failed: ' . $this->lastError);
             return false;
         }
     }

@@ -126,6 +126,7 @@ class R2StorageAndRetentionTest extends TestCase
         putenv('R2_SECRET_ACCESS_KEY=testsecretkey');
         putenv('R2_BUCKET=altaqwa-media');
         putenv('R2_PUBLIC_URL=https://cdn.altaqwauniversity.com');
+        putenv('AWS_DEFAULT_REGION=ap-south-1');
 
         try {
             $r2 = new R2StorageService();
@@ -136,6 +137,8 @@ class R2StorageAndRetentionTest extends TestCase
             ]);
             $this->assertStringStartsWith('https://demoaccount123.r2.cloudflarestorage.com/altaqwa-media/store_pdfs/lesson.pdf?', $signed);
             $this->assertStringContainsString('X-Amz-Algorithm=AWS4-HMAC-SHA256', $signed);
+            $this->assertStringContainsString('%2Fauto%2Fs3%2Faws4_request', $signed);
+            $this->assertStringNotContainsString('ap-south-1', $signed);
             $this->assertStringContainsString('X-Amz-Expires=300', $signed);
             $this->assertStringContainsString('X-Amz-Signature=', $signed);
 
@@ -149,6 +152,7 @@ class R2StorageAndRetentionTest extends TestCase
             putenv('R2_SECRET_ACCESS_KEY');
             putenv('R2_BUCKET');
             putenv('R2_PUBLIC_URL');
+            putenv('AWS_DEFAULT_REGION');
         }
     }
 

@@ -72,7 +72,12 @@ class CoinStoreController extends Controller
 
             if ($r2->isConfigured()) {
                 if (!$r2->putUploadedFile($uploadedFile, $r2Key)) {
-                    return back()->withErrors(['pdf_file' => 'Failed to upload product file to Cloudflare R2 storage. Please verify R2 credentials.'])->withInput();
+                    $detail = $r2->getLastError();
+                    $errMsg = 'Failed to upload product file to Cloudflare R2 storage.';
+                    if ($detail !== '') {
+                        $errMsg .= ' (' . Str::limit($detail, 140) . ')';
+                    }
+                    return back()->withErrors(['pdf_file' => $errMsg])->withInput();
                 }
                 $storedRelativePath = 'r2:' . $r2Key;
             } else {
