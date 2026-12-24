@@ -38,6 +38,7 @@ class MyClassController extends Controller
             $data['slug'] = Str::slug($req->name);
         }
         $data['is_published'] = $req->has('is_published') ? (bool) $req->is_published : true;
+        $data['has_marksheet'] = $req->boolean('has_marksheet');
 
         $mc = $this->my_class->create($data);
 
@@ -69,6 +70,7 @@ class MyClassController extends Controller
             $data['slug'] = Str::slug($req->name);
         }
         $data['is_published'] = $req->has('is_published') ? (bool) $req->is_published : false;
+        $data['has_marksheet'] = $req->boolean('has_marksheet');
 
         $this->my_class->update($id, $data);
 

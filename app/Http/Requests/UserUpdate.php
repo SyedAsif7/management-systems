@@ -26,6 +26,7 @@ class UserUpdate extends FormRequest
 
         return [
             'name' => 'required|string|min:2|max:100',
+            'parent_name' => 'sometimes|nullable|string|min:2|max:150',
             'username' => [
                 'sometimes',
                 'nullable',

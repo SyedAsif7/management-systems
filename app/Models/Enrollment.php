@@ -16,6 +16,8 @@ class Enrollment extends Eloquent
         'amount_paid',
         'fee_type',
         'status', // active, expired, completed, scholarship
+        'marksheet_marks',
+        'completed_at',
         'valid_until',
         'eligible_for_refund',
         'refund_status', // none, requested, processed, declined
@@ -25,6 +27,8 @@ class Enrollment extends Eloquent
         'amount_paid' => 'float',
         'eligible_for_refund' => 'boolean',
         'valid_until' => 'date',
+        'completed_at' => 'datetime',
+        'marksheet_marks' => 'array',
     ];
 
     public function student()

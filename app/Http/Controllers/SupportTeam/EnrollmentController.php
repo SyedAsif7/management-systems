@@ -652,4 +652,70 @@ class EnrollmentController extends Controller
         $this->payRepo->markRefundProcessed($id);
         return back()->with('flash_success', 'Refund marked as processed successfully!');
     }
+
+    /**
+     * Save teacher/admin manual subject-wise marksheet & completion status for an enrollment.
+     */
+    public function saveMarksheet(Request $request, $enrollment_id)
+    {
+        $enrollment = Enrollment::with(['student', 'course'])->findOrFail($enrollment_id);
+
+        $validated = $request->validate([
+            'status' => 'nullable|in:active,completed,scholarship,expired',
+            'subjects' => 'nullable|array|max:30',
+            'subjects.*' => 'nullable|string|max:180',
+            'max_marks' => 'nullable|array|max:30',
+            'max_marks.*' => 'nullable|numeric|min:1|max:1000',
+            'obtained_marks' => 'nullable|array|max:30',
+            'obtained_marks.*' => 'nullable|numeric|min:0|max:1000',
+        ]);
+
+        $subjects = $validated['subjects'] ?? [];
+        $maxArr = $validated['max_marks'] ?? [];
+        $obtArr = $validated['obtained_marks'] ?? [];
+        $entries = [];
+
+        foreach ($subjects as $idx => $rawName) {
+            $name = trim((string) $rawName);
+            if ($name === '') {
+                continue;
+            }
+            $max = isset($maxArr[$idx]) && is_numeric($maxArr[$idx]) ? (float) $maxArr[$idx] : 100.0;
+            $max = max(1.0, $max);
+            $obt = isset($obtArr[$idx]) && is_numeric($obtArr[$idx]) ? (float) $obtArr[$idx] : 0.0;
+            $obt = max(0.0, min($max, $obt));
+
+            $pct = round(($obt / $max) * 100, 1);
+            $grade = $pct >= 90 ? 'A+'
+                : ($pct >= 80 ? 'A'
+                : ($pct >= 70 ? 'B+'
+                : ($pct >= 60 ? 'B'
+                : ($pct >= 50 ? 'C'
+                : ($pct >= 40 ? 'Pass' : 'Fail')))));
+
+            $entries[] = [
+                'subject' => $name,
+                'max_marks' => $max,
+                'obtained_marks' => $obt,
+                'percentage' => $pct,
+                'grade' => $grade,
+            ];
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('enrollments', 'marksheet_marks')) {
+            $enrollment->marksheet_marks = $entries;
+        }
+
+        if (!empty($validated['status'])) {
+            $enrollment->status = $validated['status'];
+            if ($validated['status'] === 'completed' && \Illuminate\Support\Facades\Schema::hasColumn('enrollments', 'completed_at') && empty($enrollment->completed_at)) {
+                $enrollment->completed_at = now();
+            }
+        }
+
+        $enrollment->save();
+
+        $studentName = $enrollment->student ? $enrollment->student->name : 'Student';
+        return back()->with('flash_success', "Saved marksheet & status for {$studentName} (" . count($entries) . " subjects).");
+    }
 }

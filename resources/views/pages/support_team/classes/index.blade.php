@@ -197,6 +197,17 @@
                                         </select>
                                     </div>
                                 </div>
+
+                                <div class="form-group row">
+                                    <label class="col-lg-3 col-form-label font-weight-semibold">Official Marksheet</label>
+                                    <div class="col-lg-9">
+                                        <select class="form-control select" name="has_marksheet">
+                                            <option value="0">Certificate Only (No Marksheet Page)</option>
+                                            <option value="1">Certificate + Marksheet (Page 2 — For 6-Mo / 1-Yr / 4-Yr Courses)</option>
+                                        </select>
+                                        <small class="form-text text-muted">Optional: enable for long-term programs so a student marksheet attaches below the Sanad.</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 

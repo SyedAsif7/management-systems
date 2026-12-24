@@ -117,6 +117,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('checkout/{slug}', 'EnrollmentController@checkout')->name('enrollments.checkout');
             Route::post('create_order', 'EnrollmentController@createOrder')->middleware('throttle:20,1')->name('enrollments.create_order');
             Route::post('capture_razorpay', 'EnrollmentController@captureRazorpay')->middleware('throttle:20,1')->name('enrollments.capture_razorpay');
+            Route::post('{enrollment_id}/marksheet', 'EnrollmentController@saveMarksheet')->name('enrollments.save_marksheet')->middleware('teamSAT');
             Route::get('refund_queue', 'EnrollmentController@refundQueue')->name('enrollments.refund_queue')->middleware('teamAccount');
             Route::post('process_refund/{enrollment_id}', 'EnrollmentController@processRefund')->name('enrollments.process_refund')->middleware('teamAccount');
         });

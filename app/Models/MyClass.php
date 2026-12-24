@@ -23,10 +23,12 @@ class MyClass extends Eloquent
         'overview',
         'syllabus',
         'is_published',
+        'has_marksheet',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
+        'has_marksheet' => 'boolean',
         'mrp_price' => 'float',
         'selling_price' => 'float',
         'refund_threshold_percentage' => 'integer',

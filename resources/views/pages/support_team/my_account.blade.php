@@ -254,11 +254,15 @@
                                 <i class="icon-profile mr-1"></i> Personal Information
                             </div>
                             <div class="row">
-                                <div class="col-md-6 form-group">
+                                <div class="col-md-4 form-group">
                                     <label for="name" class="font-weight-semibold">Full Name <span class="text-danger">*</span></label>
                                     <input id="name" name="name" type="text" value="{{ old('name', $my->name) }}" required class="form-control">
                                 </div>
-                                <div class="col-md-6 form-group">
+                                <div class="col-md-4 form-group">
+                                    <label for="parent_name" class="font-weight-semibold">Father's / Parent's Name</label>
+                                    <input id="parent_name" name="parent_name" type="text" value="{{ old('parent_name', $my->parent_name) }}" class="form-control" placeholder="Required for Marksheet / Sanad">
+                                </div>
+                                <div class="col-md-4 form-group">
                                     <label for="username" class="font-weight-semibold">Username</label>
                                     <input id="username" name="username" type="text" value="{{ old('username', $my->username) }}" class="form-control" placeholder="Letters, numbers, dashes">
                                 </div>

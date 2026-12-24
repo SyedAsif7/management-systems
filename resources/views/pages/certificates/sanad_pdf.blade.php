@@ -238,5 +238,234 @@
     </tr>
 </table>
 
+@if(!empty($showMarksheet))
+<div style="page-break-before: always;"></div>
+
+<!-- PAGE 2: OFFICIAL ACADEMIC MARKSHEET -->
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border: 4px solid #C9A35A; background-color: #FFFDF8;">
+    <tr>
+        <td style="padding: 4px;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border: 1.5px solid #063D2E; background-color: #FFFFFF;">
+                <!-- Marksheet Header -->
+                <tr>
+                    <td style="padding: 10px 18px 8px 18px; border-bottom: 1.5px solid #C9A35A; background-color: #FBF8F1;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+                            <tr>
+                                <td width="10%" align="left" valign="middle">
+                                    @if(!empty($logoBase64))
+                                        <img src="{{ $logoBase64 }}" width="44" height="44" alt="AL-TAQWA" style="display: block;">
+                                    @endif
+                                </td>
+                                <td width="62%" align="left" valign="middle">
+                                    <div style="font-size: 8px; font-weight: bold; color: #9F7E3A; letter-spacing: 1.6px; text-transform: uppercase;">
+                                        &#9670; Bismillahir Rahmanir Raheem &#9670;
+                                    </div>
+                                    <div style="font-size: 14px; font-weight: bold; color: #063D2E; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px;">
+                                        AL-TAQWA INSTITUTE OF ISLAMIC STUDIES
+                                    </div>
+                                    <div style="font-size: 8.5px; color: #5F7369; letter-spacing: 1.2px; text-transform: uppercase;">
+                                        Official Academic Marksheet &amp; Statement of Marks
+                                    </div>
+                                </td>
+                                <td width="28%" align="right" valign="middle">
+                                    <div style="display: inline-block; background-color: #063D2E; color: #FFFFFF; font-size: 8.5px; font-weight: bold; padding: 4px 10px; border: 1px solid #C9A35A; letter-spacing: 0.8px; text-transform: uppercase;">
+                                        Transcript &bull; Page 2
+                                    </div>
+                                    <div style="font-size: 8.5px; color: #063D2E; margin-top: 4px;">
+                                        Sanad Ref: <b>{{ $certCode }}</b>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Student Identity, Photo, Parent Name & Address -->
+                <tr>
+                    <td style="padding: 10px 18px 6px 18px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border: 1px solid #D9E2DC; background-color: #FCFDFC;">
+                            <tr>
+                                <td width="84%" valign="top" style="padding: 8px 12px;">
+                                    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+                                        <tr>
+                                            <td width="50%" style="padding: 3px 6px; font-size: 9.5px; color: #2D3748; border-bottom: 1px solid #EDF2F7;">
+                                                <span style="color: #5F7369; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Candidate Name</span><br>
+                                                <b style="color: #063D2E; font-size: 11px;">{{ $studentName }}</b>
+                                            </td>
+                                            <td width="50%" style="padding: 3px 6px; font-size: 9.5px; color: #2D3748; border-bottom: 1px solid #EDF2F7;">
+                                                <span style="color: #5F7369; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Father's / Parent's Name</span><br>
+                                                <b style="color: #063D2E; font-size: 10.5px;">{{ $parentName }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td width="50%" style="padding: 3px 6px; font-size: 9.5px; color: #2D3748; border-bottom: 1px solid #EDF2F7;">
+                                                <span style="color: #5F7369; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Program / Course</span><br>
+                                                <b style="color: #063D2E;">{{ $courseName }}</b>
+                                            </td>
+                                            <td width="50%" style="padding: 3px 6px; font-size: 9.5px; color: #2D3748; border-bottom: 1px solid #EDF2F7;">
+                                                <span style="color: #5F7369; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Student ID &amp; Cohort</span><br>
+                                                <b>{{ $studentCode }}</b> &bull; {{ $cohort }} ({{ $duration }})
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" style="padding: 4px 6px 2px 6px; font-size: 9px; color: #2D3748;">
+                                                <span style="color: #5F7369; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Residential Address</span><br>
+                                                <b>{{ $studentAddress }}</b>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td width="16%" align="center" valign="middle" style="padding: 6px 10px; border-left: 1px solid #D9E2DC; background-color: #FFFDF8;">
+                                    @if(!empty($studentPhotoBase64))
+                                        <div style="border: 2px solid #C9A35A; padding: 2px; background-color: #FFFFFF; display: inline-block;">
+                                            <img src="{{ $studentPhotoBase64 }}" width="70" height="82" alt="{{ $studentName }}" style="display: block; object-fit: cover;">
+                                        </div>
+                                    @else
+                                        <table width="70" height="82" cellpadding="0" cellspacing="0" style="border: 2px solid #C9A35A; background-color: #EDF2F7;">
+                                            <tr>
+                                                <td align="center" valign="middle" style="font-size: 18px; font-weight: bold; color: #063D2E;">
+                                                    {{ strtoupper(substr($studentName, 0, 2)) }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    @endif
+                                    <div style="font-size: 7.5px; color: #5F7369; margin-top: 3px; text-transform: uppercase;">Student Photo</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Subject-Wise Marks Table -->
+                <tr>
+                    <td style="padding: 4px 18px 8px 18px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; border: 1.5px solid #063D2E;">
+                            <thead>
+                                <tr style="background-color: #063D2E; color: #FFFFFF;">
+                                    <th align="center" width="7%" style="padding: 5px 6px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px; border-right: 1px solid #14644A;">Sr.</th>
+                                    <th align="left" width="43%" style="padding: 5px 8px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px; border-right: 1px solid #14644A;">Subject / Paper Title</th>
+                                    <th align="center" width="13%" style="padding: 5px 6px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px; border-right: 1px solid #14644A;">Max Marks</th>
+                                    <th align="center" width="15%" style="padding: 5px 6px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px; border-right: 1px solid #14644A;">Marks Obtained</th>
+                                    <th align="center" width="12%" style="padding: 5px 6px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px; border-right: 1px solid #14644A;">Percentage</th>
+                                    <th align="center" width="10%" style="padding: 5px 6px; font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.5px;">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($marksheetRows as $idx => $mRow)
+                                    <tr style="background-color: {{ $idx % 2 === 0 ? '#FFFFFF' : '#F8FAF9' }};">
+                                        <td align="center" style="padding: 4px 6px; font-size: 9px; color: #4A5568; border-top: 1px solid #CBD5E0; border-right: 1px solid #CBD5E0;">
+                                            {{ $idx + 1 }}
+                                        </td>
+                                        <td align="left" style="padding: 4px 8px; font-size: 9.5px; font-weight: bold; color: #1A202C; border-top: 1px solid #CBD5E0; border-right: 1px solid #CBD5E0;">
+                                            {{ $mRow['subject'] }}
+                                        </td>
+                                        <td align="center" style="padding: 4px 6px; font-size: 9.5px; color: #2D3748; border-top: 1px solid #CBD5E0; border-right: 1px solid #CBD5E0;">
+                                            {{ rtrim(rtrim(number_format($mRow['max_marks'], 1), '0'), '.') }}
+                                        </td>
+                                        <td align="center" style="padding: 4px 6px; font-size: 9.5px; font-weight: bold; color: #063D2E; border-top: 1px solid #CBD5E0; border-right: 1px solid #CBD5E0;">
+                                            {{ rtrim(rtrim(number_format($mRow['obtained_marks'], 1), '0'), '.') }}
+                                        </td>
+                                        <td align="center" style="padding: 4px 6px; font-size: 9px; color: #2D3748; border-top: 1px solid #CBD5E0; border-right: 1px solid #CBD5E0;">
+                                            {{ number_format($mRow['percentage'], 1) }}%
+                                        </td>
+                                        <td align="center" style="padding: 4px 6px; font-size: 9.5px; font-weight: bold; color: #9F7E3A; border-top: 1px solid #CBD5E0;">
+                                            {{ $mRow['grade'] }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" align="center" style="padding: 12px 10px; font-size: 9.5px; color: #718096; font-style: italic; border-top: 1px solid #CBD5E0;">
+                                            Subject-wise evaluation marks have not been finalized yet by the assigned faculty.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                            @if(count($marksheetRows) > 0)
+                                <tfoot>
+                                    <tr style="background-color: #F4EFE3; border-top: 1.5px solid #063D2E;">
+                                        <td colspan="2" align="right" style="padding: 5px 10px; font-size: 9.5px; font-weight: bold; color: #063D2E; text-transform: uppercase; border-right: 1px solid #CBD5E0;">
+                                            Grand Total &amp; Overall Standing
+                                        </td>
+                                        <td align="center" style="padding: 5px 6px; font-size: 9.5px; font-weight: bold; color: #063D2E; border-right: 1px solid #CBD5E0;">
+                                            {{ rtrim(rtrim(number_format($totalMaxMarks, 1), '0'), '.') }}
+                                        </td>
+                                        <td align="center" style="padding: 5px 6px; font-size: 10px; font-weight: bold; color: #063D2E; border-right: 1px solid #CBD5E0;">
+                                            {{ rtrim(rtrim(number_format($totalObtainedMarks, 1), '0'), '.') }}
+                                        </td>
+                                        <td align="center" style="padding: 5px 6px; font-size: 9.5px; font-weight: bold; color: #063D2E; border-right: 1px solid #CBD5E0;">
+                                            {{ number_format($overallPercentage, 1) }}%
+                                        </td>
+                                        <td align="center" style="padding: 5px 6px; font-size: 10px; font-weight: bold; color: #9F7E3A;">
+                                            {{ $overallGrade }}
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            @endif
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Result Status & Signatures -->
+                <tr>
+                    <td style="padding: 4px 18px 8px 18px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+                            <tr>
+                                <td width="40%" align="left" valign="bottom">
+                                    <div style="display: inline-block; border: 1px solid #063D2E; background-color: #EBF5EF; padding: 4px 10px; font-size: 9px; color: #063D2E;">
+                                        Final Result: <b style="text-transform: uppercase;">{{ $resultStatus }}</b>
+                                    </div>
+                                    <div style="font-size: 7.5px; color: #718096; margin-top: 3px;">
+                                        Grading: A+ (90%+), A (80%+), B+ (70%+), B (60%+), C (50%+), D (40%+)
+                                    </div>
+                                </td>
+                                <td width="20%" align="center" valign="middle">
+                                    @if(!empty($sealBase64))
+                                        <img src="{{ $sealBase64 }}" width="48" height="48" alt="Seal" style="display: inline-block;">
+                                    @endif
+                                </td>
+                                <td width="20%" align="center" valign="bottom" style="padding: 0 8px;">
+                                    <div style="font-family: 'Times New Roman', serif; font-style: italic; font-weight: bold; font-size: 11px; color: #063D2E;">
+                                        Shaykh Ahmed
+                                    </div>
+                                    <div style="border-top: 1px solid #A0AEC0; font-size: 8px; font-weight: bold; color: #063D2E; padding-top: 2px;">
+                                        Course Instructor
+                                    </div>
+                                </td>
+                                <td width="20%" align="center" valign="bottom" style="padding: 0 8px;">
+                                    <div style="font-family: 'Times New Roman', serif; font-style: italic; font-weight: bold; font-size: 11px; color: #063D2E;">
+                                        Dr. M. Qasim
+                                    </div>
+                                    <div style="border-top: 1px solid #A0AEC0; font-size: 8px; font-weight: bold; color: #063D2E; padding-top: 2px;">
+                                        Controller of Examinations
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Marksheet Footer -->
+                <tr>
+                    <td style="border-top: 1px solid #E2E8F0; padding: 5px 18px 7px 18px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+                            <tr>
+                                <td align="left" width="50%" style="font-size: 8px; color: #718096;">
+                                    <span style="color: #C9A35A; font-size: 8px;">&#9670;</span>
+                                    Marksheet Ref: <b style="color: #063D2E;">{{ $certCode }}</b> &bull; Issued: <b>{{ $issueDate }}</b>
+                                </td>
+                                <td align="right" width="50%" style="font-size: 8px; color: #718096;">
+                                    Verify Authenticity: <b style="color: #063D2E;">altaqwauniversity.com/verify-certificate/{{ $certCode }}</b>
+                                    <span style="color: #C9A35A; font-size: 8px;">&#9670;</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+@endif
+
 </body>
 </html>

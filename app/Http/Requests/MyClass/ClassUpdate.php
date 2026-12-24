@@ -32,6 +32,7 @@ class ClassUpdate extends FormRequest
             'overview' => 'nullable|string',
             'thumbnail_url' => 'nullable|string',
             'is_published' => 'nullable',
+            'has_marksheet' => 'nullable|boolean',
         ];
     }
 

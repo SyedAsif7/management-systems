@@ -173,7 +173,7 @@ class MyAccountController extends Controller
     {
         $user = Auth::user();
 
-        $fields = ['name', 'email', 'phone', 'phone2', 'gender', 'dob', 'address', 'nal_id', 'state_id', 'bg_id'];
+        $fields = ['name', 'parent_name', 'email', 'phone', 'phone2', 'gender', 'dob', 'address', 'nal_id', 'state_id', 'bg_id'];
         $d = [];
         foreach ($fields as $field) {
             if ($req->has($field)) {

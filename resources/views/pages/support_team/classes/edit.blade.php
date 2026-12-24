@@ -113,6 +113,17 @@
                                 </select>
                             </div>
                         </div>
+
+                        <div class="form-group row">
+                            <label class="col-lg-3 col-form-label font-weight-semibold">Official Marksheet</label>
+                            <div class="col-lg-9">
+                                <select class="form-control select" name="has_marksheet">
+                                    <option {{ !$c->has_marksheet ? 'selected' : '' }} value="0">Certificate Only (No Marksheet Page)</option>
+                                    <option {{ $c->has_marksheet ? 'selected' : '' }} value="1">Certificate + Marksheet (Page 2 — For Long-Term Courses)</option>
+                                </select>
+                                <small class="form-text text-muted">When enabled, completed students get their subject marksheet (with photo, parent name &amp; address) on Page 2 of their Sanad PDF.</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

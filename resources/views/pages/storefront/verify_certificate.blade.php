@@ -205,6 +205,11 @@
                         <span class="badge badge-success px-3 py-2" style="font-size: 0.85rem; border-radius: 9999px;">
                             <i class="fas fa-shield-alt mr-1"></i> Verified Authentic Sanad
                         </span>
+                        @if(!empty($marksheetData['showMarksheet']))
+                            <span class="badge px-3 py-2" style="font-size: 0.82rem; border-radius: 9999px; background: #FDF6E2; color: #8A6924; border: 1px solid #C9A35A;">
+                                <i class="fas fa-award mr-1"></i> Includes Academic Marksheet
+                            </span>
+                        @endif
                         <span class="small text-muted text-break">Ref: <strong class="text-dark">{{ $certCode }}</strong></span>
                     </div>
                     <div class="d-flex flex-wrap" style="gap: 8px;">
@@ -212,7 +217,7 @@
                             <i class="fas fa-print mr-1"></i> Print Certificate
                         </button>
                         <a href="{{ route('storefront.download_certificate', $certCode) }}" class="btn btn-sm btn-gold font-weight-bold px-3" style="border-radius: 8px;">
-                            <i class="fas fa-file-pdf mr-1"></i> Download Official PDF
+                            <i class="fas fa-file-pdf mr-1"></i> {{ !empty($marksheetData['showMarksheet']) ? 'Download Sanad + Marksheet PDF' : 'Download Official PDF' }}
                         </a>
                     </div>
                 </div>
@@ -315,6 +320,96 @@
                         </div>
                     </div>
                 </div>
+
+                @if(!empty($marksheetData['showMarksheet']))
+                    <!-- Verified Academic Marksheet Page 2 Preview -->
+                    <div class="sanad-frame-outer mt-4" id="certificateMarksheetCard">
+                        <div class="sanad-frame-inner" style="text-align: left;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3" style="border-bottom: 1.5px solid #C9A35A; gap: 12px;">
+                                <div>
+                                    <div style="font-size: 0.72rem; font-weight: 700; color: #9F7E3A; letter-spacing: 1.6px; text-transform: uppercase;">Official Academic Transcript &bull; Page 2</div>
+                                    <h3 style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: #063D2E; margin: 2px 0 0;">Statement of Marks</h3>
+                                </div>
+                                <span class="badge px-3 py-2" style="background: #063D2E; color: #fff; border: 1px solid #C9A35A;">Ref: {{ $certCode }}</span>
+                            </div>
+
+                            <div class="row align-items-center mb-3 p-3" style="background: #FCFDFC; border: 1px solid #D9E2DC; border-radius: 10px;">
+                                <div class="col-md-9">
+                                    <div class="row" style="row-gap: 8px; font-size: 0.9rem;">
+                                        <div class="col-sm-6">
+                                            <span class="text-muted small d-block">Candidate Name</span>
+                                            <strong style="color: #063D2E;">{{ $studentName }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted small d-block">Father's / Parent's Name</span>
+                                            <strong style="color: #063D2E;">{{ $marksheetData['parentName'] }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted small d-block">Program / Course</span>
+                                            <strong style="color: #063D2E;">{{ $courseName }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted small d-block">Student ID &amp; Cohort</span>
+                                            <strong>{{ $marksheetData['studentCode'] }}</strong> &bull; {{ $cohort }}
+                                        </div>
+                                        <div class="col-12">
+                                            <span class="text-muted small d-block">Residential Address</span>
+                                            <strong>{{ $marksheetData['studentAddress'] }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 text-center mt-3 mt-md-0">
+                                    @php $studentAvatar = $enrollment->student && $enrollment->student->photo ? $enrollment->student->photo : asset('global_assets/images/user.png'); @endphp
+                                    <img src="{{ $studentAvatar }}" alt="{{ $studentName }}" style="width: 84px; height: 96px; object-fit: cover; border: 2px solid #C9A35A; padding: 2px; border-radius: 6px; background: #fff;">
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm mb-3" style="font-size: 0.9rem;">
+                                    <thead style="background: #063D2E; color: #fff;">
+                                        <tr>
+                                            <th class="text-center" style="width: 55px;">Sr.</th>
+                                            <th>Subject / Paper Title</th>
+                                            <th class="text-center">Max Marks</th>
+                                            <th class="text-center">Marks Obtained</th>
+                                            <th class="text-center">%</th>
+                                            <th class="text-center">Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($marksheetData['marksheetRows'] as $idx => $mRow)
+                                            <tr>
+                                                <td class="text-center">{{ $idx + 1 }}</td>
+                                                <td class="font-weight-semibold">{{ $mRow['subject'] }}</td>
+                                                <td class="text-center">{{ rtrim(rtrim(number_format($mRow['max_marks'], 1), '0'), '.') }}</td>
+                                                <td class="text-center font-weight-bold text-success">{{ rtrim(rtrim(number_format($mRow['obtained_marks'], 1), '0'), '.') }}</td>
+                                                <td class="text-center">{{ number_format($mRow['percentage'], 1) }}%</td>
+                                                <td class="text-center font-weight-bold" style="color: #9F7E3A;">{{ $mRow['grade'] }}</td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted font-italic py-3">
+                                                    Subject-wise evaluation marks have not been finalized yet by the assigned faculty.
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                    @if(count($marksheetData['marksheetRows']) > 0)
+                                        <tfoot style="background: #F4EFE3; font-weight: 700; color: #063D2E;">
+                                            <tr>
+                                                <td colspan="2" class="text-right">Grand Total &amp; Result ({{ $marksheetData['resultStatus'] }})</td>
+                                                <td class="text-center">{{ rtrim(rtrim(number_format($marksheetData['totalMaxMarks'], 1), '0'), '.') }}</td>
+                                                <td class="text-center">{{ rtrim(rtrim(number_format($marksheetData['totalObtainedMarks'], 1), '0'), '.') }}</td>
+                                                <td class="text-center">{{ number_format($marksheetData['overallPercentage'], 1) }}%</td>
+                                                <td class="text-center" style="color: #9F7E3A;">{{ $marksheetData['overallGrade'] }}</td>
+                                            </tr>
+                                        </tfoot>
+                                    @endif
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                @endif
             @elseif($verifyCode)
                 <div style="background: #FFFFFF; border: 1.5px solid #E57373; border-radius: var(--radius-lg); padding: 32px 26px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05); text-align: center; margin-bottom: 28px;">
                     <div style="color: #D32F2F; font-size: 2.5rem; margin-bottom: 12px;">

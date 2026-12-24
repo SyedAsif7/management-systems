@@ -266,8 +266,10 @@ class LearnerController extends Controller
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
+            'parent_name' => 'nullable|string|max:150',
             'email' => 'required|email|max:255|unique:users,email,' . $learner->id,
             'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
         ]);
 
         $learner->update($data);

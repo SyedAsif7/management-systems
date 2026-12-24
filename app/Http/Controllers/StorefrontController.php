@@ -132,6 +132,19 @@ class StorefrontController extends Controller
     {
         $verifyCode = trim((string) ($code ?: $request->query('code')));
         $enrollment = null;
+        $marksheetData = [
+            'showMarksheet' => false,
+            'parentName' => 'Not Specified',
+            'studentAddress' => 'Not Specified',
+            'studentCode' => '',
+            'studentPhotoBase64' => '',
+            'marksheetRows' => [],
+            'totalMaxMarks' => 0,
+            'totalObtainedMarks' => 0,
+            'overallPercentage' => 0,
+            'overallGrade' => 'N/A',
+            'resultStatus' => 'Awaiting Grades',
+        ];
 
         if ($verifyCode !== '') {
             try {
@@ -139,12 +152,16 @@ class StorefrontController extends Controller
                     ->orWhere('id', Qs::decodeHash($verifyCode) ?: 0)
                     ->with(['student', 'course.category', 'batch'])
                     ->first();
+
+                if ($enrollment) {
+                    $marksheetData = $this->buildMarksheetData($enrollment, false);
+                }
             } catch (\Throwable $e) {
                 $enrollment = null;
             }
         }
 
-        return view('pages.storefront.verify_certificate', compact('verifyCode', 'enrollment'));
+        return view('pages.storefront.verify_certificate', compact('verifyCode', 'enrollment', 'marksheetData'));
     }
 
     /**
@@ -179,6 +196,19 @@ class StorefrontController extends Controller
         $duration = $enrollment->course ? ($enrollment->course->duration_label ?: '6 Months') : '6 Months';
         $cohort = $enrollment->batch ? $enrollment->batch->name : 'General Community Batch';
 
+        $marksheetData = $this->buildMarksheetData($enrollment, true);
+        $showMarksheet = $marksheetData['showMarksheet'];
+        $parentName = $marksheetData['parentName'];
+        $studentAddress = $marksheetData['studentAddress'];
+        $studentCode = $marksheetData['studentCode'];
+        $studentPhotoBase64 = $marksheetData['studentPhotoBase64'];
+        $marksheetRows = $marksheetData['marksheetRows'];
+        $totalMaxMarks = $marksheetData['totalMaxMarks'];
+        $totalObtainedMarks = $marksheetData['totalObtainedMarks'];
+        $overallPercentage = $marksheetData['overallPercentage'];
+        $overallGrade = $marksheetData['overallGrade'];
+        $resultStatus = $marksheetData['resultStatus'];
+
         $oldErrorReporting = error_reporting(0);
         $prevHandler = set_error_handler(function ($errno, $errstr) {
             if ($errno & (E_DEPRECATED | E_USER_DEPRECATED | E_NOTICE | E_USER_NOTICE)) {
@@ -197,7 +227,18 @@ class StorefrontController extends Controller
                 'duration',
                 'cohort',
                 'logoBase64',
-                'sealBase64'
+                'sealBase64',
+                'showMarksheet',
+                'parentName',
+                'studentAddress',
+                'studentCode',
+                'studentPhotoBase64',
+                'marksheetRows',
+                'totalMaxMarks',
+                'totalObtainedMarks',
+                'overallPercentage',
+                'overallGrade',
+                'resultStatus'
             ));
             $pdf->setPaper('a4', 'landscape');
 
@@ -348,5 +389,176 @@ class StorefrontController extends Controller
         }
 
         return view('pages.storefront.test_series', compact('testSeries', 'search'));
+    }
+
+    /**
+     * Build structured marksheet data (Page 2 + verification transcript).
+     */
+    private function buildMarksheetData(Enrollment $enrollment, bool $includePhotoBase64 = false): array
+    {
+        $student = $enrollment->student;
+        $showMarksheet = (bool) ($enrollment->course && $enrollment->course->has_marksheet);
+        $parentName = 'Not Specified';
+        $studentAddress = 'Not Specified';
+        $studentCode = 'STU-' . str_pad((string) ($enrollment->student_id ?: 1), 4, '0', STR_PAD_LEFT);
+        $studentPhotoBase64 = '';
+        $marksheetRows = [];
+        $totalMaxMarks = 0;
+        $totalObtainedMarks = 0;
+        $overallPercentage = 0;
+        $overallGrade = 'N/A';
+        $resultStatus = 'Awaiting Grades';
+
+        if ($showMarksheet) {
+            if ($student) {
+                $parentName = !empty($student->parent_name) ? $student->parent_name : 'Not Specified';
+                $studentAddress = !empty($student->address) ? $student->address : 'Not Specified';
+                $studentCode = !empty($student->code) ? $student->code : $studentCode;
+                if ($includePhotoBase64) {
+                    $studentPhotoBase64 = $this->resolveStudentPhotoBase64($student);
+                }
+            }
+
+            $savedMarks = is_array($enrollment->marksheet_marks) ? $enrollment->marksheet_marks : [];
+            if (!empty($savedMarks)) {
+                foreach ($savedMarks as $row) {
+                    $subjectName = trim((string) ($row['subject'] ?? ''));
+                    if ($subjectName === '') {
+                        continue;
+                    }
+                    $maxM = max(1, (float) ($row['max_marks'] ?? 100));
+                    $obtM = max(0, (float) ($row['obtained_marks'] ?? 0));
+                    $pct = isset($row['percentage']) ? (float) $row['percentage'] : round(($obtM / $maxM) * 100, 1);
+                    $grade = !empty($row['grade']) ? (string) $row['grade'] : $this->resolveMarksheetGrade($pct);
+                    $marksheetRows[] = [
+                        'subject' => $subjectName,
+                        'max_marks' => $maxM,
+                        'obtained_marks' => $obtM,
+                        'percentage' => $pct,
+                        'grade' => $grade,
+                    ];
+                    $totalMaxMarks += $maxM;
+                    $totalObtainedMarks += $obtM;
+                }
+            } elseif ($enrollment->student_id && $enrollment->my_class_id) {
+                $dbMarks = \App\Models\Mark::with(['subject', 'grade'])
+                    ->where('student_id', $enrollment->student_id)
+                    ->where('my_class_id', $enrollment->my_class_id)
+                    ->get();
+                foreach ($dbMarks as $m) {
+                    $subjectName = $m->subject ? $m->subject->name : 'Course Module';
+                    $obtM = is_numeric($m->exm) ? (float) $m->exm : (is_numeric($m->cum) ? (float) $m->cum : (float) ($m->tca ?? 0));
+                    $maxM = 100.0;
+                    $pct = round(($obtM / $maxM) * 100, 1);
+                    $grade = $m->grade ? $m->grade->name : $this->resolveMarksheetGrade($pct);
+                    $marksheetRows[] = [
+                        'subject' => $subjectName,
+                        'max_marks' => $maxM,
+                        'obtained_marks' => $obtM,
+                        'percentage' => $pct,
+                        'grade' => $grade,
+                    ];
+                    $totalMaxMarks += $maxM;
+                    $totalObtainedMarks += $obtM;
+                }
+            }
+
+            if ($totalMaxMarks > 0) {
+                $overallPercentage = round(($totalObtainedMarks / $totalMaxMarks) * 100, 1);
+                $overallGrade = $this->resolveMarksheetGrade($overallPercentage);
+                if ($overallPercentage >= 75) {
+                    $resultStatus = 'Passed with Distinction';
+                } elseif ($overallPercentage >= 40) {
+                    $resultStatus = 'Passed';
+                } else {
+                    $resultStatus = 'Needs Improvement';
+                }
+            }
+        }
+
+        return compact(
+            'showMarksheet',
+            'parentName',
+            'studentAddress',
+            'studentCode',
+            'studentPhotoBase64',
+            'marksheetRows',
+            'totalMaxMarks',
+            'totalObtainedMarks',
+            'overallPercentage',
+            'overallGrade',
+            'resultStatus'
+        );
+    }
+
+    /**
+     * Resolve student photo as base64 data URI for Dompdf without failing on missing/remote assets.
+     */
+    private function resolveStudentPhotoBase64($student): string
+    {
+        try {
+            $rawPhoto = (string) ($student->getRawOriginal('photo') ?? '');
+            $accessorPhoto = (string) ($student->photo ?? '');
+
+            if (strpos($rawPhoto, 'data:image/') === 0) {
+                return $rawPhoto;
+            }
+
+            $rel = ltrim((string) (parse_url($rawPhoto ?: $accessorPhoto, PHP_URL_PATH) ?: ''), '/');
+            if ($rel !== '') {
+                foreach ([public_path($rel), base_path('public/' . $rel)] as $candidate) {
+                    if ($candidate && is_file($candidate)) {
+                        $bytes = @file_get_contents($candidate);
+                        if ($bytes !== false && $bytes !== '') {
+                            $info = @getimagesizefromstring($bytes);
+                            $mime = ($info && !empty($info['mime'])) ? $info['mime'] : 'image/png';
+                            return 'data:' . $mime . ';base64,' . base64_encode($bytes);
+                        }
+                    }
+                }
+            }
+
+            $remote = preg_match('#^https?://#i', $rawPhoto) ? $rawPhoto : (preg_match('#^https?://#i', $accessorPhoto) ? $accessorPhoto : '');
+            if ($remote !== '') {
+                $ctx = stream_context_create([
+                    'http' => ['timeout' => 2],
+                    'ssl' => ['verify_peer' => false, 'verify_peer_name' => false],
+                ]);
+                $bytes = @file_get_contents($remote, false, $ctx);
+                if ($bytes !== false && $bytes !== '') {
+                    $info = @getimagesizefromstring($bytes);
+                    if ($info && !empty($info['mime'])) {
+                        return 'data:' . $info['mime'] . ';base64,' . base64_encode($bytes);
+                    }
+                }
+            }
+
+            foreach ([public_path('global_assets/images/user.png'), base_path('public/global_assets/images/user.png')] as $fallback) {
+                if (is_file($fallback)) {
+                    $bytes = @file_get_contents($fallback);
+                    if ($bytes !== false && $bytes !== '') {
+                        return 'data:image/png;base64,' . base64_encode($bytes);
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            return '';
+        }
+
+        return '';
+    }
+
+    /**
+     * Resolve letter grade from marks percentage.
+     */
+    private function resolveMarksheetGrade(float $pct): string
+    {
+        if ($pct >= 90) return 'A+';
+        if ($pct >= 80) return 'A';
+        if ($pct >= 70) return 'B+';
+        if ($pct >= 60) return 'B';
+        if ($pct >= 50) return 'C';
+        if ($pct >= 40) return 'D';
+        return 'F';
     }
 }

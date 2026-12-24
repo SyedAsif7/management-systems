@@ -288,6 +288,11 @@
                                 <a href="{{ route('marks.bulk') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['marks.bulk', 'marks.show']) ? 'active' : '' }}">Marksheet</a>
                             </li>
 
+                            {{--Course Certificate Marksheets--}}
+                            <li class="nav-item">
+                                <a href="{{ route('enrollments.index') }}" class="nav-link {{ Route::is('enrollments.index') ? 'active' : '' }}">Course Marksheets</a>
+                            </li>
+
                             @endif
 
                     </ul>
