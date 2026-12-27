@@ -67,33 +67,100 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Public Course Catalog with category filter
+     * Public Course Catalog with Emerald & Gold Department/Program/Search filter widget
      */
     public function courses(Request $request)
     {
-        $categoryCode = $request->query('category');
+        $categoryCode = trim((string) $request->query('category', ''));
+        $activeDepartment = trim((string) $request->query('department', ''));
+        $activeType = trim((string) $request->query('type', ''));
+        $activeSearch = trim((string) ($request->query('search', $request->query('q', ''))));
+
+        $departments = \App\Support\AcademicCatalog::departments();
+        $programTypes = \App\Support\AcademicCatalog::programTypes();
+
+        $validDeptSlugs = array_column($departments, 'slug');
+        if ($activeDepartment !== '' && !in_array($activeDepartment, $validDeptSlugs, true)) {
+            $activeDepartment = '';
+        }
+
         try {
-            $query = MyClass::where('is_published', true)->whereNotNull('slug')->with(['category', 'sections']);
-
-            if ($categoryCode) {
-                $cat = ClassType::where('code', $categoryCode)->first();
-                if ($cat) {
-                    $query->where('class_type_id', $cat->id);
-                }
-            }
-
-            $courses = $query->orderBy('name', 'asc')->get();
+            $courses = MyClass::where('is_published', true)
+                ->whereNotNull('slug')
+                ->with(['category', 'sections'])
+                ->orderBy('name', 'asc')
+                ->get();
             $categories = ClassType::whereIn('code', ['QT', 'IS', 'AU', 'WS'])->get();
         } catch (\Throwable $e) {
             $courses = collect();
             $categories = collect();
         }
 
+        $courseFilterMeta = [];
+        $initialMatchIds = [];
+        foreach ($courses as $course) {
+            $meta = \App\Support\AcademicCatalog::resolveCourseMeta($course);
+            $courseFilterMeta[$course->id] = $meta;
+            if (\App\Support\AcademicCatalog::matchesFilter($course, $meta, $activeDepartment, $activeType, $activeSearch, $categoryCode)) {
+                $initialMatchIds[] = $course->id;
+            }
+        }
+
         $userEnrolledCourseIds = \Illuminate\Support\Facades\Auth::check()
             ? \App\Models\Enrollment::where('student_id', \Illuminate\Support\Facades\Auth::id())->pluck('my_class_id')->toArray()
             : [];
 
-        return view('pages.storefront.courses', compact('courses', 'categories', 'categoryCode', 'userEnrolledCourseIds'));
+        return view('pages.storefront.courses', compact(
+            'courses',
+            'categories',
+            'categoryCode',
+            'departments',
+            'programTypes',
+            'activeDepartment',
+            'activeType',
+            'activeSearch',
+            'courseFilterMeta',
+            'initialMatchIds',
+            'userEnrolledCourseIds'
+        ));
+    }
+
+    /**
+     * Dedicated 7 Academic Departments Showcase & Program Breakdown Page
+     */
+    public function departments(Request $request, $slug = null)
+    {
+        $departments = \App\Support\AcademicCatalog::departments();
+        $selectedSlug = trim((string) ($slug ?: $request->query('department', '')));
+        $validSlugs = array_column($departments, 'slug');
+        if ($selectedSlug !== '' && !in_array($selectedSlug, $validSlugs, true)) {
+            $selectedSlug = '';
+        }
+
+        try {
+            $publishedCourses = MyClass::where('is_published', true)
+                ->whereNotNull('slug')
+                ->with(['category', 'sections'])
+                ->orderBy('name', 'asc')
+                ->get();
+        } catch (\Throwable $e) {
+            $publishedCourses = collect();
+        }
+
+        $coursesByDepartment = [];
+        foreach ($departments as $dept) {
+            $coursesByDepartment[$dept['slug']] = [];
+        }
+        foreach ($publishedCourses as $course) {
+            $meta = \App\Support\AcademicCatalog::resolveCourseMeta($course);
+            foreach ($meta['departments'] as $deptSlug) {
+                if (isset($coursesByDepartment[$deptSlug])) {
+                    $coursesByDepartment[$deptSlug][] = $course;
+                }
+            }
+        }
+
+        return view('pages.storefront.departments', compact('departments', 'selectedSlug', 'coursesByDepartment'));
     }
 
     /**

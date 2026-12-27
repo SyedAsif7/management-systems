@@ -404,6 +404,7 @@
             <nav class="nav-menu" id="navMenu">
                 <a href="{{ route('home') }}" class="navlink-item {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
                 <a href="{{ route('storefront.courses') }}" class="navlink-item {{ request()->routeIs('storefront.courses*') ? 'active' : '' }}">Courses</a>
+                <a href="{{ route('storefront.departments') }}" class="navlink-item {{ request()->routeIs('storefront.departments*') ? 'active' : '' }}">Departments</a>
                 <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item {{ request()->routeIs('storefront.zikr_durood*') ? 'active' : '' }}">Zikr &amp; Durood</a>
                 <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item {{ request()->routeIs('storefront.verify_certificate*') ? 'active' : '' }}">Verify Sanad&nbsp;↗</a>
                 <a href="{{ route('home') }}#teachers" class="navlink-item">Scholars</a>
@@ -439,6 +440,9 @@
                     </a>
                     <a href="{{ route('storefront.courses') }}" class="mobile-navlink {{ request()->routeIs('storefront.courses*') ? 'active' : '' }}">
                         <span class="nav-bullet">✦</span> Courses &amp; Programs
+                    </a>
+                    <a href="{{ route('storefront.departments') }}" class="mobile-navlink {{ request()->routeIs('storefront.departments*') ? 'active' : '' }}">
+                        <span class="nav-bullet">✦</span> Academic Departments
                     </a>
                     <a href="{{ route('storefront.zikr_durood') }}" class="mobile-navlink {{ request()->routeIs('storefront.zikr_durood*') ? 'active' : '' }}">
                         <span class="nav-bullet">✦</span> Zikr &amp; Durood Sanctuary
@@ -502,6 +506,7 @@
                     <h4>Explore</h4>
                     <a href="{{ route('home') }}">Home</a>
                     <a href="{{ route('storefront.courses') }}">All 12 Programs</a>
+                    <a href="{{ route('storefront.departments') }}">7 Academic Departments</a>
                     <a href="{{ route('storefront.zikr_durood') }}">Zikr &amp; Durood Sanctuary</a>
                     <a href="{{ route('home') }}#teachers">Faculty &amp; Scholars</a>
                     <a href="{{ route('home') }}#about">About &amp; Admissions</a>

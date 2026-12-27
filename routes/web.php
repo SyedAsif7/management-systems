@@ -8,6 +8,7 @@ Route::get('/', 'StorefrontController@index')->name('home');
 Route::get('/storefront', 'StorefrontController@index')->name('storefront.home');
 Route::get('/courses', 'StorefrontController@courses')->name('storefront.courses');
 Route::get('/courses/{slug}', 'StorefrontController@courseDetail')->name('storefront.course_detail');
+Route::get('/departments/{slug?}', 'StorefrontController@departments')->name('storefront.departments');
 Route::get('/store', 'StorefrontController@store')->name('storefront.store');
 Route::get('/test-series', 'StorefrontController@testSeries')->name('storefront.test_series');
 Route::get('/verify-certificate/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_certificate');

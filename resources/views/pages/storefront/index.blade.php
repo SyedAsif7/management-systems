@@ -1784,6 +1784,7 @@ img { max-width: 100%; height: auto; display: block; }
     <nav class="nav-menu" id="navMenu" aria-label="Main Navigation">
       <a href="#home" class="navlink-item active" data-page="home">Home</a>
       <a href="{{ route('storefront.courses') }}" class="navlink-item">Courses</a>
+      <a href="{{ route('storefront.departments') }}" class="navlink-item">Departments</a>
       <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item">Zikr &amp; Durood</a>
       <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item">Verify Sanad&nbsp;↗</a>
       <a href="#teachers" class="navlink-item" data-page="teachers">Scholars</a>
@@ -1819,6 +1820,9 @@ img { max-width: 100%; height: auto; display: block; }
         </a>
         <a href="{{ route('storefront.courses') }}" class="mobile-navlink">
           <span class="nav-bullet">✦</span> Courses &amp; Programs
+        </a>
+        <a href="{{ route('storefront.departments') }}" class="mobile-navlink">
+          <span class="nav-bullet">✦</span> Academic Departments
         </a>
         <a href="{{ route('storefront.zikr_durood') }}" class="mobile-navlink">
           <span class="nav-bullet">✦</span> Zikr &amp; Durood Sanctuary
@@ -1946,6 +1950,12 @@ img { max-width: 100%; height: auto; display: block; }
             <p>Practical intensive workshops including word-by-word Namaz translation for Khushoo and Islamic Public Speaking & Content Creation.</p>
             <div class="pathway-meta">2 Certified Programs →</div>
           </div>
+        </div>
+
+        <div class="text-center" style="margin-top: 28px;">
+          <a class="btn btn-outline-green" href="{{ route('storefront.departments') }}">
+            Explore All 7 Academic Departments &amp; 57 Syllabus Tracks &rarr;
+          </a>
         </div>
       </div>
     </section>
