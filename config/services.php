@@ -41,4 +41,11 @@ return [
         'access_key' => env('API_ACCESS_KEY'),
     ],
 
+    'youtube' => [
+        'client_id' => env('YOUTUBE_CLIENT_ID'),
+        'client_secret' => env('YOUTUBE_CLIENT_SECRET'),
+        'redirect_uri' => env('YOUTUBE_REDIRECT_URI', 'https://altaqwauniversity.com/admin/youtube/callback'),
+        'refresh_token' => env('YOUTUBE_REFRESH_TOKEN'),
+    ],
+
 ];

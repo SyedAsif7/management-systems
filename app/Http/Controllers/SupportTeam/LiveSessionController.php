@@ -91,9 +91,14 @@ class LiveSessionController extends Controller
             $latestScores = [];
         }
 
+        $youtube = app(\App\Services\YouTubeService::class);
+
         return view('pages.support_team.live_sessions.index', [
             'activeTab' => $activeTab,
             'isStaff' => $isStaff,
+            'isAdmin' => in_array($user->user_type, ['admin', 'super_admin']),
+            'youtubeConnected' => $youtube->isConnected(),
+            'youtubeClientConfigured' => $youtube->isClientConfigured(),
             'sections' => $sections,
             'liveCards' => $liveCards,
             'upcomingCards' => $upcomingCards,
@@ -574,6 +579,7 @@ class LiveSessionController extends Controller
                     : 'Video Replay · 15-day access',
                 'content' => null,
                 'url' => $s->recording_url,
+                'youtube_id' => \App\Services\YouTubeService::extractVideoId($s->recording_url),
             ];
         }
 
@@ -588,6 +594,7 @@ class LiveSessionController extends Controller
 
         return [
             'id' => $s->id,
+            'my_class_id' => $s->section ? $s->section->my_class_id : null,
             'is_demo' => false,
             'category' => $category,
             'can_join' => ($category === 'live' && $s->status === 'live'),

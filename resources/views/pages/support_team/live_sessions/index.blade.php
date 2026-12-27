@@ -472,9 +472,25 @@
             </div>
 
             @if($isStaff)
-                <button type="button" class="lc-schedule-btn" data-toggle="modal" data-target="#scheduleSessionModal">
-                    <i class="icon-plus2"></i> Schedule Class
-                </button>
+                <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                    @if(!empty($isAdmin))
+                        <a href="{{ route('admin.youtube.connect') }}"
+                           class="lc-schedule-btn"
+                           style="background: {{ !empty($youtubeConnected) ? '#eaf4ef' : '#f6ecd0' }}; color: {{ !empty($youtubeConnected) ? '#042a20' : '#7a5a10' }}; border: 1px solid #c9a24b; text-decoration: none;">
+                            <i class="fab fa-youtube mr-1" style="color: #dc2626;"></i>
+                            {{ !empty($youtubeConnected) ? 'YouTube Connected ✓' : 'Connect YouTube' }}
+                        </a>
+                    @endif
+                    <button type="button"
+                            class="lc-schedule-btn"
+                            style="background: #f6ecd0; color: #042a20; border: 1px solid #c9a24b;"
+                            onclick="openYoutubeUploadModal('', '', '')">
+                        <i class="fas fa-cloud-upload-alt mr-1"></i> Upload to YouTube (Unlisted)
+                    </button>
+                    <button type="button" class="lc-schedule-btn" data-toggle="modal" data-target="#scheduleSessionModal">
+                        <i class="icon-plus2"></i> Schedule Class
+                    </button>
+                </div>
             @endif
         </div>
     </div>
@@ -483,6 +499,11 @@
         @if(session('flash_success'))
             <div class="alert alert-success border-0 mb-3" style="border-radius: 10px;">
                 {{ session('flash_success') }}
+            </div>
+        @endif
+        @if(session('flash_danger'))
+            <div class="alert alert-danger border-0 mb-3" style="border-radius: 10px;">
+                {{ session('flash_danger') }}
             </div>
         @endif
 
@@ -545,6 +566,12 @@
                                 </form>
                                 <button type="button" class="lc-staff-btn" data-toggle="modal" data-target="#attachRecordingModal{{ $card['id'] }}">
                                     Attach Notes / Replay
+                                </button>
+                                <button type="button"
+                                        class="lc-staff-btn"
+                                        style="border-color: #C9A35A; color: #FDE68A !important;"
+                                        onclick="openYoutubeUploadModal('{{ $card['id'] }}', '{{ $card['my_class_id'] ?? '' }}', '{{ addslashes($card['title']) }}')">
+                                    Upload to YouTube (Unlisted)
                                 </button>
                             </div>
                         @endif
@@ -659,6 +686,12 @@
                                 <button type="button" class="lc-staff-btn" data-toggle="modal" data-target="#attachRecordingModal{{ $card['id'] }}">
                                     Add Notes / Replay
                                 </button>
+                                <button type="button"
+                                        class="lc-staff-btn"
+                                        style="border-color: #C9A35A; color: #FDE68A !important;"
+                                        onclick="openYoutubeUploadModal('{{ $card['id'] }}', '{{ $card['my_class_id'] ?? '' }}', '{{ addslashes($card['title']) }}')">
+                                    Upload to YouTube (Unlisted)
+                                </button>
                                 <form action="{{ route('live_sessions.update_toggles', $card['id']) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('PATCH')
@@ -714,7 +747,15 @@
                                     <div class="lc-note-title">{{ $note['title'] }}</div>
                                     <div class="lc-note-sub">{{ $note['meta'] ?? 'Notes · 1 min read' }}</div>
                                 </div>
-                                @if(!empty($note['url']))
+                                @if(!empty($note['youtube_id']))
+                                    <button type="button"
+                                            class="lc-outline-btn lc-watch-yt-btn"
+                                            data-yt-id="{{ $note['youtube_id'] }}"
+                                            data-yt-title="{{ $card['title'] }} — Class Recording"
+                                            data-yt-url="{{ $note['url'] }}">
+                                        Watch Replay
+                                    </button>
+                                @elseif(!empty($note['url']))
                                     <a href="{{ $note['url'] }}" target="_blank" rel="noopener" class="lc-outline-btn">Open</a>
                                 @else
                                     <button type="button"
@@ -727,6 +768,24 @@
                                 @endif
                             </div>
                         @endforeach
+
+                        @php
+                            $embeddedYtNote = collect($card['notes'])->first(function ($n) {
+                                return !empty($n['youtube_id']);
+                            });
+                        @endphp
+                        @if(!empty($embeddedYtNote['youtube_id']))
+                            <div class="mt-3 pt-2" style="border-top: 1px dashed #E2E8F0;">
+                                <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #042a20; border: 1px solid #c9a24b;">
+                                    <iframe src="https://www.youtube-nocookie.com/embed/{{ $embeddedYtNote['youtube_id'] }}?rel=0"
+                                            title="{{ $card['title'] }} — Unlisted Replay"
+                                            style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen
+                                            loading="lazy"></iframe>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                     @endif
 
@@ -792,6 +851,112 @@
         </div>
     </div>
 </div>
+
+{{-- Embedded Unlisted YouTube Replay Modal --}}
+<div class="modal fade" id="youtubeReplayModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content" style="background: #042a20; color: #FFFFFF; border-radius: 16px; border: 1.5px solid #c9a24b; overflow: hidden;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.12);">
+                <h6 class="modal-title font-weight-bold text-white mb-0" id="ytReplayModalTitle">Class Recording Replay</h6>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-0" style="background: #042a20;">
+                <div style="position: relative; width: 100%; aspect-ratio: 16 / 9;">
+                    <iframe id="ytReplayIframe"
+                            src=""
+                            title="AL-TAQWA Class Recording"
+                            style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between" style="background: #f6f5f0; border-top: 1px solid #e6e8e2;">
+                <a id="ytReplayExternalLink" href="#" target="_blank" rel="noopener" class="small font-weight-bold" style="color: #0b5a3f;">Open on YouTube &rarr;</a>
+                <button type="button" class="btn btn-sm font-weight-bold" style="background: #063D2E; color: #FFFFFF; border-radius: 8px; padding: 6px 16px;" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if($isStaff)
+    {{-- Direct Resumable Upload to YouTube (Unlisted) Modal --}}
+    <div class="modal fade" id="youtubeUploadModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content" style="border-radius: 16px; border: 1.5px solid #c9a24b; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #042a20 0%, #063D2E 100%); color: #FFFFFF;">
+                    <div>
+                        <h6 class="modal-title font-weight-bold mb-0 text-white">Upload to YouTube (Unlisted)</h6>
+                        <small style="color: #f6ecd0;">Direct browser resumable upload &mdash; zero Vercel size limit</small>
+                    </div>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="youtubeUploadForm" onsubmit="return false;">
+                    <div class="modal-body text-dark" style="background: #fcfbf7;">
+                        @if(empty($youtubeConnected))
+                            <div class="alert alert-warning small mb-3" style="background: #f6ecd0; color: #7a5a10; border: 1px solid #c9a24b;">
+                                <strong>YouTube Channel Not Connected Yet:</strong>
+                                @if(!empty($isAdmin))
+                                    Please <a href="{{ route('admin.youtube.connect') }}" class="font-weight-bold" style="color: #042a20; text-decoration: underline;">Connect YouTube Channel</a> first.
+                                @else
+                                    Please ask an Admin to authorize the AL-TAQWA YouTube channel first.
+                                @endif
+                            </div>
+                        @endif
+
+                        <div id="ytUploadError" class="alert alert-danger small d-none mb-3"></div>
+
+                        <div class="form-group">
+                            <label class="font-weight-bold small">Target Class Session / Course</label>
+                            <select id="ytSessionSelect" class="form-control">
+                                <option value="">-- Select Class Session --</option>
+                                @foreach($sessions as $sess)
+                                    <option value="{{ $sess->id }}" data-class-id="{{ $sess->section ? $sess->section->my_class_id : '' }}">
+                                        {{ $sess->title }} ({{ $sess->session_date ? $sess->session_date->format('d M Y') : 'Live Class' }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="font-weight-bold small">Video Title <span class="text-danger">*</span></label>
+                            <input type="text" id="ytTitle" class="form-control" maxlength="100" placeholder="e.g. Tafseer-ul-Quran Lesson 4" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="font-weight-bold small">Description (optional)</label>
+                            <textarea id="ytDescription" rows="2" class="form-control" maxlength="5000" placeholder="Class topic summary for enrolled students..."></textarea>
+                        </div>
+
+                        <div class="form-group mb-2">
+                            <label class="font-weight-bold small">Recording File (.mp4, .mov, .mkv, .webm) <span class="text-danger">*</span></label>
+                            <input type="file" id="ytVideoFile" class="form-control-file" accept=".mp4,.mov,.mkv,.webm,video/*" required>
+                        </div>
+
+                        <div id="ytProgressWrap" class="d-none mt-3 p-3 rounded" style="background: #eaf4ef; border: 1px solid #0b5a3f;">
+                            <div class="d-flex justify-content-between small font-weight-bold mb-1" style="color: #042a20;">
+                                <span id="ytProgressText">Preparing upload...</span>
+                                <span id="ytProgressPct">0%</span>
+                            </div>
+                            <div class="progress" style="height: 10px; border-radius: 999px; background: #d4e6dc;">
+                                <div id="ytProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background: #0b5a3f; transition: width 0.15s ease;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="background: #f6f5f0;">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" id="ytCancelBtn">Cancel</button>
+                        <button type="submit" class="btn font-weight-bold" id="ytStartUploadBtn" style="background: #063D2E; color: #FFFFFF; border-radius: 999px; padding: 8px 20px;">
+                            Start Upload (Unlisted)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endif
 
 {{-- Staff Modals for Real DB Sessions --}}
 @if($isStaff)
@@ -1038,6 +1203,197 @@
             }
         });
     });
+
+    // Embedded Unlisted YouTube Replay modal
+    document.querySelectorAll('.lc-watch-yt-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var ytId = btn.getAttribute('data-yt-id');
+            var ytTitle = btn.getAttribute('data-yt-title') || 'Class Recording Replay';
+            var ytUrl = btn.getAttribute('data-yt-url') || ('https://www.youtube.com/watch?v=' + ytId);
+            document.getElementById('ytReplayModalTitle').textContent = ytTitle;
+            document.getElementById('ytReplayIframe').src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) + '?rel=0&autoplay=1';
+            document.getElementById('ytReplayExternalLink').href = ytUrl;
+            if (window.jQuery) {
+                window.jQuery('#youtubeReplayModal').modal('show');
+            }
+        });
+    });
+    if (window.jQuery) {
+        window.jQuery('#youtubeReplayModal').on('hidden.bs.modal', function () {
+            var iframe = document.getElementById('ytReplayIframe');
+            if (iframe) iframe.src = '';
+        });
+    }
+
+    // Direct Resumable YouTube Upload Modal
+    window.openYoutubeUploadModal = function (sessionId, classId, defaultTitle) {
+        var errEl = document.getElementById('ytUploadError');
+        if (errEl) { errEl.classList.add('d-none'); errEl.textContent = ''; }
+        var progWrap = document.getElementById('ytProgressWrap');
+        if (progWrap) progWrap.classList.add('d-none');
+        var sel = document.getElementById('ytSessionSelect');
+        if (sel && sessionId) sel.value = String(sessionId);
+        var titleInput = document.getElementById('ytTitle');
+        if (titleInput && defaultTitle) titleInput.value = defaultTitle + ' — Class Recording';
+        var fileInput = document.getElementById('ytVideoFile');
+        if (fileInput) fileInput.value = '';
+        if (window.jQuery) {
+            window.jQuery('#youtubeUploadModal').modal('show');
+        }
+    };
+
+    var ytForm = document.getElementById('youtubeUploadForm');
+    if (ytForm) {
+        ytForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var sel = document.getElementById('ytSessionSelect');
+            var sessionId = sel ? sel.value : '';
+            var selectedOpt = (sel && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex] : null;
+            var classId = selectedOpt ? (selectedOpt.getAttribute('data-class-id') || '') : '';
+            var title = (document.getElementById('ytTitle').value || '').trim();
+            var description = (document.getElementById('ytDescription').value || '').trim();
+            var fileInput = document.getElementById('ytVideoFile');
+            var file = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0] : null;
+            var errEl = document.getElementById('ytUploadError');
+            var progWrap = document.getElementById('ytProgressWrap');
+            var progBar = document.getElementById('ytProgressBar');
+            var progText = document.getElementById('ytProgressText');
+            var progPct = document.getElementById('ytProgressPct');
+            var startBtn = document.getElementById('ytStartUploadBtn');
+
+            function showUploadErr(msg) {
+                if (errEl) {
+                    errEl.textContent = msg;
+                    errEl.classList.remove('d-none');
+                }
+                if (startBtn) {
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Start Upload (Unlisted)';
+                }
+            }
+
+            if (!sessionId && !classId) {
+                return showUploadErr('Please select a target Live Class session first.');
+            }
+            if (!title) {
+                return showUploadErr('Please enter a video title.');
+            }
+            if (!file) {
+                return showUploadErr('Please choose a recording file (.mp4, .mov, .mkv, or .webm).');
+            }
+
+            if (errEl) errEl.classList.add('d-none');
+            if (progWrap) progWrap.classList.remove('d-none');
+            if (progBar) progBar.style.width = '4%';
+            if (progPct) progPct.textContent = '4%';
+            if (progText) progText.textContent = 'Creating YouTube upload session...';
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.textContent = 'Uploading...';
+            }
+
+            var mimeType = file.type && file.type.indexOf('video/') === 0 ? file.type : 'video/mp4';
+            var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+
+            fetch("{{ route('recordings.youtube.init') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf
+                },
+                body: JSON.stringify({
+                    title: title,
+                    description: description,
+                    session_id: sessionId ? parseInt(sessionId, 10) : null,
+                    class_id: classId ? parseInt(classId, 10) : null,
+                    file_size: file.size,
+                    mime_type: mimeType
+                })
+            })
+            .then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (data) {
+                    if (!res.ok || !data.upload_url) {
+                        throw new Error(data.message || 'Unable to initialize YouTube upload.');
+                    }
+                    return data.upload_url;
+                });
+            })
+            .then(function (uploadUrl) {
+                if (progText) progText.textContent = 'Uploading directly to YouTube...';
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('PUT', uploadUrl, true);
+                xhr.setRequestHeader('Content-Type', mimeType);
+
+                xhr.upload.onprogress = function (ev) {
+                    if (!ev.lengthComputable) return;
+                    var pct = Math.min(98, Math.round((ev.loaded / ev.total) * 100));
+                    var mbLoaded = (ev.loaded / (1024 * 1024)).toFixed(1);
+                    var mbTotal = (ev.total / (1024 * 1024)).toFixed(1);
+                    if (progBar) progBar.style.width = pct + '%';
+                    if (progPct) progPct.textContent = pct + '%';
+                    if (progText) progText.textContent = 'Uploading (' + mbLoaded + ' / ' + mbTotal + ' MB)...';
+                };
+
+                xhr.onload = function () {
+                    if (xhr.status === 200 || xhr.status === 201) {
+                        var ytResp = {};
+                        try { ytResp = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
+                        if (!ytResp.id) {
+                            return showUploadErr('YouTube upload succeeded but no video ID was returned.');
+                        }
+                        if (progBar) progBar.style.width = '99%';
+                        if (progPct) progPct.textContent = '99%';
+                        if (progText) progText.textContent = 'Attaching Unlisted video to class...';
+
+                        fetch("{{ route('recordings.youtube.complete') }}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrf
+                            },
+                            body: JSON.stringify({
+                                video_id: ytResp.id,
+                                session_id: sessionId ? parseInt(sessionId, 10) : null,
+                                class_id: classId ? parseInt(classId, 10) : null,
+                                title: title
+                            })
+                        })
+                        .then(function (r) { return r.json(); })
+                        .then(function (done) {
+                            if (done.status !== 'ok') {
+                                throw new Error(done.message || 'Failed to save YouTube recording link.');
+                            }
+                            if (progBar) progBar.style.width = '100%';
+                            if (progPct) progPct.textContent = '100%';
+                            if (progText) progText.textContent = 'Upload complete! Refreshing...';
+                            showToast('Unlisted YouTube recording attached!');
+                            setTimeout(function () {
+                                window.location.href = "{{ route('live_sessions.index', ['tab' => 'completed']) }}";
+                            }, 600);
+                        })
+                        .catch(function (err) {
+                            showUploadErr(err.message || 'Failed to link uploaded video.');
+                        });
+                    } else {
+                        showUploadErr('YouTube upload failed (HTTP ' + xhr.status + ').');
+                    }
+                };
+
+                xhr.onerror = function () {
+                    showUploadErr('Network or CORS error during direct upload to YouTube.');
+                };
+
+                xhr.send(file);
+            })
+            .catch(function (err) {
+                showUploadErr(err.message || 'Upload initialization failed.');
+            });
+        });
+    }
 })();
 </script>
 @endsection

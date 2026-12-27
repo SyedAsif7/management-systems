@@ -136,6 +136,17 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('{session_id}', 'LiveSessionController@destroy')->name('live_sessions.destroy')->middleware('teamSAT');
         });
 
+        /*************** YouTube Channel OAuth (Admin) & Direct Resumable Upload (Admin + Teacher) *****************/
+        Route::group(['prefix' => 'admin/youtube', 'middleware' => 'teamSA'], function () {
+            Route::get('connect', 'YouTubeController@connect')->name('admin.youtube.connect');
+            Route::get('callback', 'YouTubeController@callback')->name('admin.youtube.callback');
+        });
+
+        Route::group(['prefix' => 'recordings/youtube', 'middleware' => 'teamSAT'], function () {
+            Route::post('init', 'YouTubeController@initUpload')->name('recordings.youtube.init');
+            Route::post('complete', 'YouTubeController@completeUpload')->name('recordings.youtube.complete');
+        });
+
         /*************** Main Store Upload, Toggle, Coin Purchase & Access *****************/
         Route::group(['prefix' => 'store'], function () {
             Route::post('/', 'CoinStoreController@store')->name('storefront.store.upload')->middleware('teamSAT');
