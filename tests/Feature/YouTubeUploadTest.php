@@ -320,5 +320,24 @@ class YouTubeUploadTest extends TestCase
         $studentView->assertStatus(200)
             ->assertSee('Watch Replay')
             ->assertSee('https://www.youtube-nocookie.com/embed/AbCdEf12345?rel=0', false);
+
+        // 4. Selecting a Course & Cohort (section_id without session_id) creates a new completed session
+        $newComplete = $this->actingAs($this->teacher)->postJson('/recordings/youtube/complete', [
+            'section_id' => $this->section->id,
+            'video_id' => 'ZyXwVu98765',
+            'title' => 'Tafseer Extra Replay',
+        ]);
+        $newComplete->assertStatus(200)
+            ->assertJson([
+                'status' => 'ok',
+                'video_id' => 'ZyXwVu98765',
+                'recording_url' => 'https://www.youtube.com/watch?v=ZyXwVu98765',
+            ]);
+        $this->assertDatabaseHas('live_sessions', [
+            'section_id' => $this->section->id,
+            'title' => 'Tafseer Extra Replay',
+            'recording_url' => 'https://www.youtube.com/watch?v=ZyXwVu98765',
+            'status' => 'completed',
+        ]);
     }
 }

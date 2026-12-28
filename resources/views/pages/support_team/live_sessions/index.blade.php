@@ -912,12 +912,28 @@
                         <div class="form-group">
                             <label class="font-weight-bold small">Target Class Session / Course</label>
                             <select id="ytSessionSelect" class="form-control">
-                                <option value="">-- Select Class Session --</option>
-                                @foreach($sessions as $sess)
-                                    <option value="{{ $sess->id }}" data-class-id="{{ $sess->section ? $sess->section->my_class_id : '' }}">
-                                        {{ $sess->title }} ({{ $sess->session_date ? $sess->session_date->format('d M Y') : 'Live Class' }})
-                                    </option>
-                                @endforeach
+                                <option value="">-- Select Class Session or Course --</option>
+                                @if($sessions->isNotEmpty())
+                                    <optgroup label="Existing Live Class Sessions">
+                                        @foreach($sessions as $sess)
+                                            <option value="{{ $sess->id }}"
+                                                    data-class-id="{{ $sess->section ? $sess->section->my_class_id : '' }}">
+                                                {{ $sess->title }} ({{ $sess->session_date ? $sess->session_date->format('d M Y') : 'Live Class' }})
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                @if($sections->isNotEmpty())
+                                    <optgroup label="Courses &amp; Cohorts (Creates Recorded Session)">
+                                        @foreach($sections as $sec)
+                                            <option value="sec:{{ $sec->id }}"
+                                                    data-section-id="{{ $sec->id }}"
+                                                    data-class-id="{{ $sec->my_class_id }}">
+                                                {{ $sec->my_class ? $sec->my_class->name : 'Course' }} — {{ $sec->name }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
                             </select>
                         </div>
 
@@ -1248,8 +1264,10 @@
             e.preventDefault();
 
             var sel = document.getElementById('ytSessionSelect');
-            var sessionId = sel ? sel.value : '';
+            var rawVal = sel ? sel.value : '';
+            var sessionId = (rawVal && rawVal.indexOf('sec:') !== 0) ? rawVal : '';
             var selectedOpt = (sel && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex] : null;
+            var sectionId = selectedOpt ? (selectedOpt.getAttribute('data-section-id') || '') : '';
             var classId = selectedOpt ? (selectedOpt.getAttribute('data-class-id') || '') : '';
             var title = (document.getElementById('ytTitle').value || '').trim();
             var description = (document.getElementById('ytDescription').value || '').trim();
@@ -1273,8 +1291,8 @@
                 }
             }
 
-            if (!sessionId && !classId) {
-                return showUploadErr('Please select a target Live Class session first.');
+            if (!sessionId && !sectionId && !classId) {
+                return showUploadErr('Please select a target Live Class session or Course first.');
             }
             if (!title) {
                 return showUploadErr('Please enter a video title.');
@@ -1358,6 +1376,7 @@
                             body: JSON.stringify({
                                 video_id: ytResp.id,
                                 session_id: sessionId ? parseInt(sessionId, 10) : null,
+                                section_id: sectionId ? parseInt(sectionId, 10) : null,
                                 class_id: classId ? parseInt(classId, 10) : null,
                                 title: title
                             })

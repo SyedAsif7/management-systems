@@ -145,6 +145,7 @@ class YouTubeController extends Controller
         $validated = $request->validate([
             'video_id' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{6,32}$/'],
             'session_id' => 'nullable|integer|min:1',
+            'section_id' => 'nullable|integer|min:1',
             'class_id' => 'nullable|integer|min:1',
             'course_id' => 'nullable|integer|min:1',
             'title' => 'nullable|string|max:180',
@@ -153,11 +154,23 @@ class YouTubeController extends Controller
         $videoId = $validated['video_id'];
         $watchUrl = 'https://www.youtube.com/watch?v=' . $videoId;
         $sessionId = $validated['session_id'] ?? null;
+        $sectionId = $validated['section_id'] ?? null;
         $courseId = $validated['course_id'] ?? ($validated['class_id'] ?? null);
 
         $session = null;
         if ($sessionId) {
             $session = LiveSession::findOrFail((int) $sessionId);
+        } elseif ($sectionId) {
+            $section = Section::with('my_class')->findOrFail((int) $sectionId);
+            $session = LiveSession::create([
+                'section_id' => $section->id,
+                'title' => $validated['title'] ?: ($section->my_class ? $section->my_class->name . ' — Recorded Class' : 'Recorded Class'),
+                'session_date' => Carbon::today()->toDateString(),
+                'start_time' => Carbon::now()->format('g:i A'),
+                'duration_minutes' => 60,
+                'live_room_id' => $section->live_room_id ?: 'altaqwa-main-room',
+                'status' => 'completed',
+            ]);
         } elseif ($courseId) {
             $sectionIds = Section::where('my_class_id', (int) $courseId)->pluck('id');
             if ($sectionIds->isNotEmpty()) {
