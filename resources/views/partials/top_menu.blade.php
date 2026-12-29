@@ -182,6 +182,7 @@
     </div>
 
     <div class="d-md-none d-flex align-items-center flex-shrink-0 top-mobile-actions">
+        @include('partials.language_switcher')
         @auth
         <a href="{{ route('notifications.index') }}" class="position-relative text-decoration-none top-bell-link top-mobile-bell" aria-label="Notifications" title="Notifications">
             <i class="icon-bell2"></i>
@@ -203,12 +204,15 @@
             <li class="nav-item">
                 <a href="{{ route('home') }}" class="navbar-nav-link top-public-link" target="_blank">
                     <i class="icon-earth"></i>
-                    <span>Public Website</span>
+                    <span>{{ __('ui.public_website') }}</span>
                 </a>
             </li>
         </ul>
 
         <ul class="navbar-nav ml-md-auto align-items-md-center" style="gap: 8px;">
+            <li class="nav-item d-none d-md-flex align-items-center">
+                @include('partials.language_switcher')
+            </li>
 
             @auth
             <li class="nav-item d-flex align-items-center">
@@ -232,11 +236,11 @@
                             ? route('students.show', Qs::hash($sr->id))
                             : (Qs::userIsStudent() ? route('my_account') : route('users.show', Qs::hash(Auth::user()->id)));
                     @endphp
-                    <a href="{{ $profileUrl }}" class="dropdown-item"><i class="icon-user-plus"></i> My profile</a>
+                    <a href="{{ $profileUrl }}" class="dropdown-item"><i class="icon-user-plus"></i> {{ __('ui.my_profile') }}</a>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('my_account') }}" class="dropdown-item"><i class="icon-cog5"></i> Account settings</a>
+                    <a href="{{ route('my_account') }}" class="dropdown-item"><i class="icon-cog5"></i> {{ __('ui.account_settings') }}</a>
                     <a href="{{ route('logout') }}" onclick="event.preventDefault();
-          document.getElementById('logout-form').submit();" class="dropdown-item"><i class="icon-switch2"></i> Logout</a>
+          document.getElementById('logout-form').submit();" class="dropdown-item"><i class="icon-switch2"></i> {{ __('ui.logout') }}</a>
                     <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                         @csrf
                     </form>

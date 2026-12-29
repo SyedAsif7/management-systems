@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261215">
+<link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261230b">
 
 <style>
 /* ==========================================================================
@@ -1686,22 +1686,45 @@ img { max-width: 100%; height: auto; display: block; }
   #homeCourses.slider-track > * { flex-basis: calc((100% - 24px) / 2); }
 }
 
-@media (max-width: 1240px) and (min-width: 1121px) {
+.nav-header .wrap.navin {
+  width: 100%;
+  max-width: 1380px;
+  padding: 0 20px;
+}
+
+@media (max-width: 1380px) and (min-width: 1181px) {
+  .brandmark {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  .brand-name {
+    font-size: 1.08rem !important;
+  }
+  .brand-subname {
+    font-size: 0.66rem !important;
+    letter-spacing: 0.06em !important;
+  }
   .navlink-item {
-    font-size: 0.8rem !important;
-    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+    padding: 5px 8px !important;
   }
   .nav-btn {
-    font-size: 0.8rem !important;
-    padding: 6px 14px !important;
-    height: 36px !important;
+    font-size: 0.77rem !important;
+    padding: 5px 12px !important;
+    height: 34px !important;
   }
   .nav-menu {
-    gap: 3px !important;
+    gap: 2px !important;
+  }
+  .navin {
+    gap: 8px !important;
+  }
+  .nav-actions {
+    gap: 6px !important;
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .nav-menu {
     display: none !important;
   }
@@ -1728,19 +1751,35 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 @media (max-width: 480px) {
-  .navin {
-    height: 70px !important;
+  .nav-header .wrap.navin {
+    height: 62px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+  }
+  .brand {
+    gap: 6px !important;
+    min-width: 0;
+    flex-shrink: 1 !important;
   }
   .brandmark {
-    width: 48px !important;
-    height: 48px !important;
+    width: 36px !important;
+    height: 36px !important;
   }
   .brand-name {
-    font-size: 1.06rem !important;
+    font-size: 0.92rem !important;
   }
   .brand-subname {
-    font-size: 0.65rem !important;
-    letter-spacing: 0.055em !important;
+    font-size: 0.51rem !important;
+    letter-spacing: 0.015em !important;
+  }
+  .nav-actions {
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+  .nav-toggle-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
   }
 }
 
@@ -1782,24 +1821,25 @@ img { max-width: 100%; height: auto; display: block; }
 
     <!-- ZONE 2: PRIMARY NAVIGATION LINKS -->
     <nav class="nav-menu" id="navMenu" aria-label="Main Navigation">
-      <a href="#home" class="navlink-item active" data-page="home">Home</a>
-      <a href="{{ route('storefront.courses') }}" class="navlink-item">Courses</a>
-      <a href="{{ route('storefront.departments') }}" class="navlink-item">Departments</a>
-      <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item">Zikr &amp; Durood</a>
-      <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item">Verify Sanad&nbsp;↗</a>
-      <a href="#teachers" class="navlink-item" data-page="teachers">Scholars</a>
-      <a href="#about" class="navlink-item" data-page="about">About &amp; Admissions</a>
+      <a href="#home" class="navlink-item active" data-page="home">{{ __('ui.home') }}</a>
+      <a href="{{ route('storefront.courses') }}" class="navlink-item">{{ __('ui.courses') }}</a>
+      <a href="{{ route('storefront.departments') }}" class="navlink-item">{{ __('ui.departments') }}</a>
+      <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item">{{ __('ui.zikr_durood') }}</a>
+      <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item">{{ __('ui.verify_sanad') }}&nbsp;↗</a>
+      <a href="#teachers" class="navlink-item" data-page="teachers">{{ __('ui.scholars') }}</a>
+      <a href="#about" class="navlink-item" data-page="about">{{ __('ui.about_admissions') }}</a>
     </nav>
 
     <!-- ZONE 3: ACTIONS & UTILITIES -->
     <div class="nav-actions">
+      @include('partials.language_switcher')
       @auth
         <a class="btn btn-gold nav-btn" href="{{ route('dashboard') }}">
-          {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
+          {{ \App\Helpers\Qs::userIsStudent() ? __('ui.student_hub') : __('ui.academic_dashboard') }}&nbsp;↗
         </a>
       @else
-        <a class="btn btn-outline-gold nav-btn" href="{{ route('login') }}">Login</a>
-        <a class="btn btn-gold nav-btn" href="{{ route('register') }}">Sign Up</a>
+        <a class="btn btn-outline-gold nav-btn" href="{{ route('login') }}">{{ __('ui.login') }}</a>
+        <a class="btn btn-gold nav-btn" href="{{ route('register') }}">{{ __('ui.sign_up') }}</a>
       @endauth
 
       <!-- Mobile Hamburger Toggle Button -->
@@ -3725,5 +3765,7 @@ window.addEventListener("hashchange", handleHashRoute);
 @endguest
 @include('partials.floating_whatsapp')
 @include('partials.pwa_scripts')
+<script>window.ALTAQWA_LOCALE = "{{ app()->getLocale() === 'roman' ? 'roman' : 'en' }}";</script>
+<script src="{{ asset('assets/js/roman-urdu.js') }}?v=20261230b"></script>
 </body>
 </html>

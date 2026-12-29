@@ -57,7 +57,7 @@
                 <li class="nav-item">
                     <a href="{{ route('dashboard') }}" class="nav-link {{ (Route::is('dashboard')) ? 'active' : '' }}">
                         <i class="icon-home4"></i>
-                        <span>Dashboard</span>
+                        <span>{{ __('ui.dashboard') }}</span>
                     </a>
                 </li>
 
@@ -65,7 +65,7 @@
                 <li class="nav-item">
                     <a href="{{ route('storefront.store') }}" class="nav-link {{ Route::is('storefront.store*') ? 'active' : '' }}">
                         <i class="icon-bag"></i>
-                        <span>Store</span>
+                        <span>{{ __('ui.store') }}</span>
                     </a>
                 </li>
 
@@ -74,7 +74,7 @@
                 <li class="nav-item">
                     <a href="{{ route('chat.index') }}" class="nav-link {{ Route::is('chat.*') ? 'active' : '' }}">
                         <i class="icon-bubbles4"></i>
-                        <span>Community &amp; Chat</span>
+                        <span>{{ __('ui.community_chat') }}</span>
                     </a>
                 </li>
                 @endif
@@ -84,7 +84,7 @@
                 <li class="nav-item">
                     <a href="{{ route('hifz.index') }}" class="nav-link {{ (Route::is('hifz.*')) ? 'active' : '' }}">
                         <i class="icon-book"></i>
-                        <span>Hifz Daily Tracker</span>
+                        <span>{{ __('ui.hifz_daily_tracker') }}</span>
                     </a>
                 </li>
                 @endif
@@ -306,7 +306,7 @@
 
                 {{--Manage Account--}}
                 <li class="nav-item">
-                    <a href="{{ route('my_account') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['my_account']) ? 'active' : '' }}"><i class="icon-user"></i> <span>My Account</span></a>
+                    <a href="{{ route('my_account') }}" class="nav-link {{ in_array(Route::currentRouteName(), ['my_account']) ? 'active' : '' }}"><i class="icon-user"></i> <span>{{ __('ui.my_account') }}</span></a>
                 </li>
 
                 {{--Logout--}}
@@ -315,7 +315,7 @@
                        class="nav-link"
                        onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">
                         <i class="icon-switch2"></i>
-                        <span>Logout</span>
+                        <span>{{ __('ui.logout') }}</span>
                     </a>
                     <form id="sidebar-logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                         @csrf

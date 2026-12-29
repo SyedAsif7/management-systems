@@ -19,7 +19,7 @@
     <!-- Bootstrap 4.6 & Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261218">
+    <link rel="stylesheet" href="{{ asset('assets/css/altaqwa-theme.css') }}?v=20261230b">
 
     <style>
         /* ==========================================================================
@@ -402,24 +402,25 @@
 
             <!-- ZONE 2: PRIMARY NAVIGATION LINKS -->
             <nav class="nav-menu" id="navMenu">
-                <a href="{{ route('home') }}" class="navlink-item {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
-                <a href="{{ route('storefront.courses') }}" class="navlink-item {{ request()->routeIs('storefront.courses*') ? 'active' : '' }}">Courses</a>
-                <a href="{{ route('storefront.departments') }}" class="navlink-item {{ request()->routeIs('storefront.departments*') ? 'active' : '' }}">Departments</a>
-                <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item {{ request()->routeIs('storefront.zikr_durood*') ? 'active' : '' }}">Zikr &amp; Durood</a>
-                <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item {{ request()->routeIs('storefront.verify_certificate*') ? 'active' : '' }}">Verify Sanad&nbsp;↗</a>
-                <a href="{{ route('home') }}#teachers" class="navlink-item">Scholars</a>
-                <a href="{{ route('home') }}#about" class="navlink-item">About &amp; Admissions</a>
+                <a href="{{ route('home') }}" class="navlink-item {{ request()->routeIs('home') ? 'active' : '' }}">{{ __('ui.home') }}</a>
+                <a href="{{ route('storefront.courses') }}" class="navlink-item {{ request()->routeIs('storefront.courses*') ? 'active' : '' }}">{{ __('ui.courses') }}</a>
+                <a href="{{ route('storefront.departments') }}" class="navlink-item {{ request()->routeIs('storefront.departments*') ? 'active' : '' }}">{{ __('ui.departments') }}</a>
+                <a href="{{ route('storefront.zikr_durood') }}" class="navlink-item {{ request()->routeIs('storefront.zikr_durood*') ? 'active' : '' }}">{{ __('ui.zikr_durood') }}</a>
+                <a href="{{ route('storefront.verify_certificate') }}" class="navlink-item {{ request()->routeIs('storefront.verify_certificate*') ? 'active' : '' }}">{{ __('ui.verify_sanad') }}&nbsp;↗</a>
+                <a href="{{ route('home') }}#teachers" class="navlink-item">{{ __('ui.scholars') }}</a>
+                <a href="{{ route('home') }}#about" class="navlink-item">{{ __('ui.about_admissions') }}</a>
             </nav>
 
             <!-- ZONE 3: ACTIONS & UTILITIES -->
             <div class="nav-actions">
+                @include('partials.language_switcher')
                 @auth
                     <a href="{{ route('dashboard') }}" class="btn btn-gold nav-btn">
-                        {{ \App\Helpers\Qs::userIsStudent() ? 'Student Hub' : 'Academic Dashboard' }}&nbsp;↗
+                        {{ \App\Helpers\Qs::userIsStudent() ? __('ui.student_hub') : __('ui.academic_dashboard') }}&nbsp;↗
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn">Login</a>
-                    <a href="{{ route('register') }}" class="btn btn-gold nav-btn">Sign Up</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline-gold nav-btn">{{ __('ui.login') }}</a>
+                    <a href="{{ route('register') }}" class="btn btn-gold nav-btn">{{ __('ui.sign_up') }}</a>
                 @endauth
 
                 <!-- Mobile Hamburger Toggle Button -->
@@ -574,6 +575,8 @@
     @endif
     @include('partials.personalized_notification')
     @include('partials.pwa_scripts')
+    <script>window.ALTAQWA_LOCALE = "{{ app()->getLocale() === 'roman' ? 'roman' : 'en' }}";</script>
+    <script src="{{ asset('assets/js/roman-urdu.js') }}?v=20261230b"></script>
     @yield('scripts')
 </body>
 </html>

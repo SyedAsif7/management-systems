@@ -48,4 +48,6 @@ if (window.jQuery) {
 }
 </script>
 
+<script>window.ALTAQWA_LOCALE = "{{ app()->getLocale() === 'roman' ? 'roman' : 'en' }}";</script>
+<script src="{{ asset('assets/js/roman-urdu.js') }}?v=20261230b"></script>
 @include('partials.js.custom_js')

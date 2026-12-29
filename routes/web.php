@@ -13,6 +13,7 @@ Route::get('/store', 'StorefrontController@store')->name('storefront.store');
 Route::get('/test-series', 'StorefrontController@testSeries')->name('storefront.test_series');
 Route::get('/verify-certificate/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_certificate');
 Route::get('/verify-cert/{code?}', 'StorefrontController@verifyCertificate')->name('storefront.verify_cert');
+Route::get('/locale/{locale}', 'LocaleController@switchLocale')->where('locale', 'en|roman')->name('locale.switch');
 
 // Public Navigation Aliases & Anchors
 Route::get('/about', function () {

@@ -446,14 +446,25 @@
 }
 
 /* Responsive Navbar Breakpoints */
-@media (max-width: 1320px) and (min-width: 1181px) {
+@media (max-width: 1380px) and (min-width: 1181px) {
+  .brandmark {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  .brand-name, .brand-titles strong {
+    font-size: 1.08rem !important;
+  }
+  .brand-subname {
+    font-size: 0.66rem !important;
+    letter-spacing: 0.06em !important;
+  }
   .navlink-item {
     font-size: 0.78rem !important;
     padding: 5px 8px !important;
   }
   .nav-btn {
-    font-size: 0.78rem !important;
-    padding: 5px 10px !important;
+    font-size: 0.77rem !important;
+    padding: 5px 12px !important;
     height: 34px !important;
   }
   .nav-menu {
@@ -461,6 +472,9 @@
   }
   .navin {
     gap: 8px !important;
+  }
+  .nav-actions {
+    gap: 6px !important;
   }
 }
 
@@ -478,19 +492,36 @@
 }
 
 @media (max-width: 480px) {
-  .navin {
-    height: 70px !important;
+  .nav-header .container.navin {
+    height: 62px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
+  }
+  .brand {
+    gap: 6px !important;
+    min-width: 0;
+    flex-shrink: 1 !important;
   }
   .brandmark {
-    width: 48px !important;
-    height: 48px !important;
+    width: 36px !important;
+    height: 36px !important;
   }
   .brand-name, .brand-titles strong {
-    font-size: 1.06rem !important;
+    font-size: 0.92rem !important;
   }
   .brand-subname {
-    font-size: 0.65rem !important;
-    letter-spacing: 0.055em !important;
+    font-size: 0.51rem !important;
+    letter-spacing: 0.015em !important;
+  }
+  .nav-actions {
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+  .nav-toggle-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
   }
 }
 

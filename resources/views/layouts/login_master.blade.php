@@ -22,6 +22,8 @@
 
 <script src="{{ asset('assets/js/instantpage.min.js') }}" type="module"></script>
 @include('partials.pwa_scripts')
+<script>window.ALTAQWA_LOCALE = "{{ app()->getLocale() === 'roman' ? 'roman' : 'en' }}";</script>
+<script src="{{ asset('assets/js/roman-urdu.js') }}?v=20261230b"></script>
 </body>
 
 </html>

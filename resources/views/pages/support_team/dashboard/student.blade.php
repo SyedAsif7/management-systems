@@ -7,7 +7,7 @@
         <a href="{{ route('enrollments.my_courses') }}" class="card card-body text-white p-3 h-100 text-decoration-none d-block dash-card-interactive" style="background: linear-gradient(135deg, #063D2E 0%, #0A5C45 100%); border-radius: 14px; border: 1px solid rgba(201, 163, 90, 0.45); box-shadow: 0 6px 18px rgba(6, 61, 46, 0.14);">
             <div class="media align-items-center">
                 <div class="media-body" style="min-width: 0;">
-                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">My Courses</span>
+                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">{{ __('ui.my_courses') }}</span>
                     <h2 class="mb-0 font-weight-bold mt-1 text-white dash-countup" data-target="{{ $my_enrollments->count() }}" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ $my_enrollments->count() }}</h2>
                     <div class="mt-1 text-truncate" style="color: rgba(255, 255, 255, 0.88); font-size: 0.74rem;">
                         <span><i class="icon-checkmark-circle mr-1 text-success"></i> <b>{{ $active_courses_count }}</b> Active</span>
@@ -28,7 +28,7 @@
         <a href="{{ route('live_sessions.index') }}" class="card card-body text-white p-3 h-100 text-decoration-none d-block dash-card-interactive" style="background: linear-gradient(135deg, #1B4D3E 0%, #285E4D 100%); border-radius: 14px; border: 1px solid rgba(201, 163, 90, 0.45); box-shadow: 0 6px 18px rgba(6, 61, 46, 0.14);">
             <div class="media align-items-center">
                 <div class="media-body" style="min-width: 0;">
-                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">Live Classes</span>
+                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">{{ __('ui.live_classes') }}</span>
                     <h2 class="mb-0 font-weight-bold mt-1 text-white dash-countup" data-target="{{ $upcoming_sessions->count() }}" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ $upcoming_sessions->count() }}</h2>
                     <div class="mt-1 text-truncate" style="color: rgba(255, 255, 255, 0.88); font-size: 0.74rem;">
                         <span class="dash-pulse-dot mr-1"></span>
@@ -54,7 +54,7 @@
         <a href="{{ route('hifz.index') }}" class="card card-body text-white p-3 h-100 text-decoration-none d-block dash-card-interactive" style="background: linear-gradient(135deg, #134E3E 0%, #1D6F59 100%); border-radius: 14px; border: 1px solid rgba(201, 163, 90, 0.45); box-shadow: 0 6px 18px rgba(6, 61, 46, 0.14);">
             <div class="media align-items-center">
                 <div class="media-body" style="min-width: 0;">
-                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">Daily Sabaq</span>
+                    <span class="text-uppercase font-weight-bold d-block text-truncate" style="color: #DFBA6B; letter-spacing: 0.7px; font-size: 0.72rem;">{{ __('ui.daily_sabaq') }}</span>
                     <h2 class="mb-0 font-weight-bold mt-1 text-white dash-countup" data-target="{{ $sabaqCount }}" style="font-size: clamp(1.35rem, 4vw, 1.95rem);">{{ $sabaqCount }}</h2>
                     <div class="mt-1 text-truncate" style="color: rgba(255, 255, 255, 0.88); font-size: 0.74rem;">
                         <span><i class="icon-book mr-1 text-warning"></i> {{ $latestSabaq && $latestSabaq->sabaq_surah_ayah ? \Illuminate\Support\Str::limit($latestSabaq->sabaq_surah_ayah, 18) : 'Hifz Tracker' }}</span>
@@ -80,10 +80,10 @@
         <div class="card mb-4 dash-fade-up dash-delay-2" style="border-radius: 14px; border: 1px solid #E5E0D5; box-shadow: 0 4px 16px rgba(0,0,0,0.04); overflow: hidden;">
             <div class="card-header bg-white header-elements-inline py-3 border-bottom" style="border-color: #EFECE4 !important;">
                 <h6 class="card-title font-weight-bold mb-0" style="color: #063D2E; font-size: 1.02rem;">
-                    <i class="icon-books mr-2" style="color: #C9A35A;"></i> My Enrolled Courses
+                    <i class="icon-books mr-2" style="color: #C9A35A;"></i> {{ __('ui.my_enrolled_courses') }}
                 </h6>
                 <a href="{{ route('enrollments.my_courses') }}" class="btn btn-xs btn-link font-weight-bold p-0" style="color: #0A5C45;">
-                    View All <i class="icon-arrow-right5 ml-1"></i>
+                    {{ __('ui.view_all') }} <i class="icon-arrow-right5 ml-1"></i>
                 </a>
             </div>
 
