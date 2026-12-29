@@ -426,64 +426,12 @@
 <!-- 7 Academic Departments Cards -->
 <section class="dept-section">
     <div class="container">
-        <div class="dept-grid">
-            @foreach($departments as $dept)
-                @php
-                    $progCount = count($dept['programs']);
-                    $previewPrograms = array_slice($dept['programs'], 0, 4);
-                    $remainingCount = max(0, $progCount - 4);
-                    $liveCourseCount = count($coursesByDepartment[$dept['slug']] ?? []);
-                @endphp
-                <article id="{{ $dept['anchor'] }}"
-                         class="dept-card {{ $activeDeptObj['slug'] === $dept['slug'] ? 'is-selected' : '' }}"
-                         data-dept-slug="{{ $dept['slug'] }}">
-                    <div>
-                        <div class="dept-card-head">
-                            <img src="{{ asset(ltrim($dept['image'], '/')) }}"
-                                 alt="{{ $dept['name'] }}"
-                                 class="dept-thumb"
-                                 loading="lazy">
-                            <div style="min-width: 0;">
-                                <div class="dept-num-row">
-                                    <span class="dept-num-badge">Department {{ $dept['number'] }}</span>
-                                    @if(!empty($dept['coming_soon']))
-                                        <span class="dept-coming-badge">Coming soon</span>
-                                    @endif
-                                </div>
-                                <h2 class="dept-card-title">{{ $dept['name'] }}</h2>
-                            </div>
-                        </div>
-
-                        <p class="dept-card-desc">{{ $dept['description'] }}</p>
-
-                        <ul class="dept-preview-list">
-                            @foreach($previewPrograms as $programTitle)
-                                <li>
-                                    <span class="dept-bullet-dot" aria-hidden="true"></span>
-                                    <span>{{ $programTitle }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-
-                        @if($remainingCount > 0)
-                            <span class="dept-more-pill">+ {{ $remainingCount }} more subjects in curriculum</span>
-                        @endif
-                    </div>
-
-                    <div class="dept-card-actions">
-                        <a href="#departmentDetailPanel"
-                           class="dept-view-btn"
-                           onclick="selectDepartment('{{ $dept['slug'] }}', '#departmentDetailPanel'); return false;">
-                            <span>View Programs ({{ $progCount }}) &rarr;</span>
-                        </a>
-                        <a href="{{ route('storefront.courses', ['department' => $dept['slug']]) }}"
-                           class="dept-filter-link">
-                            {{ $liveCourseCount > 0 ? "Enroll ({$liveCourseCount} Live)" : 'Filter Courses' }} &rarr;
-                        </a>
-                    </div>
-                </article>
-            @endforeach
-        </div>
+        @include('partials.academic_departments_list', [
+            'departments' => $departments,
+            'mode' => 'directory',
+            'activeSlug' => $activeDeptObj['slug'],
+            'coursesByDepartment' => $coursesByDepartment,
+        ])
 
         <!-- Selected Department Full Breakdown & Direct /courses?department= Link -->
         <div id="departmentDetailPanel" class="dept-detail-box" aria-live="polite">

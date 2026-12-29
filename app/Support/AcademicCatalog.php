@@ -27,6 +27,11 @@ class AcademicCatalog
                 'coming_soon' => false,
                 'tagline' => 'Recitation, Tajweed, Memorization, Exegesis & Sciences of Revelation',
                 'description' => "Comprehensive mastery of the Book of Allah — from foundational Noorani phonetics and Tajweed correction to structured 4-year Hifz, classical Tafsir, and Uloom-ul-Qur'an.",
+                'preview_bullets' => [
+                    "Qur'an Reading",
+                    'Tajweed',
+                    'Tafseer',
+                ],
                 'programs' => [
                     "Qur'an Reading",
                     'Basic Tajweed',
@@ -48,6 +53,11 @@ class AcademicCatalog
                 'coming_soon' => true,
                 'tagline' => 'Prophetic Traditions, Terminology, Chains & Classical Hadith Compendiums',
                 'description' => 'Dedicated scholarly pathways into the preserved Sunnah of Prophet Muhammad ﷺ, spanning Arbaeen Nawawi, Riyad-us-Saliheen, Mustalah-ul-Hadith, and the Sahihayn.',
+                'preview_bullets' => [
+                    'Introduction to Hadith Studies',
+                    'Forty Hadith (Arbaeen Nawawi)',
+                    'Selected Hadith Studies',
+                ],
                 'programs' => [
                     'Introduction to Hadith Studies',
                     'Forty Hadith (Arbaeen Nawawi)',
@@ -69,6 +79,11 @@ class AcademicCatalog
                 'coming_soon' => false,
                 'tagline' => 'Sacred Law, Worship, Transactions, Family Jurisprudence & Legal Principles',
                 'description' => 'Grounded instruction in authentic Islamic jurisprudence covering Taharah, Salah, Zakah, transactions, inheritance (Faraid), and contemporary rulings with scholarly rigor.',
+                'preview_bullets' => [
+                    'Basic Islamic Fiqh',
+                    'Fiqh-ul-Ibadat',
+                    'Fiqh-ul-Muamalat',
+                ],
                 'programs' => [
                     'Basic Islamic Fiqh',
                     'Fiqh-ul-Ibadat',
@@ -90,6 +105,11 @@ class AcademicCatalog
                 'coming_soon' => false,
                 'tagline' => 'Creed of Ahl-us-Sunnah, Pillars of Iman, Divine Attributes & Intellectual Clarity',
                 'description' => "Build unshakeable certainty in core Islamic creed, Tawheed, Prophethood, and responses to contemporary ideological questions rooted in Ahl-us-Sunnah wal-Jama'ah.",
+                'preview_bullets' => [
+                    'Fundamentals of Islamic Aqeedah',
+                    "Aqeedah Ahl-us-Sunnah wal-Jama'ah",
+                    'Arkan-e-Iman (Pillars of Faith)',
+                ],
                 'programs' => [
                     'Fundamentals of Islamic Aqeedah',
                     "Aqeedah Ahl-us-Sunnah wal-Jama'ah",
@@ -110,6 +130,11 @@ class AcademicCatalog
                 'coming_soon' => false,
                 'tagline' => 'Seerah, Prophetic Chronicles, Caliphates, Subcontinental Heritage & Scholarship',
                 'description' => 'Explore the transformative arc of Islamic civilization — from the Prophets and Seerat-un-Nabi ﷺ to the Khulafa-e-Rashideen, classical empires, India, and Muslim scientific heritage.',
+                'preview_bullets' => [
+                    'Seerat-un-Nabi ﷺ',
+                    'History of the Prophets',
+                    'Khulafa-e-Rashideen',
+                ],
                 'programs' => [
                     'Seerat-un-Nabi ﷺ',
                     'History of the Prophets',
@@ -131,6 +156,10 @@ class AcademicCatalog
                 'coming_soon' => false,
                 'tagline' => 'Classical Grammar (Nahw & Sarf), Rhetoric, Conversation & Urdu Literacy',
                 'description' => 'Direct linguistic access to primary Islamic texts through progressive Arabic levels, syntax, morphology, Balagha, spoken fluency, and classical Urdu reading & writing.',
+                'preview_bullets' => [
+                    'Arabic Language',
+                    'Urdu Language & Literature',
+                ],
                 'programs' => [
                     'Arabic Beginner',
                     'Intermediate',
@@ -153,6 +182,11 @@ class AcademicCatalog
                 'coming_soon' => false,
                 'tagline' => 'Tarbiyah, Tazkiyah, Character Building, Dawah, Leadership & Family Ethics',
                 'description' => 'Practical character formation and community impact — nurturing educators, parents, youth speakers, and ethical leaders rooted in Adab, Tazkiyah, and service.',
+                'preview_bullets' => [
+                    'Tarbiyah',
+                    'Akhlaq & Character Development',
+                    'Family & Parenting Education',
+                ],
                 'programs' => [
                     'Islamic Education & Pedagogy',
                     'Islamic Tarbiyah',

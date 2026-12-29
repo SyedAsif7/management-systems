@@ -1891,8 +1891,8 @@ img { max-width: 100%; height: auto; display: block; }
           <span>Certified Courses</span>
         </div>
         <div class="stat-box">
-          <strong>4</strong>
-          <span>Academic Disciplines</span>
+          <strong>7</strong>
+          <span>Academic Departments</span>
         </div>
         <div class="stat-box">
           <strong>Live Online</strong>
@@ -1905,56 +1905,24 @@ img { max-width: 100%; height: auto; display: block; }
       </div>
     </section>
 
-    <!-- Core Academic Pathways -->
-    <section class="section" style="background: #FFFFFF;">
+    <!-- 7 Academic Departments -->
+    <section class="section" style="background: #f6f5f0;">
       <div class="wrap">
         <div class="section-head">
-          <div class="eyebrow">Academic Curriculum</div>
-          <h2>Structured Learning Pathways</h2>
-          <p>Discover our 4 core academic departments designed to provide balanced, traditional Islamic education.</p>
+          <div class="eyebrow">Institute of Islamic Studies</div>
+          <h2>Academic Departments</h2>
+          <p>Explore our 7 specialized academic departments across Qur'anic Sciences, Hadith, Fiqh, Aqeedah, History, Arabic &amp; Urdu, and Community Education.</p>
         </div>
 
-        <div class="pathway-grid">
-          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'QT']) }}">
-            <div class="pathway-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            </div>
-            <h3>Qur'an & Tajweed</h3>
-            <p>Master verse-by-verse Tafseer, precise pronunciation rules (Makharij & Sifaat), and intensive 4-year Hifz memorization.</p>
-            <div class="pathway-meta">3 Certified Programs →</div>
-          </div>
-
-          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'IS']) }}">
-            <div class="pathway-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 2.4 5 4.9 5 8v2H7v-2c0-3.1 2.5-5.6 5-8z"/><path d="M4 12h16v9H4z"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/><line x1="12" y1="2" x2="12" y2="1"/></svg>
-            </div>
-            <h3>Islamic Studies</h3>
-            <p>From the sublime Seerah of Prophet Muhammad ﷺ to Tawheed, Fiqh of Salah, and the comprehensive 4-Year Alima Course.</p>
-            <div class="pathway-meta">4 Certified Programs →</div>
-          </div>
-
-          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'AU']) }}">
-            <div class="pathway-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            </div>
-            <h3>Arabic & Urdu</h3>
-            <p>Direct Quranic Arabic grammar (Nahw & Sarf), conversational Arabic, Noorani Qaida phonetics, and Urdu reading & writing.</p>
-            <div class="pathway-meta">3 Certified Programs →</div>
-          </div>
-
-          <div class="pathway-card" data-cat-url="{{ route('storefront.courses', ['category' => 'WS']) }}">
-            <div class="pathway-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#044E3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            </div>
-            <h3>Workshops & Short Courses</h3>
-            <p>Practical intensive workshops including word-by-word Namaz translation for Khushoo and Islamic Public Speaking & Content Creation.</p>
-            <div class="pathway-meta">2 Certified Programs →</div>
-          </div>
-        </div>
+        @include('partials.academic_departments_list', [
+          'departments' => $departments ?? \App\Support\AcademicCatalog::departments(),
+          'mode' => 'home',
+          'coursesByDepartment' => $coursesByDepartment ?? [],
+        ])
 
         <div class="text-center" style="margin-top: 28px;">
           <a class="btn btn-outline-green" href="{{ route('storefront.departments') }}">
-            Explore All 7 Academic Departments &amp; 57 Syllabus Tracks &rarr;
+            View Full Syllabus Breakdown Across All 7 Departments &rarr;
           </a>
         </div>
       </div>

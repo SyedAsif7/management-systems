@@ -63,7 +63,18 @@ class StorefrontController extends Controller
             $faculties = collect();
         }
 
-        return view('pages.storefront.index', compact('categories', 'featuredCourses', 'userEnrolledCourseIds', 'announcements', 'faculties'));
+        $departments = \App\Support\AcademicCatalog::departments();
+        $coursesByDepartment = $this->groupCoursesByDepartment($featuredCourses, $departments);
+
+        return view('pages.storefront.index', compact(
+            'categories',
+            'featuredCourses',
+            'userEnrolledCourseIds',
+            'announcements',
+            'faculties',
+            'departments',
+            'coursesByDepartment'
+        ));
     }
 
     /**
@@ -147,20 +158,29 @@ class StorefrontController extends Controller
             $publishedCourses = collect();
         }
 
-        $coursesByDepartment = [];
+        $coursesByDepartment = $this->groupCoursesByDepartment($publishedCourses, $departments);
+
+        return view('pages.storefront.departments', compact('departments', 'selectedSlug', 'coursesByDepartment'));
+    }
+
+    /**
+     * Group published courses by their mapped Academic Department slugs.
+     */
+    private function groupCoursesByDepartment($courses, array $departments): array
+    {
+        $grouped = [];
         foreach ($departments as $dept) {
-            $coursesByDepartment[$dept['slug']] = [];
+            $grouped[$dept['slug']] = [];
         }
-        foreach ($publishedCourses as $course) {
+        foreach ($courses as $course) {
             $meta = \App\Support\AcademicCatalog::resolveCourseMeta($course);
             foreach ($meta['departments'] as $deptSlug) {
-                if (isset($coursesByDepartment[$deptSlug])) {
-                    $coursesByDepartment[$deptSlug][] = $course;
+                if (isset($grouped[$deptSlug])) {
+                    $grouped[$deptSlug][] = $course;
                 }
             }
         }
-
-        return view('pages.storefront.departments', compact('departments', 'selectedSlug', 'coursesByDepartment'));
+        return $grouped;
     }
 
     /**

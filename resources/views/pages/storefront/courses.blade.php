@@ -601,22 +601,10 @@
                 </div>
             </div>
 
-            <!-- Category Quick Chips & Reset Bar -->
-            <div class="filter-footer-bar">
-                <div class="d-flex flex-wrap align-items-center" style="gap: 7px;">
-                    <span class="small font-weight-bold mr-1" style="color: #5F7369;">Pathways:</span>
-                    <button type="button"
-                            class="cat-chip-btn {{ empty($categoryCode) ? 'active' : '' }}"
-                            data-cat-opt="">
-                        All ({{ $totalCourses }})
-                    </button>
-                    @foreach($categories as $cat)
-                        <button type="button"
-                                class="cat-chip-btn {{ strtoupper((string) $categoryCode) === strtoupper((string) $cat->code) ? 'active' : '' }}"
-                                data-cat-opt="{{ $cat->code }}">
-                            {{ $cat->name }}
-                        </button>
-                    @endforeach
+            <!-- Quick Reset Bar (Legacy category parameter supported silently; 7 Departments above) -->
+            <div class="filter-footer-bar {{ $hasInitialFilter ? '' : 'd-none' }}" id="filterFooterBar">
+                <div class="small font-weight-bold" style="color: #0b5a3f;">
+                    Filtered results active
                 </div>
 
                 <button type="button"
@@ -704,6 +692,7 @@
         const typeBtn = document.getElementById('typeDropdownBtn');
         const typeLabel = document.getElementById('typeTriggerLabel');
         const resetBtn = document.getElementById('resetCourseFiltersBtn');
+        const filterFooterBar = document.getElementById('filterFooterBar');
         const countBadge = document.getElementById('visibleCourseCountBadge');
         const noSearch = document.getElementById('noSearchCourses');
         const hadithState = document.getElementById('hadithComingSoonState');
@@ -819,6 +808,9 @@
             const anyActive = Boolean(term || dept || ptype || cat);
             if (resetBtn) {
                 resetBtn.classList.toggle('d-none', !anyActive);
+            }
+            if (filterFooterBar) {
+                filterFooterBar.classList.toggle('d-none', !anyActive);
             }
 
             if (hadithState && noSearch) {

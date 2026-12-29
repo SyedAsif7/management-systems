@@ -218,4 +218,23 @@ class CoursesAndDepartmentsTest extends TestCase
             ->assertSee('Forty Hadith (Arbaeen Nawawi)')
             ->assertSee('Study of Sahih Bukhari &amp; Sahih Muslim', false);
     }
+
+    public function test_homepage_renders_seven_editorial_departments_and_removes_old_four_pathways()
+    {
+        $homeRes = $this->get(route('home'));
+        $homeRes->assertStatus(200)
+            ->assertDontSee('4 core academic departments')
+            ->assertDontSee('Structured Learning Pathways')
+            ->assertDontSee('Academic Disciplines')
+            ->assertSee('01. Department of Qur’anic Studies')
+            ->assertSee('02. Department of Hadith &amp; Sunnah Studies', false)
+            ->assertSee('03. Department of Fiqh &amp; Shariah Studies', false)
+            ->assertSee('04. Department of Aqeedah &amp; Islamic Theology', false)
+            ->assertSee('05. Department of Islamic History &amp; Civilization', false)
+            ->assertSee('06. Department of Arabic &amp; Islamic Languages', false)
+            ->assertSee('07. Department of Islamic Education &amp; Community Development', false)
+            ->assertSee('View Programs (8)')
+            ->assertSee('View Programs (7)')
+            ->assertSee('View Programs (9)');
+    }
 }
