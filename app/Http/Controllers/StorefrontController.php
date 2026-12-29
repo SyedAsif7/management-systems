@@ -221,6 +221,7 @@ class StorefrontController extends Controller
         $enrollment = null;
         $marksheetData = [
             'showMarksheet' => false,
+            'showReportCard' => false,
             'parentName' => 'Not Specified',
             'studentAddress' => 'Not Specified',
             'studentCode' => '',
@@ -231,6 +232,7 @@ class StorefrontController extends Controller
             'overallPercentage' => 0,
             'overallGrade' => 'N/A',
             'resultStatus' => 'Awaiting Grades',
+            'reportCard' => [],
         ];
 
         if ($verifyCode !== '') {
@@ -285,6 +287,8 @@ class StorefrontController extends Controller
 
         $marksheetData = $this->buildMarksheetData($enrollment, true);
         $showMarksheet = $marksheetData['showMarksheet'];
+        $showReportCard = $marksheetData['showReportCard'];
+        $reportCard = $marksheetData['reportCard'];
         $parentName = $marksheetData['parentName'];
         $studentAddress = $marksheetData['studentAddress'];
         $studentCode = $marksheetData['studentCode'];
@@ -316,6 +320,8 @@ class StorefrontController extends Controller
                 'logoBase64',
                 'sealBase64',
                 'showMarksheet',
+                'showReportCard',
+                'reportCard',
                 'parentName',
                 'studentAddress',
                 'studentCode',
@@ -484,7 +490,9 @@ class StorefrontController extends Controller
     private function buildMarksheetData(Enrollment $enrollment, bool $includePhotoBase64 = false): array
     {
         $student = $enrollment->student;
-        $showMarksheet = (bool) ($enrollment->course && $enrollment->course->has_marksheet);
+        // Result Card & Report Card require >= 6 months course duration AND enabled toggle
+        $showMarksheet = (bool) ($enrollment->course && $enrollment->course->isAcademicCardsEnabled());
+        $showReportCard = $showMarksheet;
         $parentName = 'Not Specified';
         $studentAddress = 'Not Specified';
         $studentCode = 'STU-' . str_pad((string) ($enrollment->student_id ?: 1), 4, '0', STR_PAD_LEFT);
@@ -495,6 +503,7 @@ class StorefrontController extends Controller
         $overallPercentage = 0;
         $overallGrade = 'N/A';
         $resultStatus = 'Awaiting Grades';
+        $reportCard = [];
 
         if ($showMarksheet) {
             if ($student) {
@@ -561,10 +570,35 @@ class StorefrontController extends Controller
                     $resultStatus = 'Needs Improvement';
                 }
             }
+
+            $rawRc = is_array($enrollment->report_card_data) ? $enrollment->report_card_data : [];
+            $defaultAcademicRating = $overallPercentage >= 85
+                ? 'Outstanding (Distinction)'
+                : ($overallPercentage >= 70
+                    ? 'Very Good'
+                    : ($overallPercentage >= 50 ? 'Good Standing' : ($totalMaxMarks > 0 ? 'Satisfactory' : 'In Progress')));
+            $defaultTeacherRemark = $totalMaxMarks > 0
+                ? 'Demonstrated commendable dedication, sincere Adab, and consistent participation throughout the coursework and live Halqa evaluations.'
+                : 'Enrolled in active academic evaluation; final faculty evaluation comments will update upon term assessment completion.';
+            $defaultDeanRemark = 'Promoted & certified by the Academic Council of AL-TAQWA Institute of Islamic Studies (Taleem, Tarbiyah & Tazkiyah).';
+
+            $reportCard = [
+                'attendance_pct' => isset($rawRc['attendance_pct']) && is_numeric($rawRc['attendance_pct']) ? round((float) $rawRc['attendance_pct'], 1) : 92.0,
+                'classes_attended' => !empty($rawRc['classes_attended']) ? (string) $rawRc['classes_attended'] : 'Regular Halqa Attendance',
+                'assignments_grade' => !empty($rawRc['assignments_grade']) ? (string) $rawRc['assignments_grade'] : ($overallGrade !== 'N/A' ? $overallGrade . ' (Consistent)' : 'Very Good'),
+                'punctuality_rating' => !empty($rawRc['punctuality_rating']) ? (string) $rawRc['punctuality_rating'] : 'Excellent',
+                'conduct_rating' => !empty($rawRc['conduct_rating']) ? (string) $rawRc['conduct_rating'] : 'Exemplary Adab & Akhlaq',
+                'participation_rating' => !empty($rawRc['participation_rating']) ? (string) $rawRc['participation_rating'] : 'Active & Engaged',
+                'academic_rating' => $defaultAcademicRating,
+                'teacher_remarks' => !empty($rawRc['teacher_remarks']) ? (string) $rawRc['teacher_remarks'] : $defaultTeacherRemark,
+                'dean_remarks' => !empty($rawRc['dean_remarks']) ? (string) $rawRc['dean_remarks'] : $defaultDeanRemark,
+            ];
         }
 
         return compact(
             'showMarksheet',
+            'showReportCard',
+            'reportCard',
             'parentName',
             'studentAddress',
             'studentCode',

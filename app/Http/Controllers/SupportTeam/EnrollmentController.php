@@ -654,7 +654,7 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * Save teacher/admin manual subject-wise marksheet & completion status for an enrollment.
+     * Save teacher/admin manual subject-wise Result Card marks, Report Card progress, & completion status.
      */
     public function saveMarksheet(Request $request, $enrollment_id)
     {
@@ -668,6 +668,14 @@ class EnrollmentController extends Controller
             'max_marks.*' => 'nullable|numeric|min:1|max:1000',
             'obtained_marks' => 'nullable|array|max:30',
             'obtained_marks.*' => 'nullable|numeric|min:0|max:1000',
+            'attendance_pct' => 'nullable|numeric|min:0|max:100',
+            'classes_attended' => 'nullable|string|max:60',
+            'assignments_grade' => 'nullable|string|max:60',
+            'punctuality_rating' => 'nullable|string|max:60',
+            'conduct_rating' => 'nullable|string|max:60',
+            'participation_rating' => 'nullable|string|max:60',
+            'teacher_remarks' => 'nullable|string|max:600',
+            'dean_remarks' => 'nullable|string|max:600',
         ]);
 
         $subjects = $validated['subjects'] ?? [];
@@ -706,6 +714,23 @@ class EnrollmentController extends Controller
             $enrollment->marksheet_marks = $entries;
         }
 
+        if (\Illuminate\Support\Facades\Schema::hasColumn('enrollments', 'report_card_data')) {
+            $existingRc = is_array($enrollment->report_card_data) ? $enrollment->report_card_data : [];
+            $rcPayload = [
+                'attendance_pct' => isset($validated['attendance_pct']) && $validated['attendance_pct'] !== null
+                    ? round((float) $validated['attendance_pct'], 1)
+                    : ($existingRc['attendance_pct'] ?? 92.0),
+                'classes_attended' => trim((string) ($validated['classes_attended'] ?? ($existingRc['classes_attended'] ?? 'Regular Halqa Attendance'))),
+                'assignments_grade' => trim((string) ($validated['assignments_grade'] ?? ($existingRc['assignments_grade'] ?? 'Excellent'))),
+                'punctuality_rating' => trim((string) ($validated['punctuality_rating'] ?? ($existingRc['punctuality_rating'] ?? 'Excellent'))),
+                'conduct_rating' => trim((string) ($validated['conduct_rating'] ?? ($existingRc['conduct_rating'] ?? 'Exemplary Adab & Akhlaq'))),
+                'participation_rating' => trim((string) ($validated['participation_rating'] ?? ($existingRc['participation_rating'] ?? 'Active & Engaged'))),
+                'teacher_remarks' => trim((string) ($validated['teacher_remarks'] ?? ($existingRc['teacher_remarks'] ?? ''))),
+                'dean_remarks' => trim((string) ($validated['dean_remarks'] ?? ($existingRc['dean_remarks'] ?? ''))),
+            ];
+            $enrollment->report_card_data = $rcPayload;
+        }
+
         if (!empty($validated['status'])) {
             $enrollment->status = $validated['status'];
             if ($validated['status'] === 'completed' && \Illuminate\Support\Facades\Schema::hasColumn('enrollments', 'completed_at') && empty($enrollment->completed_at)) {
@@ -716,6 +741,6 @@ class EnrollmentController extends Controller
         $enrollment->save();
 
         $studentName = $enrollment->student ? $enrollment->student->name : 'Student';
-        return back()->with('flash_success', "Saved marksheet & status for {$studentName} (" . count($entries) . " subjects).");
+        return back()->with('flash_success', "Saved Result Card, Report Card & status for {$studentName} (" . count($entries) . " subjects).");
     }
 }

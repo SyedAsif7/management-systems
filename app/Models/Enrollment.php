@@ -17,6 +17,7 @@ class Enrollment extends Eloquent
         'fee_type',
         'status', // active, expired, completed, scholarship
         'marksheet_marks',
+        'report_card_data',
         'completed_at',
         'valid_until',
         'eligible_for_refund',
@@ -29,6 +30,7 @@ class Enrollment extends Eloquent
         'valid_until' => 'date',
         'completed_at' => 'datetime',
         'marksheet_marks' => 'array',
+        'report_card_data' => 'array',
     ];
 
     public function student()

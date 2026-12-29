@@ -199,13 +199,13 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label class="col-lg-3 col-form-label font-weight-semibold">Official Marksheet</label>
+                                    <label class="col-lg-3 col-form-label font-weight-semibold">Result &amp; Report Card</label>
                                     <div class="col-lg-9">
                                         <select class="form-control select" name="has_marksheet">
-                                            <option value="0">Certificate Only (No Marksheet Page)</option>
-                                            <option value="1">Certificate + Marksheet (Page 2 — For 6-Mo / 1-Yr / 4-Yr Courses)</option>
+                                            <option value="0">Certificate Only (Required for Courses Under 6 Months)</option>
+                                            <option value="1">Certificate + Result Card + Report Card (6+ Months Courses Only)</option>
                                         </select>
-                                        <small class="form-text text-muted">Optional: enable for long-term programs so a student marksheet attaches below the Sanad.</small>
+                                        <small class="form-text text-muted">Courses with duration under 6 months automatically receive Certificate Only. Courses 6 months or longer can include both Result Card (Page 2) and Report Card (Page 3).</small>
                                     </div>
                                 </div>
                             </div>

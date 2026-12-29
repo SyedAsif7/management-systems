@@ -207,17 +207,17 @@
                         </span>
                         @if(!empty($marksheetData['showMarksheet']))
                             <span class="badge px-3 py-2" style="font-size: 0.82rem; border-radius: 9999px; background: #FDF6E2; color: #8A6924; border: 1px solid #C9A35A;">
-                                <i class="fas fa-award mr-1"></i> Includes Academic Marksheet
+                                <i class="fas fa-award mr-1"></i> Includes Result Card + Report Card
                             </span>
                         @endif
                         <span class="small text-muted text-break">Ref: <strong class="text-dark">{{ $certCode }}</strong></span>
                     </div>
                     <div class="d-flex flex-wrap" style="gap: 8px;">
                         <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-dark font-weight-bold px-3" style="border-radius: 8px;">
-                            <i class="fas fa-print mr-1"></i> Print Certificate
+                            <i class="fas fa-print mr-1"></i> Print Documents
                         </button>
                         <a href="{{ route('storefront.download_certificate', $certCode) }}" class="btn btn-sm btn-gold font-weight-bold px-3" style="border-radius: 8px;">
-                            <i class="fas fa-file-pdf mr-1"></i> {{ !empty($marksheetData['showMarksheet']) ? 'Download Sanad + Marksheet PDF' : 'Download Official PDF' }}
+                            <i class="fas fa-file-pdf mr-1"></i> {{ !empty($marksheetData['showMarksheet']) ? 'Download Sanad, Result & Report Card PDF' : 'Download Official PDF' }}
                         </a>
                     </div>
                 </div>
@@ -322,13 +322,13 @@
                 </div>
 
                 @if(!empty($marksheetData['showMarksheet']))
-                    <!-- Verified Academic Marksheet Page 2 Preview -->
+                    <!-- Verified Result Card Page 2 Preview -->
                     <div class="sanad-frame-outer mt-4" id="certificateMarksheetCard">
                         <div class="sanad-frame-inner" style="text-align: left;">
                             <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3" style="border-bottom: 1.5px solid #C9A35A; gap: 12px;">
                                 <div>
-                                    <div style="font-size: 0.72rem; font-weight: 700; color: #9F7E3A; letter-spacing: 1.6px; text-transform: uppercase;">Official Academic Transcript &bull; Page 2</div>
-                                    <h3 style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: #063D2E; margin: 2px 0 0;">Statement of Marks</h3>
+                                    <div style="font-size: 0.72rem; font-weight: 700; color: #9F7E3A; letter-spacing: 1.6px; text-transform: uppercase;">Official Result Card &bull; Page 2 of 3</div>
+                                    <h3 style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: #063D2E; margin: 2px 0 0;">Statement of Marks &amp; Subject Results</h3>
                                 </div>
                                 <span class="badge px-3 py-2" style="background: #063D2E; color: #fff; border: 1px solid #C9A35A;">Ref: {{ $certCode }}</span>
                             </div>
@@ -409,6 +409,84 @@
                             </div>
                         </div>
                     </div>
+
+                    @if(!empty($marksheetData['showReportCard']) && !empty($marksheetData['reportCard']))
+                        @php $rc = $marksheetData['reportCard']; @endphp
+                        <!-- Verified Academic Report Card Page 3 Preview -->
+                        <div class="sanad-frame-outer mt-4" id="certificateReportCard">
+                            <div class="sanad-frame-inner" style="text-align: left;">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-3" style="border-bottom: 1.5px solid #C9A35A; gap: 12px;">
+                                    <div>
+                                        <div style="font-size: 0.72rem; font-weight: 700; color: #9F7E3A; letter-spacing: 1.6px; text-transform: uppercase;">Official Academic Report Card &bull; Page 3 of 3</div>
+                                        <h3 style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: #063D2E; margin: 2px 0 0;">Progress, Attendance &amp; Tarbiyah Evaluation</h3>
+                                    </div>
+                                    <span class="badge px-3 py-2" style="background: #063D2E; color: #fff; border: 1px solid #C9A35A;">Ref: {{ $certCode }}</span>
+                                </div>
+
+                                <div class="row" style="row-gap: 16px;">
+                                    <div class="col-md-6">
+                                        <table class="table table-bordered table-sm mb-0" style="font-size: 0.88rem;">
+                                            <thead style="background: #063D2E; color: #fff;">
+                                                <tr><th colspan="2">1. Scholastic &amp; Attendance Summary</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-muted">Live Halqa Attendance</td>
+                                                    <td class="text-right font-weight-bold" style="color: #063D2E;">{{ number_format((float) $rc['attendance_pct'], 1) }}%</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Sessions Attended</td>
+                                                    <td class="text-right font-weight-semibold">{{ $rc['classes_attended'] }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Assignments &amp; Sabaq Work</td>
+                                                    <td class="text-right font-weight-bold" style="color: #063D2E;">{{ $rc['assignments_grade'] }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Final Result Standing</td>
+                                                    <td class="text-right font-weight-bold" style="color: #9F7E3A;">{{ $marksheetData['resultStatus'] }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <table class="table table-bordered table-sm mb-0" style="font-size: 0.88rem;">
+                                            <thead style="background: #063D2E; color: #fff;">
+                                                <tr><th colspan="2">2. Tarbiyah, Adab &amp; Conduct</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-muted">Punctuality &amp; Regularity</td>
+                                                    <td class="text-right font-weight-bold" style="color: #063D2E;">{{ $rc['punctuality_rating'] }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Adab, Akhlaq &amp; Discipline</td>
+                                                    <td class="text-right font-weight-bold" style="color: #063D2E;">{{ $rc['conduct_rating'] }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Halqa Class Participation</td>
+                                                    <td class="text-right font-weight-bold" style="color: #063D2E;">{{ $rc['participation_rating'] }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="text-muted">Overall Progress Rating</td>
+                                                    <td class="text-right font-weight-bold" style="color: #9F7E3A;">{{ $rc['academic_rating'] }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 p-3 rounded" style="background: #FAF8F2; border: 1px solid #C9A35A; font-size: 0.88rem;">
+                                    <div class="font-weight-bold small text-uppercase" style="color: #063D2E;">Ustadh / Faculty Evaluation Remarks</div>
+                                    <div class="text-dark mt-1">{{ $rc['teacher_remarks'] }}</div>
+                                    <div class="mt-2 pt-2 small" style="border-top: 1px dashed #D6C394; color: #5F7369;">
+                                        <strong style="color: #9F7E3A;">Academic Council Endorsement:</strong> {{ $rc['dean_remarks'] }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 @endif
             @elseif($verifyCode)
                 <div style="background: #FFFFFF; border: 1.5px solid #E57373; border-radius: var(--radius-lg); padding: 32px 26px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05); text-align: center; margin-bottom: 28px;">

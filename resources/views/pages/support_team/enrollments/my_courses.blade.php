@@ -452,7 +452,7 @@
                             </a>
                             @if($enr->order_id)
                                 <a href="{{ route('storefront.verify_certificate', $enr->order_id) }}" class="mc-btn mc-btn-cert" target="_blank">
-                                    <i class="icon-certificate"></i> View Certificate
+                                    <i class="icon-certificate"></i> {{ ($enr->course && $enr->course->isAcademicCardsEnabled()) ? 'Certificate, Result & Report' : 'View Certificate' }}
                                 </a>
                             @endif
                         </div>

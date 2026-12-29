@@ -88,6 +88,48 @@ class MyClass extends Eloquent
         return $value ?: Str::slug($this->name ?: 'course-' . $this->id);
     }
 
+    /**
+     * Parse duration_label (e.g., "6 Months", "2 Years", "3 Days") into approximate months.
+     */
+    public function durationMonths(): int
+    {
+        $raw = strtolower(trim((string) $this->duration_label));
+        if ($raw === '') {
+            return 0;
+        }
+
+        if (preg_match('/(\d+(?:\.\d+)?)\s*(?:year|years|yr|yrs)/i', $raw, $m)) {
+            return (int) round(((float) $m[1]) * 12);
+        }
+        if (preg_match('/(\d+(?:\.\d+)?)\s*(?:month|months|mo|mos)/i', $raw, $m)) {
+            return (int) floor((float) $m[1]);
+        }
+        if (preg_match('/(\d+(?:\.\d+)?)\s*(?:week|weeks|wk|wks)/i', $raw, $m)) {
+            return (int) floor(((float) $m[1]) / 4.33);
+        }
+        if (preg_match('/(\d+(?:\.\d+)?)\s*(?:day|days)/i', $raw, $m)) {
+            return (int) floor(((float) $m[1]) / 30);
+        }
+
+        return 0;
+    }
+
+    /**
+     * Courses must be at least 6 months long to issue Result Card & Report Card.
+     */
+    public function hasMinimumSixMonthDuration(): bool
+    {
+        return $this->durationMonths() >= 6;
+    }
+
+    /**
+     * True only when both course duration >= 6 months and academic cards toggle is enabled.
+     */
+    public function isAcademicCardsEnabled(): bool
+    {
+        return (bool) $this->has_marksheet && $this->hasMinimumSixMonthDuration();
+    }
+
     public function getFormattedPriceAttribute()
     {
         if ($this->fee_type === 'free' || $this->selling_price == 0) {

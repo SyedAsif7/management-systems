@@ -38,7 +38,8 @@ class MyClassController extends Controller
             $data['slug'] = Str::slug($req->name);
         }
         $data['is_published'] = $req->has('is_published') ? (bool) $req->is_published : true;
-        $data['has_marksheet'] = $req->boolean('has_marksheet');
+        $tmpCourse = new \App\Models\MyClass(['duration_label' => $data['duration_label'] ?? '']);
+        $data['has_marksheet'] = $tmpCourse->hasMinimumSixMonthDuration() ? $req->boolean('has_marksheet') : false;
 
         $mc = $this->my_class->create($data);
 
@@ -70,7 +71,10 @@ class MyClassController extends Controller
             $data['slug'] = Str::slug($req->name);
         }
         $data['is_published'] = $req->has('is_published') ? (bool) $req->is_published : false;
-        $data['has_marksheet'] = $req->boolean('has_marksheet');
+        $existing = $this->my_class->find($id);
+        $effectiveDuration = $data['duration_label'] ?? ($existing ? $existing->duration_label : '');
+        $tmpCourse = new \App\Models\MyClass(['duration_label' => $effectiveDuration]);
+        $data['has_marksheet'] = $tmpCourse->hasMinimumSixMonthDuration() ? $req->boolean('has_marksheet') : false;
 
         $this->my_class->update($id, $data);
 

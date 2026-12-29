@@ -26,15 +26,17 @@
                         <th>Batch</th>
                         <th>Amount</th>
                         <th>Status</th>
-                        <th>Marksheet</th>
+                        <th>Academic Cards</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($enrollments as $enr)
                         @php
-                            $hasMarksheet = (bool) ($enr->course && $enr->course->has_marksheet);
+                            $hasAcademicCards = (bool) ($enr->course && $enr->course->isAcademicCardsEnabled());
+                            $isSixMonthsPlus = (bool) ($enr->course && $enr->course->hasMinimumSixMonthDuration());
                             $marksList = is_array($enr->marksheet_marks) ? $enr->marksheet_marks : [];
+                            $reportData = is_array($enr->report_card_data) ? $enr->report_card_data : [];
                             $certRef = $enr->order_id ?: Qs::hash($enr->id);
                         @endphp
                         <tr>
@@ -45,8 +47,13 @@
                             </td>
                             <td>
                                 {{ $enr->course ? $enr->course->name : 'N/A' }}
-                                @if($hasMarksheet)
-                                    <div><span class="badge badge-warning text-dark mt-1">Marksheet Enabled</span></div>
+                                @if($enr->course && $enr->course->duration_label)
+                                    <span class="badge badge-light border ml-1">{{ $enr->course->duration_label }}</span>
+                                @endif
+                                @if($hasAcademicCards)
+                                    <div><span class="badge badge-warning text-dark mt-1">Result &amp; Report Card Active</span></div>
+                                @elseif(!$isSixMonthsPlus)
+                                    <div><span class="badge badge-light border text-muted mt-1">&lt; 6 Mo &bull; Certificate Only</span></div>
                                 @endif
                             </td>
                             <td>{{ $enr->batch ? $enr->batch->name : 'N/A' }}</td>
@@ -57,12 +64,12 @@
                                 </span>
                             </td>
                             <td>
-                                @if($hasMarksheet)
+                                @if($hasAcademicCards)
                                     <span class="small font-weight-semibold text-success">
-                                        {{ count($marksList) }} subject(s)
+                                        {{ count($marksList) }} subject(s) &bull; Report Ready
                                     </span>
                                 @else
-                                    <span class="small text-muted">Cert Only</span>
+                                    <span class="small text-muted">Certificate Only</span>
                                 @endif
                             </td>
                             <td class="text-nowrap">
@@ -73,9 +80,11 @@
                                         data-student="{{ $enr->student ? $enr->student->name : 'Student' }}"
                                         data-course="{{ $enr->course ? $enr->course->name : 'Course' }}"
                                         data-status="{{ $enr->status ?: 'active' }}"
-                                        data-has-marksheet="{{ $hasMarksheet ? '1' : '0' }}"
-                                        data-marks='@json($marksList)'>
-                                    <i class="icon-pencil7 mr-1"></i> Edit Marks
+                                        data-has-marksheet="{{ $hasAcademicCards ? '1' : '0' }}"
+                                        data-duration-ok="{{ $isSixMonthsPlus ? '1' : '0' }}"
+                                        data-marks='@json($marksList)'
+                                        data-report='@json($reportData)'>
+                                    <i class="icon-pencil7 mr-1"></i> Edit Result &amp; Report
                                 </button>
                                 @if($enr->status === 'completed' || $enr->order_id)
                                     <a href="{{ route('storefront.download_certificate', $certRef) }}"
@@ -110,7 +119,7 @@
             <div class="modal-header text-white" style="background: linear-gradient(135deg, #063D2E, #0A5C45);">
                 <div>
                     <h5 class="modal-title font-weight-bold mb-0">
-                        <i class="icon-certificate mr-1 text-warning"></i> Course Completion &amp; Subject Marksheet
+                        <i class="icon-certificate mr-1 text-warning"></i> Completion Status, Result Card &amp; Report Card
                     </h5>
                     <small id="msModalSubtitle" class="text-white-50"></small>
                 </div>
@@ -119,8 +128,11 @@
             <form method="POST" id="marksheetModalForm" action="#">
                 @csrf
                 <div class="modal-body p-3 p-md-4">
+                    <div id="msDurationBlockedAlert" class="alert alert-info small d-none">
+                        <strong>Certificate-Only Course (&lt; 6 Months):</strong> This course is under 6 months duration, so only the Sanad Certificate is issued (Result Card &amp; Report Card apply only to courses &ge; 6 months).
+                    </div>
                     <div id="msCourseDisabledAlert" class="alert alert-warning small d-none">
-                        <strong>Note:</strong> Official Marksheet (Page 2) is currently <b>OFF</b> for this course. Enable <em>Official Marksheet</em> under <b>Courses &amp; Programs → Edit Course</b> for long-term programs so Page 2 attaches to the student's Certificate PDF.
+                        <strong>Note:</strong> Result Card &amp; Report Card (Pages 2 &amp; 3) are currently <b>OFF</b> for this course. Enable <em>Result &amp; Report Card</em> under <b>Courses &amp; Programs → Edit Course</b> for this 6+ month program.
                     </div>
 
                     <div class="form-group row align-items-center mb-3">
@@ -128,7 +140,7 @@
                         <div class="col-md-8">
                             <select name="status" id="msStatusSelect" class="form-control">
                                 <option value="active">Active (In Progress)</option>
-                                <option value="completed">Completed (Issue Final Sanad &amp; Marksheet)</option>
+                                <option value="completed">Completed (Issue Sanad + Result &amp; Report Card)</option>
                                 <option value="scholarship">Scholarship</option>
                                 <option value="expired">Expired</option>
                             </select>
@@ -136,14 +148,14 @@
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <strong style="color: #063D2E;">Subject-wise Marks (Manual Teacher Entry)</strong>
+                        <strong style="color: #063D2E;">1. Result Card &mdash; Subject-wise Marks (Manual Teacher Entry)</strong>
                         <button type="button" id="addSubjectRowBtn" class="btn btn-sm font-weight-semibold" style="background: #FAF9F5; color: #063D2E; border: 1px solid #C9A35A;">
                             + Add Subject
                         </button>
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-bordered table-sm mb-2">
+                        <table class="table table-bordered table-sm mb-3">
                             <thead style="background: #FAF9F5;">
                                 <tr>
                                     <th>Subject / Module Name</th>
@@ -155,12 +167,66 @@
                             <tbody id="msSubjectsTbody"></tbody>
                         </table>
                     </div>
-                    <small class="text-muted">Tip: Ensure the student has also added their <b>Profile Photo, Parent/Guardian Name, and Address</b> in <em>My Account</em> so they appear cleanly on Page 2 of the PDF.</small>
+
+                    <div class="p-3 rounded mb-2" style="background: #FAF9F5; border: 1px solid #D9E2DC;">
+                        <strong class="d-block mb-2" style="color: #063D2E;">2. Report Card &mdash; Attendance, Tarbiyah &amp; Faculty Remarks</strong>
+                        <div class="row">
+                            <div class="col-md-4 form-group mb-2">
+                                <label class="small font-weight-semibold mb-1">Attendance %</label>
+                                <input type="number" step="0.5" min="0" max="100" name="attendance_pct" id="rcAttendancePct" class="form-control form-control-sm" value="92">
+                            </div>
+                            <div class="col-md-4 form-group mb-2">
+                                <label class="small font-weight-semibold mb-1">Classes Attended</label>
+                                <input type="text" name="classes_attended" id="rcClassesAttended" class="form-control form-control-sm" placeholder="e.g. 44 / 48 Classes">
+                            </div>
+                            <div class="col-md-4 form-group mb-2">
+                                <label class="small font-weight-semibold mb-1">Assignments / Sabaq</label>
+                                <select name="assignments_grade" id="rcAssignmentsGrade" class="form-control form-control-sm">
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Very Good">Very Good</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Satisfactory">Satisfactory</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group mb-2">
+                                <label class="small font-weight-semibold mb-1">Punctuality</label>
+                                <select name="punctuality_rating" id="rcPunctuality" class="form-control form-control-sm">
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Very Good">Very Good</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Needs Improvement">Needs Improvement</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group mb-2">
+                                <label class="small font-weight-semibold mb-1">Adab &amp; Conduct</label>
+                                <select name="conduct_rating" id="rcConduct" class="form-control form-control-sm">
+                                    <option value="Exemplary Adab &amp; Akhlaq">Exemplary Adab &amp; Akhlaq</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Very Good">Very Good</option>
+                                    <option value="Good">Good</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group mb-2">
+                                <label class="small font-weight-semibold mb-1">Class Participation</label>
+                                <select name="participation_rating" id="rcParticipation" class="form-control form-control-sm">
+                                    <option value="Active &amp; Engaged">Active &amp; Engaged</option>
+                                    <option value="Consistent">Consistent</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="Needs Encouragement">Needs Encouragement</option>
+                                </select>
+                            </div>
+                            <div class="col-12 form-group mb-0">
+                                <label class="small font-weight-semibold mb-1">Teacher / Ustadh Evaluation Remarks</label>
+                                <textarea name="teacher_remarks" id="rcTeacherRemarks" rows="2" class="form-control form-control-sm" placeholder="Enter student progress, Tajweed/Hifz consistency, and overall encouragement..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <small class="text-muted">Tip: Ensure the student has also added their <b>Profile Photo, Parent/Guardian Name, and Address</b> in <em>My Account</em> so they appear cleanly on Pages 2 &amp; 3 of the PDF.</small>
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn text-white font-weight-bold" style="background: #063D2E; border: 1px solid #C9A35A;">
-                        <i class="icon-floppy-disk mr-1"></i> Save Marksheet &amp; Status
+                        <i class="icon-floppy-disk mr-1"></i> Save Result &amp; Report Card
                     </button>
                 </div>
             </form>
@@ -178,6 +244,7 @@
     const subtitle = document.getElementById('msModalSubtitle');
     const statusSelect = document.getElementById('msStatusSelect');
     const disabledAlert = document.getElementById('msCourseDisabledAlert');
+    const durationBlockedAlert = document.getElementById('msDurationBlockedAlert');
 
     function addRow(subject = '', max = 100, obtained = '') {
         const tr = document.createElement('tr');
@@ -207,14 +274,30 @@
             statusSelect.value = btn.getAttribute('data-status') || 'active';
 
             const hasMs = btn.getAttribute('data-has-marksheet') === '1';
-            disabledAlert.classList.toggle('d-none', hasMs);
+            const durationOk = btn.getAttribute('data-duration-ok') === '1';
+            durationBlockedAlert.classList.toggle('d-none', durationOk);
+            disabledAlert.classList.toggle('d-none', !durationOk || hasMs);
 
             let marks = [];
+            let rc = {};
             try {
                 marks = JSON.parse(btn.getAttribute('data-marks') || '[]') || [];
             } catch (err) {
                 marks = [];
             }
+            try {
+                rc = JSON.parse(btn.getAttribute('data-report') || '{}') || {};
+            } catch (err) {
+                rc = {};
+            }
+
+            document.getElementById('rcAttendancePct').value = (rc.attendance_pct !== undefined && rc.attendance_pct !== null) ? rc.attendance_pct : 92;
+            document.getElementById('rcClassesAttended').value = rc.classes_attended || '';
+            document.getElementById('rcAssignmentsGrade').value = rc.assignments_grade || 'Excellent';
+            document.getElementById('rcPunctuality').value = rc.punctuality_rating || 'Excellent';
+            document.getElementById('rcConduct').value = rc.conduct_rating || 'Exemplary Adab & Akhlaq';
+            document.getElementById('rcParticipation').value = rc.participation_rating || 'Active & Engaged';
+            document.getElementById('rcTeacherRemarks').value = rc.teacher_remarks || '';
 
             tbody.innerHTML = '';
             if (marks.length > 0) {

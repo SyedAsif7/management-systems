@@ -181,6 +181,7 @@ class CertificateMarksheetTest extends TestCase
             $table->boolean('eligible_for_refund')->default(false);
             $table->string('refund_status')->default('none');
             $table->text('marksheet_marks')->nullable();
+            $table->text('report_card_data')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
         });
@@ -241,6 +242,7 @@ class CertificateMarksheetTest extends TestCase
             ->post(route('classes.store'), [
                 'name' => 'Four Year Alimiyyah Track',
                 'class_type_id' => $this->classType->id,
+                'duration_label' => '4 Years',
                 'has_marksheet' => '1',
                 'fee_type' => 'one_time',
                 'selling_price' => 5000,
@@ -250,15 +252,30 @@ class CertificateMarksheetTest extends TestCase
         $created = MyClass::where('name', 'Four Year Alimiyyah Track')->first();
         $this->assertNotNull($created);
         $this->assertTrue($created->has_marksheet);
+        $this->assertTrue($created->isAcademicCardsEnabled());
 
+        // Short course (< 6 months) must reject enabling Result & Report Cards
         $this->actingAs($this->admin)
             ->put(route('classes.update', $this->shortCourse->id), [
                 'name' => 'Weekend Tajweed Workshop',
+                'duration_label' => '1 Month',
+                'has_marksheet' => '1',
+            ])
+            ->assertJson(['ok' => true]);
+
+        $this->assertFalse($this->shortCourse->fresh()->has_marksheet);
+
+        // Once extended to >= 6 months, enabling works
+        $this->actingAs($this->admin)
+            ->put(route('classes.update', $this->shortCourse->id), [
+                'name' => 'Weekend Tajweed Program',
+                'duration_label' => '6 Months',
                 'has_marksheet' => '1',
             ])
             ->assertJson(['ok' => true]);
 
         $this->assertTrue($this->shortCourse->fresh()->has_marksheet);
+        $this->assertTrue($this->shortCourse->fresh()->isAcademicCardsEnabled());
     }
 
     public function test_student_can_update_parent_name_and_address_in_my_account()
@@ -300,13 +317,20 @@ class CertificateMarksheetTest extends TestCase
 
         $this->assertNull($enrollment->fresh()->marksheet_marks);
 
-        // Teacher saves manual subject marks + completion status
+        // Teacher saves manual subject marks, Report Card progress & completion status
         $this->actingAs($this->teacher)
             ->post(route('enrollments.save_marksheet', $enrollment->id), [
                 'status' => 'completed',
                 'subjects' => ['Fiqh & Usul', 'Hadith Sciences', 'Arabic Nahw'],
                 'max_marks' => [100, 100, 50],
                 'obtained_marks' => [92, 85, 45],
+                'attendance_pct' => 95,
+                'classes_attended' => '46 / 48 Sessions',
+                'assignments_grade' => 'Excellent',
+                'punctuality_rating' => 'Excellent',
+                'conduct_rating' => 'Exemplary Adab & Akhlaq',
+                'participation_rating' => 'Active & Engaged',
+                'teacher_remarks' => 'Consistent memorization and excellent Tajweed.',
             ])
             ->assertRedirect()
             ->assertSessionHas('flash_success');
@@ -318,31 +342,54 @@ class CertificateMarksheetTest extends TestCase
         $this->assertSame('Fiqh & Usul', $fresh->marksheet_marks[0]['subject']);
         $this->assertEquals(92, $fresh->marksheet_marks[0]['obtained_marks']);
         $this->assertSame('A+', $fresh->marksheet_marks[2]['grade']);
+        $this->assertEquals(95.0, $fresh->report_card_data['attendance_pct']);
+        $this->assertSame('46 / 48 Sessions', $fresh->report_card_data['classes_attended']);
+        $this->assertSame('Consistent memorization and excellent Tajweed.', $fresh->report_card_data['teacher_remarks']);
     }
 
     public function test_certificate_pdf_omits_marksheet_when_disabled_and_attaches_page_2_when_enabled()
     {
-        $shortEnrollment = Enrollment::create([
+        $fiveMonthCourse = MyClass::create([
+            'name' => '5-Month Short Urdu Certificate',
+            'slug' => '5-month-short-urdu-certificate',
+            'duration_label' => '5 Months',
+            'fee_type' => 'one_time',
+            'selling_price' => 499,
+            'is_published' => true,
+            'has_marksheet' => true, // Must STILL issue Certificate Only since < 6 months!
+        ]);
+
+        Enrollment::create([
             'student_id' => $this->student->id,
             'my_class_id' => $this->shortCourse->id,
             'order_id' => 'ALT-SHORT-101',
             'status' => 'completed',
         ]);
 
-        // Short course without marksheet => single page PDF, no marksheet preview card
-        $this->get(route('storefront.verify_certificate', ['code' => 'ALT-SHORT-101']))
-            ->assertStatus(200)
-            ->assertSee('Download Official PDF')
-            ->assertDontSee('certificateMarksheetCard');
+        Enrollment::create([
+            'student_id' => $this->student->id,
+            'my_class_id' => $fiveMonthCourse->id,
+            'order_id' => 'ALT-5MO-102',
+            'status' => 'completed',
+        ]);
 
-        $shortPdfResp = $this->get(route('storefront.download_certificate', 'ALT-SHORT-101'));
-        $shortPdfResp->assertStatus(200);
-        $shortPdfResp->assertHeader('Content-Type', 'application/pdf');
-        $shortBytes = $shortPdfResp->getContent();
-        $this->assertStringStartsWith('%PDF-', $shortBytes);
-        $this->assertSame(1, preg_match_all('/\/Type\s*\/Page\b/', $shortBytes));
+        // Short courses (< 6 months) => strictly 1-page Certificate Only, no Result or Report Card
+        foreach (['ALT-SHORT-101', 'ALT-5MO-102'] as $shortCode) {
+            $this->get(route('storefront.verify_certificate', ['code' => $shortCode]))
+                ->assertStatus(200)
+                ->assertSee('Download Official PDF')
+                ->assertDontSee('certificateMarksheetCard')
+                ->assertDontSee('certificateReportCard');
 
-        // Diploma course with marksheet => 2-page PDF with Photo, Address, Parent Name & Marks
+            $shortPdfResp = $this->get(route('storefront.download_certificate', $shortCode));
+            $shortPdfResp->assertStatus(200);
+            $shortPdfResp->assertHeader('Content-Type', 'application/pdf');
+            $shortBytes = $shortPdfResp->getContent();
+            $this->assertStringStartsWith('%PDF-', $shortBytes);
+            $this->assertSame(1, preg_match_all('/\/Type\s*\/Page\b/', $shortBytes));
+        }
+
+        // Long course (>= 6 months) with academic cards => 3-page PDF (Sanad + Result Card + Report Card)
         $diplomaEnrollment = Enrollment::create([
             'student_id' => $this->student->id,
             'my_class_id' => $this->diplomaCourse->id,
@@ -354,23 +401,35 @@ class CertificateMarksheetTest extends TestCase
                 ['subject' => 'Tafseer-ul-Quran', 'max_marks' => 100, 'obtained_marks' => 91, 'percentage' => 91.0, 'grade' => 'A+'],
                 ['subject' => 'Sahih Bukhari', 'max_marks' => 100, 'obtained_marks' => 84, 'percentage' => 84.0, 'grade' => 'A'],
             ],
+            'report_card_data' => [
+                'attendance_pct' => 94,
+                'classes_attended' => '45 / 48 Classes',
+                'assignments_grade' => 'Excellent',
+                'punctuality_rating' => 'Excellent',
+                'conduct_rating' => 'Exemplary Adab & Akhlaq',
+                'participation_rating' => 'Active & Engaged',
+                'teacher_remarks' => 'Outstanding recitation and steady discipline.',
+            ],
         ]);
 
         $this->get(route('storefront.verify_certificate', ['code' => 'ALT-DIPLOMA-202']))
             ->assertStatus(200)
-            ->assertSee('Download Sanad + Marksheet PDF')
+            ->assertSee('Download Sanad, Result &amp; Report Card PDF', false)
             ->assertSee('certificateMarksheetCard')
+            ->assertSee('certificateReportCard')
             ->assertSee('Haji Abdul Karim')
             ->assertSee('42 Noor Colony, Aurangabad')
             ->assertSee('Tafseer-ul-Quran')
-            ->assertSee('Sahih Bukhari');
+            ->assertSee('Sahih Bukhari')
+            ->assertSee('94.0%')
+            ->assertSee('Outstanding recitation and steady discipline.');
 
         $diplomaPdfResp = $this->get(route('storefront.download_certificate', 'ALT-DIPLOMA-202'));
         $diplomaPdfResp->assertStatus(200);
         $diplomaPdfResp->assertHeader('Content-Type', 'application/pdf');
         $diplomaBytes = $diplomaPdfResp->getContent();
         $this->assertStringStartsWith('%PDF-', $diplomaBytes);
-        $this->assertSame(2, preg_match_all('/\/Type\s*\/Page\b/', $diplomaBytes));
+        $this->assertSame(3, preg_match_all('/\/Type\s*\/Page\b/', $diplomaBytes));
     }
 
     public function test_marksheet_falls_back_to_marks_table_when_manual_marksheet_is_empty()
@@ -414,6 +473,6 @@ class CertificateMarksheetTest extends TestCase
 
         $pdfResp = $this->get(route('storefront.download_certificate', 'ALT-DBMARK-303'));
         $pdfResp->assertStatus(200);
-        $this->assertSame(2, preg_match_all('/\/Type\s*\/Page\b/', $pdfResp->getContent()));
+        $this->assertSame(3, preg_match_all('/\/Type\s*\/Page\b/', $pdfResp->getContent()));
     }
 }

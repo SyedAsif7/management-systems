@@ -115,13 +115,13 @@
                         </div>
 
                         <div class="form-group row">
-                            <label class="col-lg-3 col-form-label font-weight-semibold">Official Marksheet</label>
+                            <label class="col-lg-3 col-form-label font-weight-semibold">Result &amp; Report Card</label>
                             <div class="col-lg-9">
                                 <select class="form-control select" name="has_marksheet">
-                                    <option {{ !$c->has_marksheet ? 'selected' : '' }} value="0">Certificate Only (No Marksheet Page)</option>
-                                    <option {{ $c->has_marksheet ? 'selected' : '' }} value="1">Certificate + Marksheet (Page 2 — For Long-Term Courses)</option>
+                                    <option {{ !$c->has_marksheet ? 'selected' : '' }} value="0">Certificate Only (Required for Courses Under 6 Months)</option>
+                                    <option {{ $c->has_marksheet ? 'selected' : '' }} value="1">Certificate + Result Card + Report Card (6+ Months Courses Only)</option>
                                 </select>
-                                <small class="form-text text-muted">When enabled, completed students get their subject marksheet (with photo, parent name &amp; address) on Page 2 of their Sanad PDF.</small>
+                                <small class="form-text text-muted">Courses under 6 months always issue Certificate Only. Programs 6 months or longer attach both Result Card (Page 2) and Academic Report Card (Page 3).</small>
                             </div>
                         </div>
                     </div>
