@@ -104,12 +104,12 @@ class CoinAdminController extends Controller
     public function updateSettings(Request $request)
     {
         $rules = [
-            'task_coin_daily_streak' => $request->input('task_coin_daily_streak', 5),
-            'task_coin_student_halqa' => $request->input('task_coin_student_halqa', 15),
-            'task_coin_hifz_milestone' => $request->input('task_coin_hifz_milestone', 50),
-            'task_coin_zikr_century' => $request->input('task_coin_zikr_century', 10),
-            'task_coin_exam_excellence' => $request->input('task_coin_exam_excellence', 100),
-            'task_coin_volunteer_task' => $request->input('task_coin_volunteer_task', 50),
+            'task_coin_daily_streak' => 0,
+            'task_coin_student_halqa' => max(0, (int) $request->input('task_coin_student_halqa', 2)),
+            'task_coin_hifz_milestone' => max(1, (int) $request->input('task_coin_hifz_milestone', 50)),
+            'task_coin_zikr_century' => max(1, (int) $request->input('task_coin_zikr_century', 10)),
+            'task_coin_exam_excellence' => max(1, (int) $request->input('task_coin_exam_excellence', 100)),
+            'task_coin_volunteer_task' => max(1, (int) $request->input('task_coin_volunteer_task', 50)),
         ];
 
         CoinService::saveTaskRules($rules);

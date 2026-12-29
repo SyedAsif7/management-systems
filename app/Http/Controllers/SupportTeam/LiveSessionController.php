@@ -8,6 +8,7 @@ use App\Models\LiveClassTestAttempt;
 use App\Models\LiveSession;
 use App\Models\Section;
 use App\Repositories\LiveSessionRepo;
+use App\Services\CoinService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -230,7 +231,17 @@ class LiveSessionController extends Controller
                 ->with('flash_danger', 'Join Class is only enabled while the class is live.');
         }
 
-        return view('pages.support_team.live_sessions.room', compact('session'));
+        $coinsAwarded = 0;
+        if ($user && $user->user_type === 'student' && $session->status === 'live') {
+            $coinsAwarded = CoinService::awardLiveClassAttendance(
+                $user,
+                (int) $session->id,
+                $session->effective_room_id ?? $session->live_room_id,
+                $session->title ?? 'Live Class'
+            );
+        }
+
+        return view('pages.support_team.live_sessions.room', compact('session', 'coinsAwarded'));
     }
 
     /**
@@ -288,7 +299,17 @@ class LiveSessionController extends Controller
             }
         }
 
-        return view('pages.support_team.live_sessions.room', compact('session'));
+        $coinsAwarded = 0;
+        if (!$isStaff && $user && $user->user_type === 'student' && $session && $session->status === 'live') {
+            $coinsAwarded = CoinService::awardLiveClassAttendance(
+                $user,
+                $session->id ? (int) $session->id : null,
+                $room_id,
+                $session->title ?? 'Live Class'
+            );
+        }
+
+        return view('pages.support_team.live_sessions.room', compact('session', 'coinsAwarded'));
     }
 
     public function updateToggles(Request $request, $id)

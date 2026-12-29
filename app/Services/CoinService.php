@@ -6,6 +6,7 @@ use App\Models\CoinTransaction;
 use App\Models\Setting;
 use App\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CoinService
 {
@@ -280,18 +281,84 @@ class CoinService
     }
 
     /**
+     * Award coins once per student per live class session when attending while live.
+     */
+    public static function awardLiveClassAttendance(User $user, ?int $sessionId, ?string $roomId, string $classTitle = 'Live Class'): int
+    {
+        if ($user->user_type !== 'student') {
+            return 0;
+        }
+
+        try {
+            if (!Schema::hasTable('coin_transactions') || !Schema::hasColumn('users', 'coins_balance')) {
+                return 0;
+            }
+
+            $reward = self::getTaskRules()['task_coin_student_halqa'] ?? 2;
+            if ($reward <= 0) {
+                return 0;
+            }
+
+            $sourceKey = $sessionId
+                ? 'live_class_' . $sessionId
+                : 'live_room_' . ($roomId ?: 'session') . '_' . date('Y-m-d');
+
+            return DB::transaction(function () use ($user, $reward, $sourceKey, $classTitle) {
+                $alreadyAwarded = CoinTransaction::where('user_id', $user->id)
+                    ->where('source', $sourceKey)
+                    ->exists();
+
+                if ($alreadyAwarded) {
+                    return 0;
+                }
+
+                $user->increment('coins_balance', $reward);
+
+                CoinTransaction::create([
+                    'user_id' => $user->id,
+                    'amount' => $reward,
+                    'type' => 'earn',
+                    'source' => $sourceKey,
+                    'description' => "Earned {$reward} Taqwa Coins for attending live class: {$classTitle}",
+                ]);
+
+                return $reward;
+            });
+        } catch (\Throwable $e) {
+            return 0;
+        }
+    }
+
+    /**
      * Default Task Reward Rules (Student-focused)
      */
     public static function getTaskRules(): array
     {
         return [
-            'task_coin_daily_streak' => (int) (Setting::where('type', 'task_coin_daily_streak')->value('description') ?: 5),
-            'task_coin_student_halqa' => (int) (Setting::where('type', 'task_coin_student_halqa')->value('description') ?: 15),
-            'task_coin_hifz_milestone' => (int) (Setting::where('type', 'task_coin_hifz_milestone')->value('description') ?: 50),
-            'task_coin_zikr_century' => (int) (Setting::where('type', 'task_coin_zikr_century')->value('description') ?: 10),
-            'task_coin_exam_excellence' => (int) (Setting::where('type', 'task_coin_exam_excellence')->value('description') ?: 100),
-            'task_coin_volunteer_task' => (int) (Setting::where('type', 'task_coin_volunteer_task')->value('description') ?: 50),
+            'task_coin_daily_streak' => 0,
+            'task_coin_student_halqa' => self::readNumericRule('task_coin_student_halqa', 2),
+            'task_coin_hifz_milestone' => self::readNumericRule('task_coin_hifz_milestone', 50),
+            'task_coin_zikr_century' => self::readNumericRule('task_coin_zikr_century', 10),
+            'task_coin_exam_excellence' => self::readNumericRule('task_coin_exam_excellence', 100),
+            'task_coin_volunteer_task' => self::readNumericRule('task_coin_volunteer_task', 50),
         ];
+    }
+
+    private static function readNumericRule(string $type, int $default): int
+    {
+        try {
+            if (!Schema::hasTable('settings')) {
+                return $default;
+            }
+
+            $raw = Setting::where('type', $type)->value('description');
+
+            return ($raw !== null && $raw !== '' && is_numeric($raw))
+                ? max(0, (int) $raw)
+                : $default;
+        } catch (\Throwable $e) {
+            return $default;
+        }
     }
 
     /**

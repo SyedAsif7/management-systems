@@ -45,7 +45,12 @@
                 </small>
             </div>
         </div>
-        <div>
+        <div class="d-flex align-items-center">
+            @if(!empty($coinsAwarded) && $coinsAwarded > 0)
+                <span class="badge badge-success mr-2 px-2 py-1" style="background: rgba(201,163,90,0.2); border: 1px solid #C9A35A; color: #F5E0A3;">
+                    +{{ (int) $coinsAwarded }} Taqwa Coins Earned
+                </span>
+            @endif
             <a href="{{ $session->effective_meeting_url }}" target="_blank" class="btn btn-sm btn-outline-warning mr-2">
                 <i class="fas fa-external-link-alt mr-1"></i> Open in New Window
             </a>

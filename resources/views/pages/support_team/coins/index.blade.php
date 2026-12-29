@@ -347,15 +347,15 @@
                     </p>
 
                     <div class="form-group row">
-                        <label class="col-sm-8 col-form-label font-weight-bold">📅 Daily Login Streak:</label>
+                        <label class="col-sm-8 col-form-label font-weight-bold text-muted">📅 Login Coin Reward (Disabled):</label>
                         <div class="col-sm-4">
-                            <input type="number" name="task_coin_daily_streak" class="form-control font-weight-bold" value="{{ $taskRules['task_coin_daily_streak'] }}" min="1" required>
+                            <input type="number" name="task_coin_daily_streak" class="form-control font-weight-bold bg-light" value="0" readonly>
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-sm-8 col-form-label font-weight-bold">🕌 Student Halqa Attendance:</label>
+                        <label class="col-sm-8 col-form-label font-weight-bold">🕌 Live Class Attendance Reward:</label>
                         <div class="col-sm-4">
-                            <input type="number" name="task_coin_student_halqa" class="form-control font-weight-bold" value="{{ $taskRules['task_coin_student_halqa'] }}" min="1" required>
+                            <input type="number" name="task_coin_student_halqa" class="form-control font-weight-bold" value="{{ $taskRules['task_coin_student_halqa'] }}" min="0" required>
                         </div>
                     </div>
                     <div class="form-group row">

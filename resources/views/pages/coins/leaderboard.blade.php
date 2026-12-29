@@ -643,20 +643,12 @@
 
         <div class="earn-grid">
             <div class="earn-card">
-            <div class="earn-icon">
-                <i class="fa fa-calendar"  style="color: #063D2E;"></i>
-            </div>
-                <div class="earn-title">Daily Login Streak</div>
-                <div class="earn-reward">+5 Coins / Day</div>
-                <p class="earn-desc">Maintain consecutive daily presence in the Sanctuary.</p>
-            </div>
-            <div class="earn-card">
                 <div class="earn-icon">
-                    <i class="fa fa-mosque"  style="color: #063D2E;"></i>
+                    <i class="fa fa-mosque" style="color: #063D2E;"></i>
                 </div>
-                <div class="earn-title">Halqa Attendance</div>
-                <div class="earn-reward">+15 Coins / Live Halqa</div>
-                <p class="earn-desc">Attend and participate actively in scheduled live classrooms.</p>
+                <div class="earn-title">Live Class Attendance</div>
+                <div class="earn-reward">+2 Coins / Live Class</div>
+                <p class="earn-desc">Attend scheduled live classrooms to earn Taqwa Coins.</p>
             </div>
             <div class="earn-card">
                 <div class="earn-icon">
