@@ -35,6 +35,10 @@ class SettingController extends Controller
         $keys = array_keys($sets);
         $values = array_values($sets);
         for($i=0; $i<count($sets); $i++){
+            if ($keys[$i] === 'enforce_staff_2fa') {
+                \App\Services\TwoFactorService::setStaff2faEnforced($values[$i] == '1');
+                continue;
+            }
             $this->setting->update($keys[$i], $values[$i]);
         }
 

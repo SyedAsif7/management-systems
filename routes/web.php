@@ -91,6 +91,15 @@ Route::group(['prefix' => 'auth/otp', 'middleware' => 'throttle:10,1'], function
     Route::post('/verify-forgot-password', 'Auth\OtpAuthController@verifyForgotPassword')->name('otp.verify_forgot_password');
 });
 Route::post('/auth/quick-enroll-auth', 'Auth\OtpAuthController@quickEnrollAuth')->middleware('throttle:10,1')->name('auth.quick_enroll');
+
+// Teacher & Admin Two-Factor Authentication (2FA) Challenge Routes
+Route::get('/two-factor-challenge', 'Auth\TwoFactorController@showChallenge')->name('2fa.challenge');
+Route::post('/two-factor-challenge', 'Auth\TwoFactorController@verifyChallenge')->middleware('throttle:10,1')->name('2fa.verify');
+Route::post('/two-factor-resend', 'Auth\TwoFactorController@resendEmailOtp')->middleware('throttle:5,1')->name('2fa.resend');
+Route::post('/two-factor-cancel', 'Auth\TwoFactorController@cancelChallenge')->name('2fa.cancel');
+Route::get('/two-factor-setup', 'Auth\TwoFactorController@showSetup')->name('2fa.setup');
+Route::post('/two-factor-setup', 'Auth\TwoFactorController@completeSetup')->middleware('throttle:10,1')->name('2fa.setup.store');
+
 Route::get('/home', function () {
     return redirect()->route('dashboard');
 })->name('home.redirect');
@@ -106,7 +115,16 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/', 'MyAccountController@edit_profile')->name('my_account');
         Route::put('/', 'MyAccountController@update_profile')->name('my_account.update');
         Route::put('/change_password', 'MyAccountController@change_pass')->name('my_account.change_pass');
+        Route::post('/two-factor/authenticator/prepare', 'Auth\TwoFactorController@prepareAuthenticator')->name('my_account.2fa.auth_prepare');
+        Route::post('/two-factor/authenticator/confirm', 'Auth\TwoFactorController@confirmAuthenticator')->name('my_account.2fa.auth_confirm');
+        Route::post('/two-factor/email/send', 'Auth\TwoFactorController@sendEmailSetupOtp')->middleware('throttle:5,1')->name('my_account.2fa.email_send');
+        Route::post('/two-factor/email/enable', 'Auth\TwoFactorController@enableEmail2fa')->name('my_account.2fa.email_enable');
+        Route::post('/two-factor/recovery-codes', 'Auth\TwoFactorController@regenerateRecoveryCodes')->name('my_account.2fa.recovery_codes');
+        Route::post('/two-factor/disable', 'Auth\TwoFactorController@disable')->name('my_account.2fa.disable');
     });
+
+    Route::post('/admin/security/two-factor-policy', 'Auth\TwoFactorController@updatePolicy')->name('admin.2fa.policy');
+    Route::post('/users/{id}/two-factor/reset', 'Auth\TwoFactorController@adminResetUser2fa')->name('users.2fa_reset');
 
     /*************** Support Team *****************/
     Route::group(['namespace' => 'SupportTeam'], function(){

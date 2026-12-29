@@ -22,9 +22,10 @@ class EmailOtpService
     {
         $email = strtolower(trim($email));
 
-        // Enforce 60-second rate-limiting cooldown per email & purpose
+        // Enforce 60-second rate-limiting cooldown per email & purpose for active (unused) OTPs
         $recentOtp = EmailOtp::where('email', $email)
             ->where('purpose', $purpose)
+            ->where('is_used', false)
             ->where('created_at', '>=', Carbon::now()->subSeconds(self::COOLDOWN_SECONDS))
             ->latest()
             ->first();
@@ -288,6 +289,11 @@ class EmailOtpService
                 return [
                     'title' => 'Password Reset Verification',
                     'message' => 'We received a request to reset your AL-TAQWA account password. Please enter the verification code below to authorize your new password.',
+                ];
+            case 'two_factor':
+                return [
+                    'title' => 'Two-Factor Login Verification',
+                    'message' => 'Please enter the 6-digit Two-Factor Authentication (2FA) code below to complete your Teacher / Admin sign-in on AL-TAQWA Institute.',
                 ];
             default:
                 return [

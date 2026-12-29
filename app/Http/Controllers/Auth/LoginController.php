@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\EmailOtpService;
+use App\Services\TwoFactorService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
 class LoginController extends Controller
@@ -114,6 +116,31 @@ class LoginController extends Controller
      */
     protected function authenticated(\Illuminate\Http\Request $request, $user)
     {
+        // Enforce 2FA challenge for Teachers and Admins when enabled or globally required
+        if (TwoFactorService::requiresChallenge($user, $request)) {
+            $remember = $request->boolean('remember');
+            $returnTo = $request->filled('return_to') ? $request->input('return_to') : null;
+
+            $this->guard()->logout();
+            $request->session()->put([
+                '2fa:user_id' => $user->id,
+                '2fa:remember' => $remember,
+                '2fa:return_to' => $returnTo,
+                '2fa:expires_at' => \Carbon\Carbon::now()->addMinutes(15)->timestamp,
+            ]);
+            $request->session()->regenerateToken();
+
+            if (!TwoFactorService::isEnabledForUser($user)) {
+                return redirect()->route('2fa.setup');
+            }
+
+            if ($user->two_factor_method !== 'authenticator') {
+                EmailOtpService::generateAndSend($user->email, 'two_factor', $user->id);
+            }
+
+            return redirect()->route('2fa.challenge');
+        }
+
         try {
             $user->update(['last_login_at' => \Carbon\Carbon::now()]);
         } catch (\Throwable $e) {}

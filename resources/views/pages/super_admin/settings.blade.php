@@ -97,6 +97,19 @@
                                 <span class="font-weight-bold font-italic text-info-800">Show/Hide 'My Hifz Memorization Progress' on student dashboard</span>
                             </div>
                         </div>
+
+                        <div class="form-group row">
+                            <label for="enforce_staff_2fa" class="col-lg-3 col-form-label font-weight-semibold">Enforce 2FA (Staff)</label>
+                            <div class="col-lg-3">
+                                <select class="form-control select" name="enforce_staff_2fa" id="enforce_staff_2fa">
+                                    <option {{ (isset($s['enforce_staff_2fa']) && $s['enforce_staff_2fa'] == '1') ? 'selected' : '' }} value="1">Required</option>
+                                    <option {{ (isset($s['enforce_staff_2fa']) && $s['enforce_staff_2fa'] == '1') ? '' : 'selected' }} value="0">Optional</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-6">
+                                <span class="font-weight-bold font-italic text-info-800">Require Two-Factor Authentication for all Teachers &amp; Admins</span>
+                            </div>
+                        </div>
                 </div>
                 <div class="col-md-6">
                     {{--Fees--}}

@@ -9,6 +9,29 @@
         </div>
 
         <div class="card-body">
+            @if(Qs::userIsTeamSA())
+                @php $staff2faEnforced = \App\Services\TwoFactorService::isStaff2faEnforced(); @endphp
+                <div class="p-3 mb-3 rounded d-flex flex-wrap align-items-center justify-content-between" style="background: #FAF9F5; border: 1px solid #C9A35A; gap: 10px;">
+                    <div>
+                        <div class="font-weight-bold text-dark">
+                            <i class="icon-shield-check mr-1" style="color: #063D2E;"></i>
+                            Teacher &amp; Admin Two-Factor Authentication Policy:
+                            <span class="badge {{ $staff2faEnforced ? 'badge-success' : 'badge-secondary' }} ml-1">
+                                {{ $staff2faEnforced ? 'REQUIRED FOR ALL STAFF' : 'OPTIONAL (SELF-ENABLED)' }}
+                            </span>
+                        </div>
+                        <small class="text-muted">Teachers &amp; Admins can set up Google Authenticator (TOTP) or Email OTP in My Account &rarr; Password &amp; Security.</small>
+                    </div>
+                    <form method="POST" action="{{ route('admin.2fa.policy') }}" class="mb-0">
+                        @csrf
+                        <input type="hidden" name="enforce_staff_2fa" value="{{ $staff2faEnforced ? '0' : '1' }}">
+                        <button type="submit" class="btn btn-sm font-weight-bold {{ $staff2faEnforced ? 'btn-outline-danger' : 'text-white' }}" style="{{ $staff2faEnforced ? '' : 'background: #063D2E; border: 1px solid #C9A35A;' }} border-radius: 8px;">
+                            {{ $staff2faEnforced ? 'Make Staff 2FA Optional' : 'Require 2FA for All Teachers & Admins' }}
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             <ul class="nav nav-tabs nav-tabs-highlight">
                 @foreach($user_types as $ut)
                     <li class="nav-item">
@@ -192,6 +215,7 @@
                                 <th>Username</th>
                                 <th>Phone</th>
                                 <th>Email</th>
+                                <th>2FA</th>
                                 <th>Action</th>
                             </tr>
                             </thead>
@@ -204,6 +228,17 @@
                                     <td>{{ $u->username }}</td>
                                     <td>{{ $u->phone }}</td>
                                     <td>{{ $u->email }}</td>
+                                    <td>
+                                        @if(in_array($u->user_type, ['admin', 'super_admin', 'teacher']))
+                                            @if($u->two_factor_enabled)
+                                                <span class="badge badge-success">{{ $u->two_factor_method === 'authenticator' ? 'TOTP' : 'Email' }}</span>
+                                            @else
+                                                <span class="badge badge-light border text-muted">Off</span>
+                                            @endif
+                                        @else
+                                            <span class="text-muted small">&mdash;</span>
+                                        @endif
+                                    </td>
                                     <td class="text-center">
                                         <div class="list-icons">
                                             <div class="dropdown">
@@ -219,6 +254,10 @@
                                                 @if(Qs::userIsSuperAdmin())
 
                                                         <a href="{{ route('users.reset_pass', Qs::hash($u->id)) }}" class="dropdown-item"><i class="icon-lock"></i> Reset password</a>
+                                                        @if(in_array($u->user_type, ['admin', 'super_admin', 'teacher']) && $u->two_factor_enabled)
+                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Reset 2FA for {{ addslashes($u->name) }}?')) document.getElementById('reset-2fa-{{ Qs::hash($u->id) }}').submit();" class="dropdown-item text-warning"><i class="icon-shield-notice"></i> Reset 2FA</a>
+                                                            <form method="post" id="reset-2fa-{{ Qs::hash($u->id) }}" action="{{ route('users.2fa_reset', Qs::hash($u->id)) }}" class="d-none">@csrf</form>
+                                                        @endif
                                                         {{--Delete--}}
                                                         <a id="{{ Qs::hash($u->id) }}" onclick="confirmDelete(this.id)" href="#" class="dropdown-item"><i class="icon-trash"></i> Delete</a>
                                                         <form method="post" id="item-delete-{{ Qs::hash($u->id) }}" action="{{ route('users.destroy', Qs::hash($u->id)) }}" class="hidden">@csrf @method('delete')</form>

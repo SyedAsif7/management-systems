@@ -3,8 +3,8 @@
 
 @section('content')
 @php
-    $hasPasswordError = $errors->has('current_password') || $errors->has('password') || $errors->has('password_confirmation');
-    $activeTab = $hasPasswordError ? 'security' : 'profile';
+    $hasPasswordError = $errors->hasAny(['current_password', 'password', 'password_confirmation', 'totp_code', 'email_2fa_code', 'two_factor_password']);
+    $activeTab = ($hasPasswordError || request('tab') === 'security' || session('my_account_tab') === 'security' || session()->has('2fa_recovery_codes')) ? 'security' : 'profile';
     $totalMaterialsCount = $storeOrders->count() + $courseMaterials->count();
 @endphp
 
@@ -570,6 +570,150 @@
                                 </button>
                             </div>
                         </form>
+
+                        @if(\App\Services\TwoFactorService::isStaffEligible($my))
+                            @php
+                                $twoFaEnabled = \App\Services\TwoFactorService::isEnabledForUser($my);
+                                $twoFaMethod = $my->two_factor_method ?: 'email';
+                                $staff2faEnforced = \App\Services\TwoFactorService::isStaff2faEnforced();
+                                $remainingRecovery = count(\App\Services\TwoFactorService::getRecoveryCodes($my));
+                                $flashedCodes = session('2fa_recovery_codes');
+                            @endphp
+                            <hr class="my-4">
+                            <div class="profile-section-title d-flex align-items-center justify-content-between flex-wrap" style="gap: 8px;">
+                                <span><i class="icon-shield-check mr-1"></i> Two-Factor Authentication (Teacher &amp; Admin 2FA)</span>
+                                @if($twoFaEnabled)
+                                    <span class="badge badge-success px-2 py-1">
+                                        ACTIVE &middot; {{ $twoFaMethod === 'authenticator' ? 'Authenticator App' : 'Email OTP' }}
+                                    </span>
+                                @else
+                                    <span class="badge badge-warning text-dark px-2 py-1">Not Enabled</span>
+                                @endif
+                            </div>
+
+                            @if($staff2faEnforced)
+                                <div class="alert alert-info py-2 px-3 small" style="border-radius: 8px;">
+                                    <i class="icon-info22 mr-1"></i> Institute security policy currently requires Two-Factor Authentication on all Teacher and Admin accounts.
+                                </div>
+                            @endif
+
+                            @if(!empty($flashedCodes) && is_array($flashedCodes))
+                                <div class="p-3 rounded mb-3" style="background: #FAF8F2; border: 2px solid #C9A35A;">
+                                    <div class="font-weight-bold text-dark mb-1"><i class="icon-lifebuoy mr-1 text-warning"></i> Save Your One-Time Backup Recovery Codes</div>
+                                    <p class="small text-muted mb-2">Store these 8 codes safely. Each code can be used once if you lose access to your Authenticator App or Email.</p>
+                                    <div class="row">
+                                        @foreach($flashedCodes as $rc)
+                                            <div class="col-6 col-sm-3 mb-2">
+                                                <code class="d-block text-center py-1 font-weight-bold" style="background: #FFFFFF; border: 1px solid #D9E2DC; border-radius: 6px; color: #063D2E;">{{ $rc }}</code>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="row">
+                                {{-- Option 1: Authenticator App (TOTP) --}}
+                                <div class="col-md-6 mb-3">
+                                    <div class="p-3 rounded h-100" style="background: #FAF9F5; border: 1px solid #E5E0D5;">
+                                        <div class="font-weight-bold text-dark mb-1">
+                                            <i class="icon-mobile mr-1" style="color: #063D2E;"></i> Authenticator App (TOTP)
+                                        </div>
+                                        <p class="small text-muted mb-2">Use Google Authenticator, Authy, or Microsoft Authenticator for offline 6-digit login codes.</p>
+
+                                        <button type="button" id="btnPrepareTotp" class="btn btn-sm font-weight-bold text-white mb-2" style="background: #063D2E; border: 1px solid #C9A35A; border-radius: 8px;">
+                                            <i class="icon-qrcode mr-1"></i> {{ ($twoFaEnabled && $twoFaMethod === 'authenticator') ? 'Rotate Authenticator QR' : 'Set Up Authenticator App' }}
+                                        </button>
+
+                                        <div id="totpSetupBox" class="mt-2 d-none p-2 rounded" style="background: #FFFFFF; border: 1px dashed #C9A35A;">
+                                            <div class="text-center mb-2">
+                                                <img id="totpQrImg" src="" alt="TOTP QR Code" style="width: 150px; height: 150px; border-radius: 8px;" class="mb-1">
+                                                <div class="small text-muted">Manual Key: <code id="totpManualSecret" class="font-weight-bold"></code></div>
+                                            </div>
+                                            <form method="POST" action="{{ route('my_account.2fa.auth_confirm') }}">
+                                                @csrf
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" name="totp_code" maxlength="6" inputmode="numeric" required class="form-control" placeholder="6-digit app code">
+                                                    <div class="input-group-append">
+                                                        <button type="submit" class="btn font-weight-bold text-white" style="background: #063D2E;">Verify &amp; Enable</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        @error('totp_code')
+                                            <div class="text-danger small mt-1">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                {{-- Option 2: Email Verification Code --}}
+                                <div class="col-md-6 mb-3">
+                                    <div class="p-3 rounded h-100" style="background: #FAF9F5; border: 1px solid #E5E0D5;">
+                                        <div class="font-weight-bold text-dark mb-1">
+                                            <i class="icon-mail5 mr-1" style="color: #063D2E;"></i> Email Verification Code (OTP)
+                                        </div>
+                                        <p class="small text-muted mb-2">Receive a 6-digit one-time code at <strong>{{ $my->email }}</strong> on each sign-in.</p>
+                                        @if(\Illuminate\Support\Str::endsWith(strtolower((string) $my->email), ['@admin.com', '@teacher.com']))
+                                            <div class="small text-warning mb-2"><i class="icon-warning22 mr-1"></i> Update your profile email to a real inbox before using Email 2FA.</div>
+                                        @endif
+
+                                        <form method="POST" action="{{ route('my_account.2fa.email_send') }}" class="mb-2">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm font-weight-bold" style="background: #EAF4EF; color: #063D2E; border: 1px solid #063D2E; border-radius: 8px;">
+                                                <i class="icon-paperplane mr-1"></i> Send Confirmation Code to Email
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ route('my_account.2fa.email_enable') }}">
+                                            @csrf
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" name="email_2fa_code" maxlength="6" inputmode="numeric" required class="form-control" placeholder="Enter 6-digit email code">
+                                                <div class="input-group-append">
+                                                    <button type="submit" class="btn font-weight-bold text-white" style="background: #063D2E;">Verify &amp; Enable</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                        @error('email_2fa_code')
+                                            <div class="text-danger small mt-1">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if($twoFaEnabled)
+                                <div class="p-3 rounded mt-1" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between mb-2" style="gap: 8px;">
+                                        <span class="small font-weight-bold text-dark">Manage Active 2FA ({{ $remainingRecovery }} backup codes unused)</span>
+                                    </div>
+                                    @error('two_factor_password')
+                                        <div class="text-danger small mb-2">{{ $message }}</div>
+                                    @enderror
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2 mb-md-0">
+                                            <form method="POST" action="{{ route('my_account.2fa.recovery_codes') }}">
+                                                @csrf
+                                                <div class="input-group input-group-sm">
+                                                    <input type="password" name="two_factor_password" required class="form-control" placeholder="Current password">
+                                                    <div class="input-group-append">
+                                                        <button type="submit" class="btn btn-outline-dark font-weight-semibold">Regenerate Backup Codes</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <form method="POST" action="{{ route('my_account.2fa.disable') }}" onsubmit="return confirm('Disable Two-Factor Authentication on your account?');">
+                                                @csrf
+                                                <div class="input-group input-group-sm">
+                                                    <input type="password" name="two_factor_password" required class="form-control" placeholder="Current password" {{ $staff2faEnforced ? 'disabled' : '' }}>
+                                                    <div class="input-group-append">
+                                                        <button type="submit" class="btn btn-outline-danger font-weight-semibold" {{ $staff2faEnforced ? 'disabled' : '' }}>Disable 2FA</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
                     </div>
 
                 </div>
@@ -640,6 +784,35 @@
                 } else if (profileAlert) {
                     profileAlert.classList.add('d-none');
                 }
+            });
+        }
+        const btnPrepareTotp = document.getElementById('btnPrepareTotp');
+        const totpSetupBox = document.getElementById('totpSetupBox');
+        const totpQrImg = document.getElementById('totpQrImg');
+        const totpManualSecret = document.getElementById('totpManualSecret');
+        if (btnPrepareTotp && totpSetupBox) {
+            btnPrepareTotp.addEventListener('click', function () {
+                btnPrepareTotp.disabled = true;
+                fetch("{{ route('my_account.2fa.auth_prepare') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    btnPrepareTotp.disabled = false;
+                    if (data && data.secret) {
+                        if (totpQrImg) totpQrImg.src = data.qr_url;
+                        if (totpManualSecret) totpManualSecret.textContent = data.secret;
+                        totpSetupBox.classList.remove('d-none');
+                    }
+                })
+                .catch(() => {
+                    btnPrepareTotp.disabled = false;
+                });
             });
         }
     })();

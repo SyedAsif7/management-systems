@@ -7,6 +7,7 @@ use App\Models\CoinTransaction;
 use App\Rules\ValidEmail;
 use App\Rules\ValidPhone;
 use App\Services\EmailOtpService;
+use App\Services\TwoFactorService;
 use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -95,6 +96,27 @@ class OtpAuthController extends Controller
                 'success' => false,
                 'message' => $verify['message'],
             ], 422);
+        }
+
+        if (
+            TwoFactorService::isStaffEligible($user)
+            && TwoFactorService::isEnabledForUser($user)
+            && $user->two_factor_method === 'authenticator'
+            && !TwoFactorService::hasTrustedDeviceCookie($user, $request)
+        ) {
+            $request->session()->put([
+                '2fa:user_id' => $user->id,
+                '2fa:remember' => true,
+                '2fa:return_to' => null,
+                '2fa:expires_at' => now()->addMinutes(15)->timestamp,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'requires_2fa' => true,
+                'message' => 'Passwordless email verified. Please complete Authenticator App 2FA verification.',
+                'redirect_url' => route('2fa.challenge'),
+            ]);
         }
 
         // Authenticate user session
