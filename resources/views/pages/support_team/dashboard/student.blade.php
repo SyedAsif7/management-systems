@@ -236,7 +236,7 @@
                         </div>
                         <div class="mt-2 mt-md-0">
                             @if($sess->status === 'live')
-                                <a href="{{ route('live_sessions.join', $sess->id) }}" class="btn btn-sm btn-success px-3 font-weight-semibold dash-quick-btn" style="border-radius: 8px;">
+                                <a href="{{ route('live_sessions.join', $sess->id) }}" class="btn btn-sm btn-success px-3 font-weight-semibold dash-quick-btn" style="border-radius: 8px;" data-no-instant>
                                     <i class="icon-video-camera mr-1"></i> Join Class
                                 </a>
                             @else

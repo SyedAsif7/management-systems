@@ -581,7 +581,7 @@
                         <div class="lc-action-row">
                             <span class="lc-helper-text">{{ $card['helper_text'] }}</span>
                             @if(!empty($card['can_join']))
-                                <a href="{{ $card['join_url'] }}" class="lc-join-btn">Join Class</a>
+                                <a href="{{ $card['join_url'] }}" class="lc-join-btn" data-no-instant>Join Class</a>
                             @else
                                 <button type="button" class="lc-join-btn" disabled aria-disabled="true" style="opacity: 0.55; cursor: not-allowed;">Join Class</button>
                             @endif

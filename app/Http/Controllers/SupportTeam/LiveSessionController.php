@@ -216,7 +216,7 @@ class LiveSessionController extends Controller
             ->with('flash_success', 'Class status updated to ' . strtoupper($request->status) . '.');
     }
 
-    public function join($id)
+    public function join(Request $request, $id)
     {
         $session = $this->liveRepo->find($id);
         if (!$session) {
@@ -231,8 +231,9 @@ class LiveSessionController extends Controller
                 ->with('flash_danger', 'Join Class is only enabled while the class is live.');
         }
 
+        $isPrefetch = $this->isPrefetchRequest($request);
         $coinsAwarded = 0;
-        if ($user && $user->user_type === 'student' && $session->status === 'live') {
+        if (!$isPrefetch && $user && $user->user_type === 'student' && $session->status === 'live') {
             $coinsAwarded = CoinService::awardLiveClassAttendance(
                 $user,
                 (int) $session->id,
@@ -299,8 +300,9 @@ class LiveSessionController extends Controller
             }
         }
 
+        $isPrefetch = $this->isPrefetchRequest($request);
         $coinsAwarded = 0;
-        if (!$isStaff && $user && $user->user_type === 'student' && $session && $session->status === 'live') {
+        if (!$isPrefetch && !$isStaff && $user && $user->user_type === 'student' && $session && $session->status === 'live') {
             $coinsAwarded = CoinService::awardLiveClassAttendance(
                 $user,
                 $session->id ? (int) $session->id : null,
@@ -310,6 +312,13 @@ class LiveSessionController extends Controller
         }
 
         return view('pages.support_team.live_sessions.room', compact('session', 'coinsAwarded'));
+    }
+
+    protected function isPrefetchRequest(Request $request): bool
+    {
+        return stripos((string) $request->header('Purpose'), 'prefetch') !== false
+            || stripos((string) $request->header('Sec-Purpose'), 'prefetch') !== false
+            || $request->header('X-Moz') === 'prefetch';
     }
 
     public function updateToggles(Request $request, $id)

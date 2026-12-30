@@ -124,8 +124,18 @@ class LiveClassCoinsRuleTest extends TestCase
             'status' => 'live',
         ]);
 
-        // First join awards +2 coins
-        $firstJoin = $this->actingAs($this->student)->get('/live_sessions/join/' . $liveOne->id);
+        // Speculative browser prefetch does not consume the one-time coin award early
+        $prefetch = $this->actingAs($this->student)
+            ->withHeaders(['Sec-Purpose' => 'prefetch'])
+            ->get('/live_sessions/join/' . $liveOne->id);
+        $prefetch->assertStatus(200);
+        $prefetch->assertDontSee('+2 Taqwa Coins Earned');
+        $this->assertSame(0, (int) $this->student->fresh()->coins_balance);
+
+        // First real join awards +2 coins (clear persisted test header first)
+        $firstJoin = $this->actingAs($this->student)
+            ->withHeaders(['Sec-Purpose' => ''])
+            ->get('/live_sessions/join/' . $liveOne->id);
         $firstJoin->assertStatus(200);
         $firstJoin->assertSee('+2 Taqwa Coins Earned');
         $this->assertSame(2, (int) $this->student->fresh()->coins_balance);
