@@ -2396,8 +2396,8 @@ img { max-width: 100%; height: auto; display: block; }
               <div>
                 <strong style="color:#FFFFFF; display:block;">Official Admissions Email</strong>
                 <div style="display:flex; flex-direction:column; gap:2px; margin-top:2px;">
-                  <a href="mailto:officialaltaqwa@gmail.com" style="color:var(--gold); font-weight: 600;">officialaltaqwa@gmail.com</a>
-                  <a href="mailto:admissions@altaqwauniversity.com" style="color:#D3E6DC; font-size:0.82rem; font-weight: 600;">admissions@altaqwauniversity.com</a>
+                  <a href="mailto:official@altaqwainstitute.in" style="color:var(--gold); font-weight: 600;">official@altaqwainstitute.in</a>
+                  <a href="mailto:officialaltaqwa@gmail.com" style="color:#D3E6DC; font-size:0.82rem; font-weight: 600;">officialaltaqwa@gmail.com</a>
                 </div>
               </div>
             </div>
@@ -2408,7 +2408,7 @@ img { max-width: 100%; height: auto; display: block; }
               </span>
               <div>
                 <strong style="color:#FFFFFF; display:block;">Official Academy Website</strong>
-                <span style="color:#D3E6DC;">www.altaqwauniversity.com</span>
+                <span style="color:#D3E6DC;">www.altaqwainstitute.in</span>
               </div>
             </div>
 
@@ -2559,8 +2559,8 @@ img { max-width: 100%; height: auto; display: block; }
           Dedicated to cultivating authentic, balanced Islamic scholarship and moral refinement (Taleem, Tarbiyah, and Tazkiyah) across the globe through structured online live classrooms.
         </p>
         <p style="font-size: 0.84rem; color: var(--gold);">
-          Email: officialaltaqwa@gmail.com<br>
-          Website: altaqwauniversity.com
+          Email: official@altaqwainstitute.in<br>
+          Website: altaqwainstitute.in
         </p>
       </div>
 

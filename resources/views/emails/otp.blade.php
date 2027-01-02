@@ -161,7 +161,7 @@
         <!-- Footer -->
         <div class="footer-banner">
             AL-TAQWA Institute of Islamic Studies &bull; Official Digital Sanctuary<br>
-            <a href="https://www.altaqwauniversity.com">altaqwauniversity.com</a> &bull; Seeking Knowledge is an Obligation
+            <a href="https://www.altaqwainstitute.in">altaqwainstitute.in</a> &bull; Seeking Knowledge is an Obligation
         </div>
     </div>
 </div>

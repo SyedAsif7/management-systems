@@ -346,7 +346,7 @@
                 <div class="font-size-xs text-muted" style="line-height: 1.6;">
                     <strong class="d-block mb-1" style="color: #063D2E;">How to get your free GA4 ID:</strong>
                     1. Open <a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color: #0A5C45; font-weight: 600;">analytics.google.com</a> &amp; create a Web property.<br>
-                    2. Enter URL <code>https://www.altaqwauniversity.com</code>.<br>
+                    2. Enter URL <code>https://www.altaqwainstitute.in</code>.<br>
                     3. Copy the <code>G-XXXXXXXXXX</code> Measurement ID &amp; save above.
                 </div>
             </div>

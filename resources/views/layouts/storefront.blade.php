@@ -497,9 +497,9 @@
                         Dedicated to cultivating authentic, balanced Islamic scholarship and moral refinement (Taleem, Tarbiyah, and Tazkiyah) across the globe through structured online live classrooms.
                     </p>
                     <p style="font-size: 0.84rem; color: var(--gold);">
-                        Email: officialaltaqwa@gmail.com<br>
+                        Email: official@altaqwainstitute.in<br>
                         Phone / WhatsApp: +91 90769 99639<br>
-                        Website: altaqwauniversity.com
+                        Website: altaqwainstitute.in
                     </p>
                 </div>
 

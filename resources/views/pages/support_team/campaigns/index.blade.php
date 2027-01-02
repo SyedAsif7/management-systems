@@ -412,7 +412,7 @@
     }
 
     function insertLink() {
-        const url = prompt('Enter the link URL (e.g. https://altaqwauniversity.com/courses):');
+        const url = prompt('Enter the link URL (e.g. https://www.altaqwainstitute.in/courses):');
         if (url) {
             document.execCommand('createLink', false, url);
         }

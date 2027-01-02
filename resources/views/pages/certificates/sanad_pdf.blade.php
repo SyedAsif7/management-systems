@@ -226,7 +226,7 @@
                                     Certificate Ref: <b style="color: #063D2E;">{{ $certCode }}</b> &bull; Issued: <b>{{ $issueDate }}</b>
                                 </td>
                                 <td align="right" width="50%" style="font-size: 8px; color: #718096;">
-                                    Verify Authenticity: <b style="color: #063D2E;">altaqwauniversity.com/verify-certificate/{{ $certCode }}</b>
+                                    Verify Authenticity: <b style="color: #063D2E;">altaqwainstitute.in/verify-certificate/{{ $certCode }}</b>
                                     <span style="color: #C9A35A; font-size: 8px;">&#9670;</span>
                                 </td>
                             </tr>
@@ -454,7 +454,7 @@
                                     Result Card Ref: <b style="color: #063D2E;">{{ $certCode }}</b> &bull; Issued: <b>{{ $issueDate }}</b>
                                 </td>
                                 <td align="right" width="50%" style="font-size: 8px; color: #718096;">
-                                    Verify Authenticity: <b style="color: #063D2E;">altaqwauniversity.com/verify-certificate/{{ $certCode }}</b>
+                                    Verify Authenticity: <b style="color: #063D2E;">altaqwainstitute.in/verify-certificate/{{ $certCode }}</b>
                                     <span style="color: #C9A35A; font-size: 8px;">&#9670;</span>
                                 </td>
                             </tr>
@@ -702,7 +702,7 @@
                                     Report Card Ref: <b style="color: #063D2E;">{{ $certCode }}</b> &bull; Issued: <b>{{ $issueDate }}</b>
                                 </td>
                                 <td align="right" width="50%" style="font-size: 8px; color: #718096;">
-                                    Verify Authenticity: <b style="color: #063D2E;">altaqwauniversity.com/verify-certificate/{{ $certCode }}</b>
+                                    Verify Authenticity: <b style="color: #063D2E;">altaqwainstitute.in/verify-certificate/{{ $certCode }}</b>
                                     <span style="color: #C9A35A; font-size: 8px;">&#9670;</span>
                                 </td>
                             </tr>

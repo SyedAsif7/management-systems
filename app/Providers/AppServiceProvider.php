@@ -19,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
                 (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
                 $req->server('HTTP_X_FORWARDED_PROTO') === 'https' ||
                 $req->isSecure() ||
-                str_contains($req->header('host', ''), 'altaqwauniversity.com') ||
+                str_contains($req->header('host', ''), 'altaqwainstitute.in') ||
                 str_contains($req->header('host', ''), 'joinaltaqwa.com') ||
                 str_contains($req->header('host', ''), 'onrender.com') ||
                 str_contains($req->header('host', ''), 'vercel.app') ||

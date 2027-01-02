@@ -157,7 +157,7 @@ class CustomerController extends Controller
             return back()->with('flash_success', "Lead was already a registered learner ({$user->name}). Marked as Converted!");
         }
 
-        $email = $lead->email ?: 'learner_' . Str::random(6) . '@altaqwauniversity.com';
+        $email = $lead->email ?: 'learner_' . Str::random(6) . '@altaqwainstitute.in';
         $baseUsername = Str::slug(explode('@', $email)[0]) ?: 'student';
         $username = $baseUsername . rand(10, 99);
         while (User::where('username', $username)->exists()) {

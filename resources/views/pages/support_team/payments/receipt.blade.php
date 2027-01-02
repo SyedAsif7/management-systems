@@ -14,7 +14,7 @@
                     <strong><span
                                 style="color: #063D2E; font-size: 25px;">{{ strtoupper(Qs::getSystemName()) }}</span></strong><br/>
                     <strong><span
-                                style="color: #555; font-size: 14px;"><i>Online Islamic Academy &bull; altaqwauniversity.com &bull; officialaltaqwa@gmail.com</i></span></strong>
+                                style="color: #555; font-size: 14px;"><i>Online Islamic Academy &bull; altaqwainstitute.in &bull; official@altaqwainstitute.in</i></span></strong>
                     <br/> <br/>
 
                      <span style="color: #063D2E; font-weight: bold; font-size: 22px; border-bottom: 2px solid #C9A35A; padding-bottom: 3px;"> OFFICIAL FEE RECEIPT</span>
